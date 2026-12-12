@@ -1,0 +1,228 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid()) @map("_id")
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("REPORTER")
+  avatar    String?
+  bio       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  news      News[]
+}
+
+model Category {
+  id            String     @id @default(uuid()) @map("_id")
+  name          String
+  slug          String     @unique
+  parentId      String?
+  order         Int        @default(0)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  parent        Category?  @relation("SubCategories", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subCategories Category[] @relation("SubCategories")
+  news          News[]     @relation("CategoryNews")
+  subNews       News[]     @relation("SubCategoryNews")
+
+  @@index([parentId])
+}
+
+model Tag {
+  id   String    @id @default(uuid()) @map("_id")
+  name String    @unique
+  slug String    @unique
+  news NewsTag[]
+}
+
+model NewsTag {
+  id     String @id @default(uuid()) @map("_id")
+  newsId String
+  tagId  String
+  news   News   @relation(fields: [newsId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([newsId, tagId])
+  @@index([tagId])
+}
+
+model News {
+  id              String    @id @default(uuid()) @map("_id")
+  title           String
+  subtitle        String?
+  slug            String    @unique
+  content         String
+  featuredImage   String?
+  imageCaption    String?
+  photoCredit     String?
+  categoryId      String
+  subCategoryId   String?
+  authorId        String
+  reporterName    String?
+  authorTitle     String?
+  status          String    @default("DRAFT")
+  isBreaking      Boolean   @default(false)
+  isFeatured      Boolean   @default(false)
+  publishedAt     DateTime?
+  scheduledAt     DateTime?
+  viewCount       Int       @default(0)
+  order           Int       @default(0)
+  metaTitle       String?
+  metaDescription String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  comments        Comment[]
+  author          User      @relation(fields: [authorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  category        Category  @relation("CategoryNews", fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subCategory     Category? @relation("SubCategoryNews", fields: [subCategoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tags            NewsTag[]
+
+  @@index([status, publishedAt])
+  @@index([status, slug])
+  @@index([categoryId, status, publishedAt])
+  @@index([subCategoryId, status, publishedAt])
+  @@index([categoryId, status])
+  @@index([subCategoryId, status])
+  @@index([status, viewCount])
+  @@index([status, isBreaking, publishedAt])
+  @@index([status, isFeatured, publishedAt])
+  @@index([authorId])
+}
+
+model EpaperIssue {
+  id        String   @id @default(uuid()) @map("_id")
+  date      DateTime @unique
+  pdfUrl    String?
+  imageUrl  String?
+  imageUrls String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GalleryPhoto {
+  id        String   @id @default(uuid()) @map("_id")
+  imageUrl  String
+  caption   String?
+  credit    String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GalleryVideo {
+  id          String   @id @default(uuid()) @map("_id")
+  youtubeUrl  String
+  title       String
+  categoryTag String?
+  description String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PrayerTime {
+  id        String   @id @default(uuid()) @map("_id")
+  date      DateTime @unique
+  fajr      String
+  zohr      String
+  asr       String
+  magrib    String
+  esha      String
+  sunrise   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Comment {
+  id        String   @id @default(uuid()) @map("_id")
+  newsId    String
+  name      String
+  comment   String
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  news      News     @relation(fields: [newsId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([newsId, approved])
+}
+
+model Advertisement {
+  id          String    @id @default(uuid()) @map("_id")
+  title       String
+  imageUrl    String
+  targetUrl   String?
+  position    String
+  adType      String    @default("IMAGE")
+  codeSnippet String?
+  description String?
+  order       Int       @default(0)
+  status      String    @default("ACTIVE")
+  startDate   DateTime?
+  endDate     DateTime?
+  clicks      Int       @default(0)
+  views       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([position, status])
+}
+
+model SpecialTopic {
+  id             String   @id @default(uuid()) @map("_id")
+  title          String
+  bannerSubtitle String?
+  isActive       Boolean  @default(true)
+  newsIds        String?
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model TopNews {
+  id        String   @id @default("top_news") @map("_id")
+  newsIds   String?
+  updatedAt DateTime @updatedAt
+}
+
+model JobApplication {
+  id               String   @id @default(uuid()) @map("_id")
+  position         String
+  fullName         String
+  dob              String?
+  mobile           String
+  email            String
+  facebookLink     String?
+  presentAddress   String?
+  permanentAddress String?
+  educations       String?
+  currentJobs      String?
+  experiences      String?
+  workLinks        String?
+  photoUrl         String?
+  nidUrl           String?
+  notes            String?
+  status           String   @default("PENDING")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model NavbarMenu {
+  id        String       @id @default(uuid()) @map("_id")
+  name      String
+  url       String
+  parentId  String?
+  order     Int          @default(0)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  parent    NavbarMenu?  @relation("SubMenuItems", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subItems  NavbarMenu[] @relation("SubMenuItems")
+}

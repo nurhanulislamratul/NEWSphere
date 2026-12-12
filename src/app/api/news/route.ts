@@ -1,0 +1,256 @@
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
+import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
+
+export const dynamic = 'force-dynamic';
+
+export async function GET(req: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json({ error: 'অননুমোদিত অ্যাক্সেস' }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(req.url);
+    const categoryId = searchParams.get('categoryId');
+    const status = searchParams.get('status');
+    const query = searchParams.get('query') || '';
+    const page = parseInt(searchParams.get('page') || '1');
+    const limit = parseInt(searchParams.get('limit') || '10');
+    const skip = (page - 1) * limit;
+
+    const where: any = {};
+    if (categoryId) {
+      where.OR = [
+        { categoryId: categoryId },
+        { subCategoryId: categoryId }
+      ];
+    }
+    if (status) {
+      where.status = status;
+    }
+    if (query) {
+      where.OR = [
+        { title: { contains: query } },
+        { content: { contains: query } }
+      ];
+    }
+
+    const userRole = (session.user as any).role || 'REPORTER';
+    if (['SUBSCRIBER', 'ADVERTISEMENT_MANAGER'].includes(userRole)) {
+      return NextResponse.json({ error: 'অননুমোদিত অ্যাক্সেস' }, { status: 403 });
+    }
+
+    // Role protection: Reporters and Contributors can only view their own news in the admin panel
+    if (['REPORTER', 'CONTRIBUTOR'].includes(userRole)) {
+      where.authorId = (session.user as any).id;
+    }
+
+    const authorFilter = ['REPORTER', 'CONTRIBUTOR'].includes(userRole) ? { authorId: (session.user as any).id } : {};
+
+    const [total, publishedCount, draftCount, items] = await Promise.all([
+      prisma.news.count({ where }),
+      prisma.news.count({ where: { ...authorFilter, status: 'PUBLISHED' } }),
+      prisma.news.count({ where: { ...authorFilter, status: 'DRAFT' } }),
+      prisma.news.findMany({
+        where,
+        orderBy: [
+          { createdAt: 'desc' },
+          { publishedAt: 'desc' }
+        ],
+        skip,
+        take: limit,
+        include: {
+          category: true,
+          subCategory: true,
+          author: {
+            select: { name: true, email: true }
+          },
+          tags: true,
+        }
+      })
+    ]);
+
+    return NextResponse.json({ items, total, publishedCount, draftCount, page, limit });
+  } catch (error) {
+    console.error('Fetch news API error:', error);
+    return NextResponse.json(
+      { error: 'সংবাদ তালিকা লোড করতে সমস্যা হয়েছে।' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json({ error: 'অননুমোদিত অ্যাক্সেস' }, { status: 401 });
+    }
+    const userRole = (session.user as any).role || 'REPORTER';
+    if (['SUBSCRIBER', 'ADVERTISEMENT_MANAGER'].includes(userRole)) {
+      return NextResponse.json({ error: 'অননুমোদিত অ্যাক্সেস' }, { status: 403 });
+    }
+
+    const body = await req.json();
+    const {
+      title,
+      subtitle,
+      content,
+      featuredImage,
+      imageCaption,
+      photoCredit,
+      categoryId,
+      subCategoryId,
+      reporterName,
+      authorTitle,
+      status,
+      isBreaking,
+      isFeatured,
+      tags = [],
+      scheduledAt,
+      publishedAt,
+      metaTitle,
+      metaDescription,
+    } = body;
+
+    if (!title || !content || !categoryId) {
+      return NextResponse.json(
+        { error: 'শিরোনাম, কন্টেন্ট এবং ক্যাটাগরি আবশ্যক।' },
+        { status: 400 }
+      );
+    }
+
+    // Generate unique slug
+    let baseSlug = title
+      .toLowerCase()
+      .replace(/[^\u0980-\u09FFa-z0-9\s]/g, '') // Keep Bengali, letters, numbers, spaces
+      .trim()
+      .replace(/\s+/g, '-');
+    
+    if (!baseSlug) {
+      baseSlug = `news-${Date.now()}`;
+    }
+
+    let slug = baseSlug;
+    let counter = 1;
+    while (true) {
+      const existing = await prisma.news.findUnique({ where: { slug } });
+      if (!existing) break;
+      slug = `${baseSlug}-${counter}`;
+      counter++;
+    }
+
+    // Sanitize and deduplicate tags
+    const uniqueTags = Array.from(
+      new Set(
+        (Array.isArray(tags) ? tags : [])
+          .map((t: any) => String(t).trim())
+          .filter((t: string) => t.length > 0)
+      )
+    );
+
+    // Upsert Tag records and create NewsTag join entries
+    const tagConnects: { tagId: string }[] = [];
+    for (const name of uniqueTags) {
+      let slugName = name.toLowerCase().replace(/\s+/g, '-');
+      if (!slugName) slugName = `tag-${Date.now()}`;
+      
+      const tagRecord = await prisma.tag.upsert({
+        where: { name },
+        update: {},
+        create: { name, slug: slugName },
+      });
+      tagConnects.push({ tagId: tagRecord.id });
+    }
+
+    const canPublish = ['SUPER_ADMIN', 'ADMIN', 'EDITOR', 'AUTHOR'].includes(userRole);
+    const finalStatus = canPublish ? (status || 'PUBLISHED') : 'DRAFT';
+    const finalIsBreaking = canPublish ? !!isBreaking : false;
+    const finalIsFeatured = canPublish ? !!isFeatured : false;
+
+    // Parse dates safely
+    let parsedPublishedAt: Date | null = null;
+    if (finalStatus === 'PUBLISHED') {
+      if (publishedAt) {
+        const d = new Date(publishedAt);
+        parsedPublishedAt = !isNaN(d.getTime()) ? d : new Date();
+      } else {
+        parsedPublishedAt = new Date();
+      }
+    }
+
+    let parsedScheduledAt: Date | null = null;
+    if (finalStatus === 'SCHEDULED' && scheduledAt) {
+      const d = new Date(scheduledAt);
+      parsedScheduledAt = !isNaN(d.getTime()) ? d : null;
+    }
+
+    const cleanSubCategoryId = subCategoryId && typeof subCategoryId === 'string' && subCategoryId.trim() !== '' ? subCategoryId.trim() : null;
+
+    const news = await prisma.news.create({
+      data: {
+        title: title.trim(),
+        subtitle: subtitle ? subtitle.trim() : null,
+        slug,
+        content,
+        featuredImage: featuredImage || null,
+        imageCaption: imageCaption || null,
+        photoCredit: photoCredit || null,
+        categoryId: categoryId.trim(),
+        subCategoryId: cleanSubCategoryId,
+        authorId: (session.user as any).id,
+        reporterName: reporterName || null,
+        authorTitle: authorTitle || null,
+        status: finalStatus,
+        isBreaking: finalIsBreaking,
+        isFeatured: finalIsFeatured,
+        publishedAt: parsedPublishedAt,
+        scheduledAt: parsedScheduledAt,
+        metaTitle: metaTitle || null,
+        metaDescription: metaDescription || null,
+        tags: {
+          create: tagConnects,
+        },
+      } as any,
+      include: {
+        tags: {
+          include: {
+            tag: true,
+          },
+        },
+      },
+    });
+
+    // Revalidate on-demand if published
+    if (finalStatus === 'PUBLISHED') {
+      try {
+        const cat = await prisma.category.findUnique({ where: { id: categoryId } });
+        revalidatePath('/');
+        if (cat && cat.slug) {
+          const catPath = cat.slug.startsWith('/') ? cat.slug : `/${cat.slug}`;
+          revalidatePath(catPath);
+          if (cleanSubCategoryId) {
+            const sub = await prisma.category.findUnique({ where: { id: cleanSubCategoryId } });
+            if (sub && sub.slug) {
+              const subSlugClean = sub.slug.startsWith('/') ? sub.slug.slice(1) : sub.slug;
+              revalidatePath(`${catPath}/${subSlugClean}`);
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Revalidation error:', err);
+      }
+    }
+
+    return NextResponse.json(news);
+  } catch (error: any) {
+    console.error('Create news API error:', error);
+    return NextResponse.json(
+      { error: error?.message || 'সংবাদ আপলোড করার সময় সমস্যা হয়েছে।' },
+      { status: 500 }
+    );
+  }
+}
