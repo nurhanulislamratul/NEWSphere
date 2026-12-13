@@ -1,7 +1,7 @@
 export default function YoutubeBanner() {
   return (
     <section className="w-full my-0 font-sans select-none flex justify-center">
-      <div className="w-full py-3 px-4 sm:px-6 bg-gradient-to-r from-[#031662] via-[#04369a] to-[#0693FF] text-white shadow-[0_4px_18px_rgba(3,22,98,0.22)] border border-[#0693FF]/35 relative overflow-hidden group rounded-xl flex items-center justify-between min-h-[72px]">
+      <div className="w-full py-3 px-4 sm:px-6 bg-gradient-to-r from-[#031662] via-[#04369a] to-[#0693FF] text-white shadow-[0_4px_18px_rgba(3,22,98,0.22)] border border-[#0693FF]/35 relative overflow-hidden group rounded-none flex items-center justify-between min-h-[72px]">
         {/* Subtle Ambient Glows */}
         <div className="pointer-events-none absolute -top-16 -left-16 w-48 h-48 bg-[#0693FF]/25 rounded-full blur-3xl" />
         <div className="pointer-events-none absolute -bottom-16 -right-12 w-52 h-52 bg-white/15 rounded-full blur-3xl" />
