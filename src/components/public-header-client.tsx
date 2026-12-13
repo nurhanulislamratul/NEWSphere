@@ -212,7 +212,7 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
         {/* Right: Search Icon */}
         <div className="flex items-center gap-2.5">
           <button onClick={() => setSearchOpen(!searchOpen)} className="text-[#222222] hover:text-[#0693FF] p-1" title="Search">
-            <i className="fa fa-search text-[17px]"></i>
+            <i className="fa fa-search text-[21px]"></i>
           </button>
         </div>
       </div>
@@ -260,7 +260,7 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
 
         {/* Right Side: Social + Search */}
         <div className="right w-[33%] flex flex-col items-end justify-center">
-          <div className="social flex items-center gap-6 text-[#222222] text-[22px] leading-none">
+          <div className="social flex items-center gap-7 text-[#222222] text-[26px] leading-none">
             <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#0693FF] transition" title="Facebook">
               <i className="fa fa-facebook-f"></i>
             </a>
@@ -358,12 +358,13 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
 
           {/* More Dropdown */}
           <li className="relative group text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#0693FF] text-[#111111] py-1">
-            <div className={`flex items-center gap-1 ${pathname === '/motamot' || pathname === '/photo-gallery' || pathname === '/video-gallery' ? 'text-[#0693FF] font-bold border-b-2 border-[#0693FF] pb-1.5' : ''}`}>
+            <div className={`flex items-center gap-1 ${pathname === '/motamot' || pathname === '/literature' || pathname === '/photo-gallery' || pathname === '/video-gallery' ? 'text-[#0693FF] font-bold border-b-2 border-[#0693FF] pb-1.5' : ''}`}>
               <span>আরও</span>
               <i className="fa fa-caret-down text-xs text-gray-600 group-hover:text-[#0693FF] inline-block ml-0.5"></i>
             </div>
             <div className="absolute right-0 top-full mt-1 w-48 bg-white text-[#222222] shadow-xl py-2 hidden group-hover:block transition z-50 rounded border border-gray-200 text-base">
               <Link href="/motamot" className={`block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium transition ${pathname === '/motamot' ? 'text-[#0693FF] font-bold' : 'text-[#333333]'}`}>মতামত</Link>
+              <Link href="/literature" className={`block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium transition ${pathname === '/literature' ? 'text-[#0693FF] font-bold' : 'text-[#333333]'}`}>সাহিত্য</Link>
               <Link href="/photo-gallery" className={`block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium transition ${pathname === '/photo-gallery' ? 'text-[#0693FF] font-bold' : 'text-[#333333]'}`}>ছবি</Link>
               <Link href="/video-gallery" className={`block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium transition ${pathname === '/video-gallery' ? 'text-[#0693FF] font-bold' : 'text-[#333333]'}`}>ভিডিও</Link>
             </div>
@@ -480,6 +481,7 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
                 {activeDropdown === 'more' && (
                   <div className="pl-4 pb-2 space-y-2 text-[17px] font-medium text-gray-700">
                     <Link href="/motamot" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">মতামত</Link>
+                    <Link href="/literature" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">সাহিত্য</Link>
                     <Link href="/photo-gallery" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">ছবি</Link>
                     <Link href="/video-gallery" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">ভিডিও</Link>
                   </div>

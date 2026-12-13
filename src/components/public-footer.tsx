@@ -44,6 +44,9 @@ export default async function PublicFooter() {
             <Link href="/motamot" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
               মতামত
             </Link>
+            <Link href="/literature" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
+              সাহিত্য
+            </Link>
             <Link href="/photo-gallery" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
               ছবি
             </Link>
@@ -114,16 +117,16 @@ export default async function PublicFooter() {
 
         <div className="space-y-1.5 w-full">
           <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug">
-            সম্পাদক ও প্রকাশক : মোঃ মাহমুদ আহসান
+            সম্পাদক ও প্রকাশক :
           </h3>
 
           <p className="text-[14px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal leading-relaxed">
-            বার্তা বিভাগ : আনসারী কমপ্লেক্স, ১৬০ শের-ই-বাংলা সড়ক, খুলনা ৯১০০।
+            বার্তা বিভাগ : House 555, Muzgunni Mahasarak, Muzgunni Residential Area, Khulna-9000.
           </p>
 
           <p className="text-[13px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1 leading-relaxed">
             <span>Mobile : 01794744579</span>
-            <span className="whitespace-nowrap">E-mail : info@newsphere.com</span>
+            <span className="whitespace-nowrap">E-mail : newspherebd24@gmail.com</span>
           </p>
         </div>
       </div>

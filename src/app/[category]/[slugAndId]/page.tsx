@@ -464,12 +464,6 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
                       className="w-full h-auto object-cover max-h-[500px]"
                     />
                   </div>
-                  {(news.imageCaption || news.photoCredit) && (
-                    <figcaption className="text-[13px] text-gray-600 leading-tight flex justify-between gap-4 px-1 font-sans">
-                      <span>{news.imageCaption}</span>
-                      {news.photoCredit && <span className="shrink-0 font-medium">ছবি: {news.photoCredit}</span>}
-                    </figcaption>
-                  )}
                 </figure>
 
                 {/* Article Main Content */}

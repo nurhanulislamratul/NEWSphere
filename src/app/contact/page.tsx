@@ -15,26 +15,26 @@ export default function ContactPage() {
 
           <div className="space-y-4">
             <div className="flex items-start gap-3">
-              <MapPin className="text-red-600 shrink-0 mt-1" size={20} />
+              <MapPin className="text-[#0693FF] shrink-0 mt-1" size={20} />
               <div>
                 <p className="font-bold text-sm text-gray-800">প্রধান কার্যালয়</p>
-                <p className="text-xs text-gray-500">সোনাডাঙ্গা আবাসিক এলাকা, ২য় ফেজ, খুলনা, বাংলাদেশ।</p>
+                <p className="text-xs text-gray-500">House 555, Muzgunni Mahasarak, Muzgunni Residential Area, Khulna-9000.</p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <Phone className="text-red-600 shrink-0 mt-1" size={20} />
+              <Phone className="text-[#0693FF] shrink-0 mt-1" size={20} />
               <div>
                 <p className="font-bold text-sm text-gray-800">ফোন নম্বর</p>
-                <p className="text-xs text-gray-500">+৮৮০ ১৭০০-০০০০০০ (বার্তা বিভাগ), +৮৮০ ১৭০১-০০০০০০ (বিজ্ঞাপন)</p>
+                <p className="text-xs text-gray-500">01794744579</p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <Mail className="text-red-600 shrink-0 mt-1" size={20} />
+              <Mail className="text-[#0693FF] shrink-0 mt-1" size={20} />
               <div>
                 <p className="font-bold text-sm text-gray-800">ইমেইল ঠিকানা</p>
-                <p className="text-xs text-gray-500">info@newsphere.com, news@newsphere.com</p>
+                <p className="text-xs text-gray-500">newspherebd24@gmail.com</p>
               </div>
             </div>
           </div>

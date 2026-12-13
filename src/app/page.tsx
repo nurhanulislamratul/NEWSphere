@@ -62,6 +62,7 @@ export default async function HomePage() {
     'sports',           // 6: খেলা
     'entertainment',    // 7: বিনোদন
     'motamot',          // 8: মতামত
+    'literature',       // 9: সাহিত্য
   ];
 
   const slugAliases: Record<string, string[]> = {
@@ -74,6 +75,7 @@ export default async function HomePage() {
     'sports': ['sports', 'khela', 'football-world-cup-2026', 'fifa-world-cup-2022', 'biswa-joyer-romanchokar-asor', 'খেলা'],
     'entertainment': ['entertainment', 'binodon', 'বিনোদন'],
     'motamot': ['mukto-bhabna', 'muktobhabna', 'free-thinking', 'motamot', 'মুক্ত ভাবনা', 'মুক্তভাবনা', 'মতামত'],
+    'literature': ['literature', 'sahitto', 'sahitya', 'সাহিত্য'],
   };
 
   // Standard lightweight select for homepage lists (excludes heavy content body)
@@ -382,6 +384,7 @@ export default async function HomePage() {
   const sportsNews = getCategoryNews(6);
   const entertainmentNews = getCategoryNews(7);
   const motamotNews = getCategoryNews(8);
+  const literatureNews = getCategoryNews(9);
 
   // Map special topic banner news maintaining admin ordering
   let specialTopicBannerNews: any[] = [];
@@ -507,10 +510,23 @@ export default async function HomePage() {
               excerptLines={2}
             />
 
+            {/* Ad slot: Before Literature */}
+            <AdBanner ad={getAd('home_before_literature')} className="h-20 sm:h-24" />
+
+            {/* 10. Literature Section (সাহিত্য) */}
+            <CategoryBlock
+              title="সাহিত্য"
+              slug="literature"
+              news={literatureNews as any}
+              variant="sports"
+              mobileLayout="list"
+              excerptLines={2}
+            />
+
             {/* Ad slot: Before Photo Section */}
             <AdBanner ad={getAd('home_before_photo_gallery')} className="h-20 sm:h-24" />
 
-            {/* 10. Photo Section (ছবি) */}
+            {/* 11. Photo Section (ছবি) */}
             <PhotoSection photos={serializeList(photos)} newsWithPhotos={serializeList(latestNews)} />
           </div>
 

@@ -71,7 +71,10 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
         >
           <span className="relative flex h-2 w-2 shrink-0 -mt-1">
             {!isPopular && (
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-80" />
+              <span
+                className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"
+                style={{ animationDuration: '2.5s' }}
+              />
             )}
             <span
               className={`relative inline-flex rounded-full h-2 w-2 ${
