@@ -7,7 +7,6 @@ import SidebarWidgets from '@/components/sidebar-widgets';
 import CategoryBlock from '@/components/category-block';
 import SpecialTopicSection from '@/components/special-topic-section';
 import OpinionWidget from '@/components/opinion-widget';
-import YoutubeBanner from '@/components/youtube-banner';
 import AdBanner from '@/components/ad-banner';
 import VideoSection from '@/components/video-section';
 import PhotoSection from '@/components/photo-section';
@@ -436,16 +435,13 @@ export default async function HomePage() {
             {/* 2. Main Lead Hero Section */}
             <HomeHero news={heroNews as any} />
 
-            {/* Ad slot: After Hero */}
-            <AdBanner ad={getAd('home_after_hero')} className="h-20 sm:h-24" />
-
-
-
-            {/* 3. Red YouTube Promo Strip */}
-            <YoutubeBanner />
-
-            {/* Ad slot: Before Bangladesh & Khulna */}
-            <AdBanner ad={getAd('home_before_bangladesh_khulna')} className="h-20 sm:h-24" />
+            {/* Ad slot: After Hero (বিজ্ঞাপন স্পেস) */}
+            <AdBanner
+              ad={getAd('home_after_hero') || getAd('home_before_bangladesh_khulna')}
+              fallbackText="বিজ্ঞাপন স্পেস"
+              hideIfEmpty={false}
+              className="h-20 sm:h-24"
+            />
 
             {/* 4. Category Pair 1: বাংলাদেশ & খুলনাঞ্চল */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

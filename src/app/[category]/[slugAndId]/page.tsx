@@ -511,7 +511,7 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
                           </Link>
                           <Link href={`/${item.category?.slug || 'news'}/${item.id}`} className="block pt-0.5 flex-1 min-w-0">
                             <h3 
-                              className="text-[22px] font-bold text-[#000000] hover:text-[rgb(0,0,116)] transition leading-[26.4px] tracking-[-0.2px] md:line-clamp-2 break-words"
+                              className="text-[22px] font-bold text-[#000000] hover:text-[rgb(0,0,116)] transition leading-[26.4px] tracking-[-0.2px] break-words"
                               style={{
                                 fontFamily: 'Bangla, sans-serif',
                                 fontSize: '22px',
@@ -676,7 +676,7 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
                     </Link>
                     <Link href={`/${category}/${item.id}`} className="block pt-0.5 flex-1 min-w-0">
                       <h3 
-                        className="text-[22px] font-bold text-[#000000] hover:text-[rgb(0,0,116)] transition leading-[26.4px] tracking-[-0.2px] md:line-clamp-2 break-words"
+                        className="text-[22px] font-bold text-[#000000] hover:text-[rgb(0,0,116)] transition leading-[26.4px] tracking-[-0.2px] break-words"
                         style={{
                           fontFamily: 'Bangla, sans-serif',
                           fontSize: '22px',

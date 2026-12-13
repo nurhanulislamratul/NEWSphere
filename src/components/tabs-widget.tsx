@@ -125,7 +125,7 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
               >
                 {/* Clean 2-Line Headline */}
                 <div
-                  className="flex-1 min-w-0 text-[#111827] group-hover:text-[#031662] transition-colors md:line-clamp-2 break-words"
+                  className="flex-1 min-w-0 text-[#111827] group-hover:text-[#031662] transition-colors break-words"
                   style={{
                     fontFamily: 'Bangla, sans-serif',
                     fontSize: '18.5px',

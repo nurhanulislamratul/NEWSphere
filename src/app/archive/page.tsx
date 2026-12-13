@@ -192,7 +192,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
                         )}
                         <div className="p-4 flex flex-col justify-between flex-grow space-y-2">
                           <Link href={`/${item.category?.slug || 'news'}/${item.id}`}>
-                            <h2 className="font-bold text-base text-gray-900 group-hover:text-[#0693FF] transition md:line-clamp-2 leading-snug">
+                            <h2 className="font-bold text-base text-gray-900 group-hover:text-[#0693FF] transition leading-snug">
                               {item.title}
                             </h2>
                           </Link>

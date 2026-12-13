@@ -283,7 +283,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                     <div className="block pt-0.5 flex-1 min-w-0 space-y-1">
                       <Link href={`/${item.category?.slug || category}/${item.id}`}>
                         <h3 
-                          className="text-[22px] font-bold text-[#000000] hover:text-[rgb(0,0,116)] transition leading-[26.4px] tracking-[-0.2px] md:line-clamp-2 break-words"
+                          className="text-[22px] font-bold text-[#000000] hover:text-[rgb(0,0,116)] transition leading-[26.4px] tracking-[-0.2px] break-words"
                           style={{
                             fontFamily: 'Bangla, sans-serif',
                             fontSize: '22px',

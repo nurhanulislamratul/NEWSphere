@@ -107,7 +107,7 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
                     </Link>
                     <div className="p-4 space-y-2">
                       <Link href={`/${item.category?.slug || 'news'}/${item.id}`}>
-                        <h3 className="text-sm font-bold text-gray-900 hover:text-red-655 transition leading-snug line-clamp-2">
+                        <h3 className="text-sm font-bold text-gray-900 hover:text-[#0693FF] transition leading-snug break-words">
                           {item.title}
                         </h3>
                       </Link>

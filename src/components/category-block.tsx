@@ -107,7 +107,7 @@ export default function CategoryBlock({
                     letterSpacing: '-0.2px',
                     textAlign: 'left',
                   }}
-                  className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
+                  className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
                 >
                   {lead.title}
                 </h3>
@@ -157,7 +157,7 @@ export default function CategoryBlock({
                             letterSpacing: '-0.2px',
                             textAlign: 'left',
                           }}
-                          className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
+                          className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
                         >
                           {item.title}
                         </h4>
@@ -190,7 +190,7 @@ export default function CategoryBlock({
                             letterSpacing: '-0.2px',
                             textAlign: 'left',
                           }}
-                          className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
+                          className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
                         >
                           {item.title}
                         </h4>
@@ -223,7 +223,7 @@ export default function CategoryBlock({
                           letterSpacing: '-0.2px',
                           textAlign: 'left',
                         }}
-                        className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
+                        className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
                       >
                         {item.title}
                       </h4>
@@ -258,7 +258,7 @@ export default function CategoryBlock({
                     letterSpacing: '-0.2px',
                     textAlign: 'left',
                   }}
-                  className="font-bold text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
+                  className="font-bold text-[#000000] group-hover:text-[#0693FF] transition break-words"
                 >
                   {lead.title}
                 </h3>
@@ -291,7 +291,7 @@ export default function CategoryBlock({
                             letterSpacing: '-0.2px',
                             textAlign: 'left',
                           }}
-                          className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
+                          className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
                         >
                           {item.title}
                         </h4>
@@ -325,7 +325,7 @@ export default function CategoryBlock({
                             letterSpacing: '-0.2px',
                             textAlign: 'left',
                           }}
-                          className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
+                          className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
                         >
                           {item.title}
                         </h4>
@@ -360,7 +360,7 @@ export default function CategoryBlock({
                           letterSpacing: '-0.2px',
                           textAlign: 'left',
                         }}
-                        className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
+                        className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
                       >
                         {item.title}
                       </h4>
