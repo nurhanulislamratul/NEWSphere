@@ -494,7 +494,7 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
               {/* "আরও সংবাদ" (More News) Grid Section */}
               {relatedNews.length > 0 && (
                 <div className="space-y-3 sm:space-y-4 pt-3 sm:pt-4 mt-6 sm:mt-8">
-                  <div className="border-b-2 border-[#0693FF] pb-1">
+                  <div className="border-b-2 border-[#d1d5db] pb-1">
                     <h2 className="text-[20px] sm:text-[24px] font-bold text-[#000000]">
                       আরও সংবাদ
                     </h2>
@@ -517,7 +517,7 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
                           </Link>
                           <Link href={`/${item.category?.slug || 'news'}/${item.id}`} className="block pt-0.5 flex-1 min-w-0">
                             <h3 
-                              className="text-[22px] font-bold text-[#000000] hover:text-[rgb(0,0,116)] transition leading-[26.4px] tracking-[-0.2px] line-clamp-2 break-words"
+                              className="text-[22px] font-bold text-[#000000] hover:text-[rgb(0,0,116)] transition leading-[26.4px] tracking-[-0.2px] md:line-clamp-2 break-words"
                               style={{
                                 fontFamily: 'Bangla, sans-serif',
                                 fontSize: '22px',
@@ -652,7 +652,7 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
           <div className="lg:col-span-9 space-y-6">
             
             {/* Category Title Header */}
-            <div className="border-b-2 border-[#0693FF] pb-1 mb-4">
+            <div className="border-b-2 border-[#d1d5db] pb-1 mb-4">
               <h1 className="text-[22px] sm:text-[26px] font-bold text-[#000000] flex items-center gap-2">
                 <img
                   src="/favicon.png"
@@ -682,7 +682,7 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
                     </Link>
                     <Link href={`/${category}/${item.id}`} className="block pt-0.5 flex-1 min-w-0">
                       <h3 
-                        className="text-[22px] font-bold text-[#000000] hover:text-[rgb(0,0,116)] transition leading-[26.4px] tracking-[-0.2px] line-clamp-2 break-words"
+                        className="text-[22px] font-bold text-[#000000] hover:text-[rgb(0,0,116)] transition leading-[26.4px] tracking-[-0.2px] md:line-clamp-2 break-words"
                         style={{
                           fontFamily: 'Bangla, sans-serif',
                           fontSize: '22px',

@@ -19,15 +19,6 @@ interface TabsWidgetProps {
   popular: TabNewsItem[];
 }
 
-const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-
-const toBanglaRank = (index: number): string =>
-  String(index + 1)
-    .padStart(2, '0')
-    .split('')
-    .map((ch) => bnDigits[parseInt(ch, 10)] ?? ch)
-    .join('');
-
 export default function TabsWidget({ latest: initialLatest, popular: initialPopular }: TabsWidgetProps) {
   const [activeTab, setActiveTab] = useState<'latest' | 'popular'>('latest');
   const [latestList, setLatestList] = useState<TabNewsItem[]>(initialLatest);
@@ -123,57 +114,38 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
-            {list.map((item, index) => {
-              const isTopThree = index < 3;
-
-              return (
-                <Link
-                  key={item.id}
-                  href={`/${item.category?.slug || 'news'}/${item.id}`}
-                  className="group flex items-center gap-2 py-2 -mx-1 px-1 rounded-lg hover:bg-[#0693FF]/[0.05] transition-colors"
+            {list.map((item) => (
+              <Link
+                key={item.id}
+                href={`/${item.category?.slug || 'news'}/${item.id}`}
+                className="group flex items-center gap-2.5 py-2 -mx-1 px-1 hover:bg-[#0693FF]/[0.05] transition-colors"
+              >
+                {/* Clean 2-Line Headline */}
+                <div
+                  className="flex-1 min-w-0 text-[#111827] group-hover:text-[#031662] transition-colors md:line-clamp-2 break-words"
+                  style={{
+                    fontFamily: 'Bangla, sans-serif',
+                    fontSize: '18.5px',
+                    fontWeight: 400,
+                    lineHeight: '21px',
+                    letterSpacing: '-0.2px',
+                    textAlign: 'left',
+                    WebkitFontSmoothing: 'antialiased',
+                  }}
                 >
-                  {/* Crisp Editorial Rank Numeral in NEWSphere Logo Colors */}
-                  <span
-                    className={`w-5 text-center shrink-0 leading-none select-none transition-colors ${
-                      isTopThree
-                        ? 'text-[#0693FF] font-bold'
-                        : 'text-[#031662]/40 group-hover:text-[#031662] font-semibold'
-                    }`}
-                    style={{
-                      fontFamily: 'Bangla, sans-serif',
-                      fontSize: '17px',
-                    }}
-                  >
-                    {toBanglaRank(index)}
-                  </span>
+                  {item.title}
+                </div>
 
-                  {/* Clean 2-Line Headline */}
-                  <h4
-                    className="flex-1 min-w-0 text-[#111827] group-hover:text-[#031662] transition-colors line-clamp-2 break-words"
-                    style={{
-                      fontFamily: 'Bangla, sans-serif',
-                      fontSize: '18px',
-                      fontWeight: 500,
-                      lineHeight: '21px',
-                      letterSpacing: '-0.2px',
-                      textAlign: 'left',
-                      WebkitFontSmoothing: 'antialiased',
-                    }}
-                  >
-                    {item.title}
-                  </h4>
-
-                  {/* Compact Right Thumbnail */}
-                  <div className="w-[62px] h-[42px] shrink-0 overflow-hidden rounded bg-slate-100 ring-1 ring-black/5">
-                    <SafeImage
-                      src={item.featuredImage}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-                </Link>
-              );
-            })}
+                {/* Compact Right Thumbnail */}
+                <div className="w-[68px] h-[46px] shrink-0 overflow-hidden rounded-none bg-slate-100 ring-1 ring-black/5">
+                  <SafeImage
+                    src={item.featuredImage}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+              </Link>
+            ))}
           </div>
         )}
       </div>

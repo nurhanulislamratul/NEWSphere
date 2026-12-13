@@ -119,7 +119,7 @@ export default function VideoSection({ videos = [] }: VideoSectionProps) {
     >
       <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Bar with NEWSphere Logo + Channel CTA + Slider Arrows */}
-        <div className="flex flex-wrap items-center justify-between border-t-2 border-[#0693FF] pt-2 pb-1 mb-4 gap-3 w-full">
+        <div className="flex flex-wrap items-center justify-between border-t-2 border-[#d1d5db] pt-2 pb-1 mb-4 gap-3 w-full">
           <Link
             href="/video-gallery"
             style={{

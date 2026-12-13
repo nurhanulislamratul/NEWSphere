@@ -135,7 +135,7 @@ export default function PhotoSection({ photos = [], newsWithPhotos = [] }: Photo
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Header with NEWSphere Logo + Slider Arrows */}
-      <div className="border-t-2 border-[#0693FF] pt-2 pb-1 mb-4 flex items-center justify-between gap-3 w-full">
+      <div className="border-t-2 border-[#d1d5db] pt-2 pb-1 mb-4 flex items-center justify-between gap-3 w-full">
         <Link
           href="/photo-gallery"
           style={{

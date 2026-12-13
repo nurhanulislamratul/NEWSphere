@@ -157,7 +157,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
               categoryGroups.map((group) => (
                 <div key={group.category.id || group.category.slug} className="space-y-4">
                   {/* Category Header */}
-                  <div className="flex items-center justify-between border-b-2 border-[#0693FF] pb-2">
+                  <div className="flex items-center justify-between border-b-2 border-[#d1d5db] pb-2">
                     <Link
                       href={`/${group.category.slug}`}
                       className="text-lg sm:text-xl font-black text-gray-900 hover:text-red-600 transition flex items-center gap-2"
@@ -192,7 +192,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
                         )}
                         <div className="p-4 flex flex-col justify-between flex-grow space-y-2">
                           <Link href={`/${item.category?.slug || 'news'}/${item.id}`}>
-                            <h2 className="font-bold text-base text-gray-900 group-hover:text-red-600 transition line-clamp-2 leading-snug">
+                            <h2 className="font-bold text-base text-gray-900 group-hover:text-[#0693FF] transition md:line-clamp-2 leading-snug">
                               {item.title}
                             </h2>
                           </Link>

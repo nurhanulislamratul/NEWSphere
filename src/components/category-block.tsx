@@ -56,7 +56,7 @@ export default function CategoryBlock({
   return (
     <div className="space-y-2.5">
       {/* Category Header: Top full logo-color border line */}
-      <div className="border-t-2 border-[#0693FF] pt-1.5 pb-1 w-full">
+      <div className="border-t-2 border-[#d1d5db] pt-1.5 pb-1 w-full">
         <Link href={`/${slug}`} className="group inline-flex items-center gap-2">
           <img
             src="/favicon.png"
@@ -107,7 +107,7 @@ export default function CategoryBlock({
                     letterSpacing: '-0.2px',
                     textAlign: 'left',
                   }}
-                  className="text-[#000000] group-hover:text-[#0693FF] transition line-clamp-2 break-words"
+                  className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
                 >
                   {lead.title}
                 </h3>
@@ -157,7 +157,7 @@ export default function CategoryBlock({
                             letterSpacing: '-0.2px',
                             textAlign: 'left',
                           }}
-                          className="text-[#000000] group-hover:text-[#0693FF] transition line-clamp-2 break-words"
+                          className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
                         >
                           {item.title}
                         </h4>
@@ -190,7 +190,7 @@ export default function CategoryBlock({
                             letterSpacing: '-0.2px',
                             textAlign: 'left',
                           }}
-                          className="text-[#000000] group-hover:text-[#0693FF] transition line-clamp-2 break-words"
+                          className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
                         >
                           {item.title}
                         </h4>
@@ -223,7 +223,7 @@ export default function CategoryBlock({
                           letterSpacing: '-0.2px',
                           textAlign: 'left',
                         }}
-                        className="text-[#000000] group-hover:text-[#0693FF] transition line-clamp-2 break-words"
+                        className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
                       >
                         {item.title}
                       </h4>
@@ -251,15 +251,14 @@ export default function CategoryBlock({
               <Link href={`/${slug}/${lead.id}`} className="block pt-0.5">
                 <h3
                   style={{
-                    fontFamily: 'Bangla, sans-serif',
+                    fontFamily: "'solaimanLipi', 'SolaimanLipi', 'Noto Sans Bengali', 'Hind Siliguri', Bangla, sans-serif",
                     fontSize: '21px',
-                    lineHeight: '24px',
+                    fontWeight: 700,
+                    lineHeight: '26px',
                     letterSpacing: '-0.2px',
                     textAlign: 'left',
                   }}
-                  className={`${
-                    resolvedMobileLayout === 'grid' ? 'font-bold md:font-normal' : 'font-normal'
-                  } text-[#000000] group-hover:text-[#0693FF] transition line-clamp-2 break-words`}
+                  className="font-bold text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
                 >
                   {lead.title}
                 </h3>
@@ -292,7 +291,7 @@ export default function CategoryBlock({
                             letterSpacing: '-0.2px',
                             textAlign: 'left',
                           }}
-                          className="text-[#000000] group-hover:text-[#0693FF] transition line-clamp-2 break-words"
+                          className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
                         >
                           {item.title}
                         </h4>
@@ -326,7 +325,7 @@ export default function CategoryBlock({
                             letterSpacing: '-0.2px',
                             textAlign: 'left',
                           }}
-                          className="text-[#000000] group-hover:text-[#0693FF] transition line-clamp-2 break-words"
+                          className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
                         >
                           {item.title}
                         </h4>
@@ -361,7 +360,7 @@ export default function CategoryBlock({
                           letterSpacing: '-0.2px',
                           textAlign: 'left',
                         }}
-                        className="text-[#000000] group-hover:text-[#0693FF] transition line-clamp-2 break-words"
+                        className="text-[#000000] group-hover:text-[#0693FF] transition md:line-clamp-2 break-words"
                       >
                         {item.title}
                       </h4>

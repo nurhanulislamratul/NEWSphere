@@ -70,7 +70,7 @@ export default async function PublicPhotoGallery() {
       <PublicHeader />
 
       <main className="flex-grow w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <div className="border-b-2 border-[#0693FF] pb-1.5 mb-6">
+        <div className="border-b-2 border-[#d1d5db] pb-1.5 mb-6">
           <h1 className="text-[24px] sm:text-[28px] font-bold text-[#000000] flex items-center gap-2">
             <img
               src="/favicon.png"
