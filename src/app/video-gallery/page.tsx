@@ -1,7 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import PublicHeader from '@/components/public-header';
 import PublicFooter from '@/components/public-footer';
-import { Video, Play } from 'lucide-react';
 
 export const revalidate = 60; // 60s (ISR)
 
@@ -63,14 +62,19 @@ export default async function PublicVideoGallery() {
       <PublicHeader />
 
       <main className="flex-grow w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between border-b-2 border-[#FF0000] pb-2 mb-6 gap-3">
+        <div className="flex flex-wrap items-center justify-between border-b-2 border-[#0693FF] pb-2 mb-6 gap-3">
           <div>
             <h1 className="text-[24px] sm:text-[28px] font-bold text-[#000000] flex items-center gap-2">
-              <Video size={26} className="text-[#e60023]" />
-              <span>ভিডিও গ্যালারি</span>
+              <img
+                src="/favicon.png"
+                alt=""
+                aria-hidden="true"
+                className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+              />
+              <span>ভিডিও</span>
             </h1>
             <p className="text-xs text-gray-500 mt-1 font-medium">
-              NEWSphere ভিডিও গ্যালারি — ভিডিও রিপোর্ট ও অন্যান্য বিশেষ সংবাদচিত্র
+              NEWSphere ভিডিও — ভিডিও রিপোর্ট ও অন্যান্য বিশেষ সংবাদচিত্র
             </p>
           </div>
 
@@ -78,12 +82,12 @@ export default async function PublicVideoGallery() {
             href="https://www.youtube.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-[#e60023] hover:bg-red-700 text-white font-black text-sm sm:text-base px-4 py-2 rounded transition shadow-xs antialiased"
+            className="inline-flex items-center gap-2 whitespace-nowrap bg-gradient-to-r from-[#031662] to-[#0693FF] hover:from-[#041f82] hover:to-[#007be0] text-white font-bold text-sm sm:text-base px-4 py-2 rounded-lg transition shadow-sm antialiased"
           >
-            <svg className="w-4.5 h-4.5 fill-current shrink-0" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M23.498 6.163a3.003 3.003 0 00-2.11-2.11C19.517 3.545 12 3.545 12 3.545s-7.517 0-9.388.508a3.003 3.003 0 00-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 002.11 2.11c1.871.508 9.388.508 9.388.508s7.517 0 9.388-.508a3.003 3.003 0 002.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
             </svg>
-            <span className="font-black text-sm sm:text-base tracking-normal">ইউটিউব চ্যানেল সাবস্ক্রাইব করুন</span>
+            <span className="font-bold text-sm sm:text-base tracking-normal">ইউটিউব চ্যানেল সাবস্ক্রাইব করুন</span>
           </a>
         </div>
 

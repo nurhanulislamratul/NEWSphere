@@ -82,7 +82,7 @@ export default function CommentSection({ newsId }: CommentSectionProps) {
   return (
     <div className="space-y-6 pt-8 border-t border-slate-200 [font-family:Bangla,'Noto_Sans_Bengali','Hind_Siliguri',sans-serif]">
       {/* Header Title */}
-      <div className="flex items-center justify-between border-l-4 border-red-600 pl-3">
+      <div className="flex items-center justify-between border-l-4 border-[#0693FF] pl-3">
         <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 flex items-center gap-2.5">
           <MessageSquare size={24} className="text-red-600" />
           <span>মন্তব্যসমূহ</span>

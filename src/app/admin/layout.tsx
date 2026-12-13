@@ -7,7 +7,6 @@ import {
   LayoutDashboard, 
   FolderKanban, 
   Newspaper, 
-  FileImage, 
   Image as ImageIcon, 
   Video, 
   Clock, 
@@ -131,7 +130,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // 4. Media & Prayer Times
   if (['SUPER_ADMIN', 'ADMIN', 'EDITOR', 'SUB_EDITOR'].includes(role)) {
     navigation.push(
-      { name: 'E-Paper', href: '/admin/epaper', icon: FileImage },
       { name: 'Photo Gallery', href: '/admin/photos', icon: ImageIcon },
       { name: 'Video Gallery', href: '/admin/videos', icon: Video },
       { name: 'Prayer Times', href: '/admin/prayer-times', icon: Clock }

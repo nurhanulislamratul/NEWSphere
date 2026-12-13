@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import { Play, Video } from 'lucide-react';
+import { Play, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 export interface VideoItem {
   id: string;
@@ -21,77 +21,105 @@ const FALLBACK_VIDEOS: VideoItem[] = [
   {
     id: 'kg-1',
     title: 'খুলনার সার্বিক উন্নয়ন ও উপকূলীয় অঞ্চলের বিশেষ সংবাদচিত্র — NEWSphere',
-    categoryTag: 'বিশেষ আলোচনা',
-    description: 'খুলনা শহর ও সংলগ্ন উপকূলীয় এলাকার নদী বাঁধ ও সাম্প্রতিক সংবাদ বুলেটিন...',
     youtubeUrl: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
   },
   {
     id: 'kg-2',
     title: 'NEWSphere ভিডিও বুলেটিন: রূপসা নদী ও খুলনা শহরের আজকের খবর',
-    categoryTag: 'ভিডিও বুলেটিন',
-    description: 'খুলনা জেলা প্রশাসন ও শহর কর্তৃপক্ষের তদারকি অভিযান...',
     youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
   },
   {
     id: 'kg-3',
     title: 'সুন্দরবন সংরক্ষণ ও পরিবেশগত বিশেষ অনুসন্ধানী প্রতিবেদন',
-    categoryTag: 'বিশেষ প্রতিবেদন',
-    description: 'সুন্দরবনের জীববৈচিত্র্য ও বন সংরক্ষণে NEWSphere-এর অনুসন্ধান...',
     youtubeUrl: 'https://www.youtube.com/watch?v=L_LUpnjgPso',
   },
   {
     id: 'kg-4',
     title: 'দক্ষিণাঞ্চলের কৃষি, মৎস্য ও ব্যবসা বাণিজ্যের তাজা খবর',
-    categoryTag: 'অর্থনীতি ও ব্যবসা',
-    description: 'খুলনাঞ্চলের কৃষি পণ্য ও রফতানি বাণিজ্য আপডেট...',
     youtubeUrl: 'https://www.youtube.com/watch?v=kJQP7kiw5Fk',
   },
   {
     id: 'kg-5',
     title: 'খুলনা শহরের ইতিহাস ও রূপসা নদীর তীরবর্তী বিশেষ ভিডিওচিত্র',
-    categoryTag: 'ইতিহাস ও ঐতিহ্য',
-    description: 'রূপসা নদী ও খুলনা শহরের ঐতিহাসিক বিবরণচিত্র...',
     youtubeUrl: 'https://www.youtube.com/watch?v=5qap5aO4i9A',
   },
 ];
 
-export default function VideoSection({ videos = [] }: VideoSectionProps) {
-  const displayVideos = videos && videos.length > 0 ? videos : FALLBACK_VIDEOS;
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
+const getYoutubeId = (url: string) => {
+  if (!url) return 'M7lc1UVf-VE';
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const match = url.match(regExp);
+  return match && match[2].length === 11 ? match[2] : 'M7lc1UVf-VE';
+};
 
-  const getYoutubeId = (url: string) => {
-    if (!url) return 'M7lc1UVf-VE';
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-    const match = url.match(regExp);
-    return match && match[2].length === 11 ? match[2] : 'M7lc1UVf-VE';
+export default function VideoSection({ videos = [] }: VideoSectionProps) {
+  const displayVideos = (videos && videos.length > 0 ? videos : FALLBACK_VIDEOS).slice(0, 12);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [playingVideo, setPlayingVideo] = useState<VideoItem | null>(null);
+
+  const totalSlides = displayVideos.length;
+
+  const slideTo = useCallback((direction: 'prev' | 'next') => {
+    const el = trackRef.current;
+    if (!el) return;
+    const firstCard = el.firstElementChild as HTMLElement | null;
+    const step = firstCard ? firstCard.offsetWidth + 20 : 420;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+
+    if (direction === 'next') {
+      if (el.scrollLeft >= maxScroll - 8) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    } else {
+      if (el.scrollLeft <= 8) {
+        el.scrollTo({ left: maxScroll, behavior: 'smooth' });
+      } else {
+        el.scrollBy({ left: -step, behavior: 'smooth' });
+      }
+    }
+  }, []);
+
+  const jumpToIndex = (idx: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const targetCard = el.children[idx] as HTMLElement | undefined;
+    if (targetCard) {
+      el.scrollTo({ left: targetCard.offsetLeft, behavior: 'smooth' });
+      setActiveIndex(idx);
+    }
   };
 
-  const activeVideo = displayVideos[activeIdx] || displayVideos[0];
-  const activeYtId = getYoutubeId(activeVideo?.youtubeUrl || '');
-  const activeThumb = activeYtId
-    ? `https://i.ytimg.com/vi/${activeYtId}/hqdefault.jpg`
-    : '';
+  useEffect(() => {
+    if (isPaused || playingVideo !== null || totalSlides <= 1) return;
+    const timer = setInterval(() => {
+      slideTo('next');
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [isPaused, playingVideo, totalSlides, slideTo]);
 
-  const sideVideos = displayVideos.filter((_, idx) => idx !== activeIdx).slice(0, 4);
-  const playlistVideos = sideVideos.length > 0 ? sideVideos : displayVideos.slice(1, 5);
-
-  const handleSelectVideo = (video: VideoItem) => {
-    const foundIndex = displayVideos.findIndex((v) => v.id === video.id);
-    if (foundIndex !== -1) {
-      setActiveIdx(foundIndex);
-    } else {
-      setActiveIdx(0);
-    }
-    setIsPlaying(true);
+  const handleScroll = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const firstCard = el.firstElementChild as HTMLElement | null;
+    if (!firstCard) return;
+    const step = firstCard.offsetWidth + 20;
+    const idx = Math.round(el.scrollLeft / step);
+    setActiveIndex(Math.min(Math.max(idx, 0), totalSlides - 1));
   };
 
   return (
-    <section className="w-full my-8 font-sans bg-white text-[#000000] select-none">
-      <div className="max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6">
-        
-        {/* Category Header matching khulnagazette.com exact style */}
-        <div className="flex flex-wrap items-center justify-between border-t-2 border-[#e60023] pt-1.5 pb-1 mb-5 gap-2 w-full">
+    <section
+      className="w-full my-6 font-sans bg-white text-[#000000] select-none"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
+      <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header Bar with NEWSphere Logo + Channel CTA + Slider Arrows */}
+        <div className="flex flex-wrap items-center justify-between border-t-2 border-[#0693FF] pt-2 pb-1 mb-4 gap-3 w-full">
           <Link
             href="/video-gallery"
             style={{
@@ -102,171 +130,148 @@ export default function VideoSection({ videos = [] }: VideoSectionProps) {
               letterSpacing: '-0.2px',
               textAlign: 'left',
             }}
-            className="text-[#000000] flex items-center gap-2 hover:text-[#e60023] transition-colors"
+            className="text-[#000000] inline-flex items-center gap-2 hover:text-[#0693FF] transition-colors"
           >
-            <Video size={26} className="text-[#e60023]" />
+            <img
+              src="/favicon.png"
+              alt=""
+              aria-hidden="true"
+              className="w-9 h-9 object-contain shrink-0"
+            />
             <span>ভিডিও</span>
+            <span className="text-[#0693FF] font-black text-2xl sm:text-3xl leading-none">&rsaquo;</span>
           </Link>
 
-          <div className="flex items-center gap-2.5 sm:gap-4">
+          <div className="flex items-center gap-2.5">
             <a
               href="https://www.youtube.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative inline-flex items-center gap-2 bg-gradient-to-r from-[#e60023] via-[#ff002b] to-[#c7001e] hover:from-[#cc001f] hover:to-[#a30018] text-white font-bold text-xs sm:text-sm px-3.5 sm:px-4.5 py-1.5 sm:py-2 rounded-full transition-all duration-300 shadow-md hover:shadow-lg hover:scale-105 border border-white/20 overflow-hidden"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap bg-gradient-to-r from-[#031662] to-[#0693FF] hover:from-[#041f82] hover:to-[#007be0] text-white font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full transition shadow-xs hover:shadow"
+              style={{ fontFamily: 'Bangla, sans-serif' }}
             >
-              {/* Subtle shining light flare effect on hover */}
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out pointer-events-none" />
-
-              {/* White Animated YouTube Play Icon with Eye-Catching Waves */}
-              <span className="relative flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 bg-white rounded-full text-[#e60023] shadow-md shrink-0 group-hover:scale-110 transition-transform duration-300">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" style={{ animationDuration: '1.5s' }}></span>
-                <span className="animate-pulse absolute inline-flex h-full w-full rounded-full bg-amber-300/40"></span>
-                <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current ml-0.5 relative z-10 animate-bounce" style={{ animationDuration: '2s' }} viewBox="0 0 24 24">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </span>
-
-              {/* Button Text */}
-              <span className="relative tracking-normal font-black text-white text-sm sm:text-base lg:text-lg drop-shadow-sm antialiased">
-                ইউটিউব চ্যানেল
-              </span>
-
-              {/* Live Signal Pulse Dot */}
-              <span className="relative flex h-2 w-2 ml-0.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-80"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
-              </span>
+              <Play size={13} className="fill-white shrink-0" />
+              <span className="text-[15px] leading-none">ইউটিউব চ্যানেল</span>
             </a>
-          </div>
-        </div>
 
-        {/* Clean Grid Layout (No Heavy Container Background) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
-          {/* Main Featured Video Player (Left 7-8 cols) */}
-          <div className="lg:col-span-7 xl:col-span-8 flex flex-col justify-between group">
-            <div>
-              {/* Aspect Video Frame */}
-              <div className="relative aspect-video w-full rounded-lg overflow-hidden bg-black shadow-sm border border-gray-200">
-                {isPlaying ? (
-                  <iframe
-                    src={
-                      activeYtId
-                        ? `https://www.youtube.com/embed/${activeYtId}?autoplay=1&rel=0`
-                        : `https://www.youtube.com/embed?listType=user_uploads&list=khulnagazette&autoplay=1`
-                    }
-                    title={activeVideo.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="w-full h-full border-0"
-                  />
-                ) : (
-                  <div
-                    className="relative w-full h-full cursor-pointer overflow-hidden"
-                    onClick={() => setIsPlaying(true)}
-                  >
-                    {activeThumb ? (
-                      <img
-                        src={activeThumb}
-                        alt={activeVideo.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-95"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-slate-900 flex items-center justify-center text-slate-400 text-xs">
-                        ভিডিও প্রাকদর্শন
-                      </div>
-                    )}
-
-                    {/* Red Center Play Button */}
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#e60023] hover:bg-red-700 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                        <Play size={28} className="ml-1 fill-white" />
-                      </div>
-                    </div>
-
-                    {/* Category tag overlay top-left */}
-                    {activeVideo.categoryTag && (
-                      <div className="absolute top-3 left-3 bg-[#e60023] text-white text-xs sm:text-sm font-bold px-3 py-1 rounded">
-                        {activeVideo.categoryTag}
-                      </div>
-                    )}
-                  </div>
-                )}
+            {totalSlides > 1 && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => slideTo('prev')}
+                  aria-label="আগের ভিডিও"
+                  className="w-8 h-8 rounded-full border border-slate-200 bg-white hover:bg-[#031662] hover:border-[#031662] text-slate-700 hover:text-white flex items-center justify-center transition cursor-pointer shadow-2xs"
+                >
+                  <ChevronLeft size={17} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => slideTo('next')}
+                  aria-label="পরের ভিডিও"
+                  className="w-8 h-8 rounded-full border border-slate-200 bg-white hover:bg-[#0693FF] hover:border-[#0693FF] text-slate-700 hover:text-white flex items-center justify-center transition cursor-pointer shadow-2xs"
+                >
+                  <ChevronRight size={17} />
+                </button>
               </div>
-
-              {/* Title clicking navigates to /video-gallery */}
-              <Link href="/video-gallery" className="block">
-                <h3 className="text-[20px] sm:text-[24px] font-bold text-[#000000] hover:text-[#e60023] leading-snug mt-3.5 transition-colors">
-                  {activeVideo.title}
-                </h3>
-              </Link>
-
-              {activeVideo.description && (
-                <p className="text-sm sm:text-base text-gray-700 mt-2 leading-relaxed line-clamp-2 font-medium">
-                  {activeVideo.description}
-                </p>
-              )}
-            </div>
+            )}
           </div>
-
-          {/* Playlist Cards (Right 4-5 cols) */}
-          <div className="lg:col-span-5 xl:col-span-4 flex flex-col space-y-3.5">
-            <div className="text-base sm:text-lg font-bold text-[#000000] border-b border-gray-200 pb-2 flex items-center justify-between">
-              <Link href="/video-gallery" className="hover:text-[#e60023] transition-colors">
-                অন্যান্য ভিডিও
-              </Link>
-            </div>
-
-            <div className="space-y-3.5">
-              {playlistVideos.map((vid) => {
-                const ytId = getYoutubeId(vid.youtubeUrl);
-                const thumb = ytId
-                  ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
-                  : '';
-
-                return (
-                  <Link
-                    key={vid.id}
-                    href="/video-gallery"
-                    className="flex gap-3 items-start cursor-pointer group p-1.5 rounded hover:bg-gray-50 transition duration-200 block"
-                  >
-                    {/* Thumbnail */}
-                    <div className="relative aspect-video w-32 sm:w-36 shrink-0 rounded overflow-hidden bg-slate-900 border border-gray-200">
-                      {thumb ? (
-                        <img
-                          src={thumb}
-                          alt={vid.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-slate-800 flex items-center justify-center text-slate-400 text-xs">
-                          ভিডিও
-                        </div>
-                      )}
-
-                      {/* Small Red Play Icon Overlay */}
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                        <div className="w-7 h-7 rounded-full bg-[#e60023] text-white flex items-center justify-center shadow">
-                          <Play size={14} className="ml-0.5 fill-white" />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Title with exact website font */}
-                    <div className="flex-1">
-                      <h4 className="text-[17px] sm:text-[19px] font-bold text-[#000000] group-hover:text-[#e60023] leading-snug line-clamp-2 transition-colors">
-                        {vid.title}
-                      </h4>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
         </div>
+
+        {/* Clean Large Cinematic Video Slider (Pure Video Thumbnails, Zero Text Clutter) */}
+        <div className="relative group/slider">
+          <div
+            ref={trackRef}
+            onScroll={handleScroll}
+            className="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory no-scrollbar pb-1"
+          >
+            {displayVideos.map((vid, idx) => {
+              const ytId = getYoutubeId(vid.youtubeUrl);
+              const thumb = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+
+              return (
+                <div
+                  key={`${vid.id}-${idx}`}
+                  onClick={() => setPlayingVideo(vid)}
+                  title={vid.title}
+                  className="snap-start shrink-0 w-[90%] sm:w-[48%] lg:w-[calc((100%-40px)/3)] group cursor-pointer rounded-none overflow-hidden bg-slate-950 relative aspect-video shadow-sm"
+                >
+                  <img
+                    src={thumb}
+                    alt={vid.title}
+                    className="w-full h-full object-cover rounded-none group-hover:scale-105 transition-transform duration-500 ease-out block"
+                  />
+
+                  {/* Subtle Cinema Vignette */}
+                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors" />
+
+                  {/* Sleek Centered Play Button */}
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#031662]/90 to-[#0693FF]/95 group-hover:scale-110 text-white flex items-center justify-center shadow-xl ring-4 ring-white/30 backdrop-blur-xs transition-all duration-300">
+                      <Play size={24} className="ml-0.5 fill-white" />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Clean Indicator Dots */}
+        {totalSlides > 1 && (
+          <div className="flex items-center justify-center gap-1.5 mt-3">
+            {displayVideos.map((vid, idx) => (
+              <button
+                key={`vdot-${vid.id}-${idx}`}
+                type="button"
+                onClick={() => jumpToIndex(idx)}
+                aria-label={`ভিডিও ${idx + 1}`}
+                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  activeIndex === idx ? 'w-6 bg-[#0693FF]' : 'w-1.5 bg-slate-300 hover:bg-slate-400'
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </div>
+
+      {/* Clean Video Player Modal */}
+      {playingVideo && (
+        <div
+          onClick={() => setPlayingVideo(null)}
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-4xl bg-[#031662] rounded-2xl overflow-hidden shadow-2xl border border-white/15"
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-white/15 text-white gap-3">
+              <h3
+                className="text-base sm:text-lg font-bold truncate"
+                style={{ fontFamily: 'Bangla, sans-serif' }}
+              >
+                {playingVideo.title}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPlayingVideo(null)}
+                aria-label="বন্ধ করুন"
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-[#0693FF] text-white flex items-center justify-center transition shrink-0 cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="aspect-video w-full bg-black">
+              <iframe
+                src={`https://www.youtube.com/embed/${getYoutubeId(playingVideo.youtubeUrl)}?autoplay=1&rel=0`}
+                title={playingVideo.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full border-0"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

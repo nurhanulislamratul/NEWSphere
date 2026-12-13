@@ -49,14 +49,14 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const latestNews = await prisma.news.findMany({
     where: { status: 'PUBLISHED' },
     orderBy: { publishedAt: 'desc' },
-    take: 6,
+    take: 10,
     include: { category: true },
   });
 
   const popularNews = await prisma.news.findMany({
     where: { status: 'PUBLISHED' },
     orderBy: { viewCount: 'desc' },
-    take: 6,
+    take: 10,
     include: { category: true },
   });
 
@@ -78,7 +78,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           
           {/* Main search results listing (9 Cols) */}
           <div className="lg:col-span-9 space-y-6">
-            <div className="border-b-2 border-[#FF0000] pb-1.5 mb-6">
+            <div className="border-b-2 border-[#0693FF] pb-1.5 mb-6">
               <h1 className="text-[22px] sm:text-[26px] font-bold text-[#000000]">
                 অনুসন্ধান ফলাফল: "{query}" ({total}টি খবর পাওয়া গেছে)
               </h1>

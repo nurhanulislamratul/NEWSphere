@@ -6,7 +6,7 @@ export default function AboutPage() {
     <div className="flex flex-col min-h-screen bg-slate-50">
       <PublicHeader />
       <main className="flex-grow max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
-        <h2 className="text-2xl sm:text-3xl font-black text-gray-900 border-l-4 border-red-600 pl-2.5">
+        <h2 className="text-2xl sm:text-3xl font-black text-gray-900 border-l-4 border-[#0693FF] pl-2.5">
           আমাদের সম্পর্কে
         </h2>
         <div className="bg-white p-8 rounded-xl border border-gray-200 shadow-sm space-y-4 text-gray-700 leading-relaxed">

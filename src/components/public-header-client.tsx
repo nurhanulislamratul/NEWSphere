@@ -194,7 +194,7 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
         {/* Left: Hamburger Icon */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="text-[#222222] hover:text-[#e60023] focus:outline-none p-1 cursor-pointer"
+          className="text-[#222222] hover:text-[#0693FF] focus:outline-none p-1 cursor-pointer"
           title="মেনু"
         >
           <i className={`fa ${mobileOpen ? 'fa-times' : 'fa-bars'} text-[22px]`}></i>
@@ -209,12 +209,9 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
           />
         </Link>
 
-        {/* Right: e-Paper Link & Search Icon */}
+        {/* Right: Search Icon */}
         <div className="flex items-center gap-2.5">
-          <Link href="/epaper" className="text-[#e60023] text-[16px] sm:text-[18px] font-bold hover:underline">
-            ই-পেপার
-          </Link>
-          <button onClick={() => setSearchOpen(!searchOpen)} className="text-[#222222] hover:text-[#e60023] p-1" title="Search">
+          <button onClick={() => setSearchOpen(!searchOpen)} className="text-[#222222] hover:text-[#0693FF] p-1" title="Search">
             <i className="fa fa-search text-[17px]"></i>
           </button>
         </div>
@@ -226,7 +223,7 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
         <div className="left flex items-center gap-6 w-[33%] justify-start">
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="text-[#222222] hover:text-[#e60023] focus:outline-none p-1 cursor-pointer transition"
+            className="text-[#222222] hover:text-[#0693FF] focus:outline-none p-1 cursor-pointer transition"
             title="মেনু"
           >
             <i className={`fa ${mobileOpen ? 'fa-times' : 'fa-bars'} text-[28px]`}></i>
@@ -261,26 +258,22 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
           </Link>
         </div>
 
-        {/* Right Side: e-Paper + Social + Search */}
-        <div className="right w-[33%] flex flex-col items-end justify-center gap-2.5">
-          <Link href="/epaper" className="epaper text-[#e60023] text-[22px] font-bold cursor-pointer hover:underline leading-none">
-            ই-পেপার
-          </Link>
-
+        {/* Right Side: Social + Search */}
+        <div className="right w-[33%] flex flex-col items-end justify-center">
           <div className="social flex items-center gap-6 text-[#222222] text-[22px] leading-none">
-            <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#e60023] transition" title="Facebook">
+            <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#0693FF] transition" title="Facebook">
               <i className="fa fa-facebook-f"></i>
             </a>
-            <a href="https://x.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#e60023] transition" title="Twitter">
+            <a href="https://x.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#0693FF] transition" title="Twitter">
               <i className="fa fa-twitter"></i>
             </a>
-            <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#e60023] transition" title="Youtube">
+            <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#0693FF] transition" title="Youtube">
               <i className="fa fa-youtube"></i>
             </a>
-            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#e60023] transition" title="Instagram">
+            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#0693FF] transition" title="Instagram">
               <i className="fa fa-instagram"></i>
             </a>
-            <button onClick={() => setSearchOpen(!searchOpen)} className="hover:text-[#e60023] cursor-pointer focus:outline-none" title="Search">
+            <button onClick={() => setSearchOpen(!searchOpen)} className="hover:text-[#0693FF] cursor-pointer focus:outline-none" title="Search">
               <i className="fa fa-search"></i>
             </button>
           </div>
@@ -289,92 +282,90 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
 
       {/* ================= NAVBAR (Clean, compact NEWSphere navigation) ================= */}
       <nav className="navbar border-t border-[#efefef] bg-white sticky top-0 z-40 hidden md:block">
-        <ul className="max-w-[1400px] mx-auto flex items-center justify-center gap-6 lg:gap-9 py-3 px-4 sm:px-6 lg:px-8 list-none whitespace-nowrap select-none overflow-visible">
+        <ul className="max-w-[1400px] mx-auto flex items-center justify-center gap-4 lg:gap-7 xl:gap-8 py-3 px-4 sm:px-6 lg:px-8 list-none whitespace-nowrap select-none overflow-visible">
           
           {/* Home Active Icon */}
-          <li className={`cursor-pointer transition hover:text-[#e60023] ${pathname === '/' ? 'active text-[#e60023] text-[22px]' : 'text-[20px] text-[#000000]'}`}>
+          <li className={`cursor-pointer transition hover:text-[#0693FF] ${pathname === '/' ? 'active text-[#0693FF] text-[22px]' : 'text-[20px] text-[#000000]'}`}>
             <Link href="/" className="flex items-center justify-center" title="হোম">
-              <i className={`fa fa-home ${pathname === '/' ? 'border-b-2 border-[#e60023] pb-1.5' : ''}`}></i>
+              <i className={`fa fa-home ${pathname === '/' ? 'border-b-2 border-[#0693FF] pb-1.5' : ''}`}></i>
             </Link>
           </li>
 
-          {/* Main Clean Navbar Categories (7 core links) */}
-          <li className={`text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#e60023] py-1 ${pathname === '/bangladesh' ? 'active text-[#e60023] font-bold' : 'text-[#111111]'}`}>
-            <Link href="/bangladesh" className={`${pathname === '/bangladesh' ? 'border-b-2 border-[#e60023] pb-2' : ''}`}>
+          {/* Main Clean Navbar Categories (8 core links) */}
+          <li className={`text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#0693FF] py-1 ${pathname === '/bangladesh' ? 'active text-[#0693FF] font-bold' : 'text-[#111111]'}`}>
+            <Link href="/bangladesh" className={`${pathname === '/bangladesh' ? 'border-b-2 border-[#0693FF] pb-2' : ''}`}>
               বাংলাদেশ
             </Link>
           </li>
 
           {/* খুলনাঞ্চল Dropdown */}
-          <li className="relative group text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#e60023] text-[#111111] py-1">
+          <li className="relative group text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#0693FF] text-[#111111] py-1">
             <div className="flex items-center gap-1">
-              <Link href="/khulnanchal" className={`${pathname?.startsWith('/khulnanchal') ? 'border-b-2 border-[#e60023] pb-2 text-[#e60023] font-bold' : ''}`}>
+              <Link href="/khulnanchal" className={`${pathname?.startsWith('/khulnanchal') ? 'border-b-2 border-[#0693FF] pb-2 text-[#0693FF] font-bold' : ''}`}>
                 খুলনাঞ্চল
               </Link>
-              <i className="fa fa-caret-down text-xs text-gray-600 group-hover:text-[#e60023] inline-block ml-0.5"></i>
+              <i className="fa fa-caret-down text-xs text-gray-600 group-hover:text-[#0693FF] inline-block ml-0.5"></i>
             </div>
             <div className="absolute left-0 top-full mt-1 w-48 bg-white text-[#222222] shadow-xl py-2 hidden group-hover:block transition duration-150 z-50 rounded border border-gray-200 text-base">
-              <Link href="/khulnanchal/khulna" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">খুলনা</Link>
-              <Link href="/khulnanchal/kushtia" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">কুষ্টিয়া</Link>
-              <Link href="/khulnanchal/chuadanga" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">চুয়াডাঙ্গা</Link>
-              <Link href="/khulnanchal/jhenaidah" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">ঝিনাইদহ</Link>
-              <Link href="/khulnanchal/narail" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">নড়াইল</Link>
-              <Link href="/khulnanchal/bagerhat" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">বাগেরহাট</Link>
-              <Link href="/khulnanchal/magura" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">মাগুরা</Link>
-              <Link href="/khulnanchal/meherpur" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">মেহেরপুর</Link>
-              <Link href="/khulnanchal/jessore" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">যশোর</Link>
-              <Link href="/khulnanchal/satkhira" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">সাতক্ষীরা</Link>
+              <Link href="/khulnanchal/khulna" className="block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium text-[#333333] transition">খুলনা</Link>
+              <Link href="/khulnanchal/kushtia" className="block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium text-[#333333] transition">কুষ্টিয়া</Link>
+              <Link href="/khulnanchal/chuadanga" className="block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium text-[#333333] transition">চুয়াডাঙ্গা</Link>
+              <Link href="/khulnanchal/jhenaidah" className="block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium text-[#333333] transition">ঝিনাইদহ</Link>
+              <Link href="/khulnanchal/narail" className="block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium text-[#333333] transition">নড়াইল</Link>
+              <Link href="/khulnanchal/bagerhat" className="block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium text-[#333333] transition">বাগেরহাট</Link>
+              <Link href="/khulnanchal/magura" className="block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium text-[#333333] transition">মাগুরা</Link>
+              <Link href="/khulnanchal/meherpur" className="block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium text-[#333333] transition">মেহেরপুর</Link>
+              <Link href="/khulnanchal/jessore" className="block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium text-[#333333] transition">যশোর</Link>
+              <Link href="/khulnanchal/satkhira" className="block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium text-[#333333] transition">সাতক্ষীরা</Link>
             </div>
           </li>
 
-          <li className={`text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#e60023] py-1 ${pathname === '/politics' ? 'active text-[#e60023] font-bold' : 'text-[#111111]'}`}>
-            <Link href="/politics" className={`${pathname === '/politics' ? 'border-b-2 border-[#e60023] pb-2' : ''}`}>
+          <li className={`text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#0693FF] py-1 ${pathname === '/politics' ? 'active text-[#0693FF] font-bold' : 'text-[#111111]'}`}>
+            <Link href="/politics" className={`${pathname === '/politics' ? 'border-b-2 border-[#0693FF] pb-2' : ''}`}>
               রাজনীতি
             </Link>
           </li>
 
-          <li className={`text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#e60023] py-1 ${pathname === '/economy' ? 'active text-[#e60023] font-bold' : 'text-[#111111]'}`}>
-            <Link href="/economy" className={`${pathname === '/economy' ? 'border-b-2 border-[#e60023] pb-2' : ''}`}>
-              অর্থনীতি
-            </Link>
-          </li>
-
-          <li className={`text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#e60023] py-1 ${pathname === '/international' ? 'active text-[#e60023] font-bold' : 'text-[#111111]'}`}>
-            <Link href="/international" className={`${pathname === '/international' ? 'border-b-2 border-[#e60023] pb-2' : ''}`}>
+          <li className={`text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#0693FF] py-1 ${pathname === '/international' ? 'active text-[#0693FF] font-bold' : 'text-[#111111]'}`}>
+            <Link href="/international" className={`${pathname === '/international' ? 'border-b-2 border-[#0693FF] pb-2' : ''}`}>
               আন্তর্জাতিক
             </Link>
           </li>
 
-          <li className={`text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#e60023] py-1 ${pathname === '/sports' ? 'active text-[#e60023] font-bold' : 'text-[#111111]'}`}>
-            <Link href="/sports" className={`${pathname === '/sports' ? 'border-b-2 border-[#e60023] pb-2' : ''}`}>
+          <li className={`text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#0693FF] py-1 ${pathname === '/economy' ? 'active text-[#0693FF] font-bold' : 'text-[#111111]'}`}>
+            <Link href="/economy" className={`${pathname === '/economy' ? 'border-b-2 border-[#0693FF] pb-2' : ''}`}>
+              অর্থনীতি
+            </Link>
+          </li>
+
+          <li className={`text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#0693FF] py-1 ${pathname === '/education' ? 'active text-[#0693FF] font-bold' : 'text-[#111111]'}`}>
+            <Link href="/education" className={`${pathname === '/education' ? 'border-b-2 border-[#0693FF] pb-2' : ''}`}>
+              শিক্ষা
+            </Link>
+          </li>
+
+          <li className={`text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#0693FF] py-1 ${pathname === '/sports' ? 'active text-[#0693FF] font-bold' : 'text-[#111111]'}`}>
+            <Link href="/sports" className={`${pathname === '/sports' ? 'border-b-2 border-[#0693FF] pb-2' : ''}`}>
               খেলা
             </Link>
           </li>
 
-          <li className={`text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#e60023] py-1 ${pathname === '/entertainment' ? 'active text-[#e60023] font-bold' : 'text-[#111111]'}`}>
-            <Link href="/entertainment" className={`${pathname === '/entertainment' ? 'border-b-2 border-[#e60023] pb-2' : ''}`}>
+          <li className={`text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#0693FF] py-1 ${pathname === '/entertainment' ? 'active text-[#0693FF] font-bold' : 'text-[#111111]'}`}>
+            <Link href="/entertainment" className={`${pathname === '/entertainment' ? 'border-b-2 border-[#0693FF] pb-2' : ''}`}>
               বিনোদন
             </Link>
           </li>
 
           {/* More Dropdown */}
-          <li className="relative group text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#e60023] text-[#111111] py-1">
-            <div className="flex items-center gap-1">
+          <li className="relative group text-[18px] lg:text-[20px] cursor-pointer transition hover:text-[#0693FF] text-[#111111] py-1">
+            <div className={`flex items-center gap-1 ${pathname === '/motamot' || pathname === '/photo-gallery' || pathname === '/video-gallery' ? 'text-[#0693FF] font-bold border-b-2 border-[#0693FF] pb-1.5' : ''}`}>
               <span>আরও</span>
-              <i className="fa fa-caret-down text-xs text-gray-600 group-hover:text-[#e60023] inline-block ml-0.5"></i>
+              <i className="fa fa-caret-down text-xs text-gray-600 group-hover:text-[#0693FF] inline-block ml-0.5"></i>
             </div>
-            <div className="absolute right-0 top-full mt-1 w-56 bg-white text-[#222222] shadow-xl py-2 hidden group-hover:block transition z-50 rounded border border-gray-200 text-base max-h-[420px] overflow-y-auto">
-              <Link href="/education" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">শিক্ষা</Link>
-              <Link href="/muktobhabna" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">মুক্ত ভাবনা</Link>
-              <Link href="/islam-and-life" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">ইসলাম ও জীবন</Link>
-              <Link href="/gazette-exclusive" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">NEWSphere এক্সক্লুসিভ</Link>
-              <Link href="/it" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">আইটি</Link>
-              <Link href="/lifestyle" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">লাইফ স্টাইল</Link>
-              <Link href="/health" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">চিকিৎসা</Link>
-              <Link href="/literature" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">সাহিত্য</Link>
-              <Link href="/weird-news" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">চিত্র বিচিত্র</Link>
-              <Link href="/photo-gallery" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">ফটো গ্যালারি</Link>
-              <Link href="/video-gallery" className="block px-4 py-1.5 hover:bg-[#e60023] hover:text-white text-[16px] font-medium text-[#333333] transition">ভিডিও গ্যালারি</Link>
+            <div className="absolute right-0 top-full mt-1 w-48 bg-white text-[#222222] shadow-xl py-2 hidden group-hover:block transition z-50 rounded border border-gray-200 text-base">
+              <Link href="/motamot" className={`block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium transition ${pathname === '/motamot' ? 'text-[#0693FF] font-bold' : 'text-[#333333]'}`}>মতামত</Link>
+              <Link href="/photo-gallery" className={`block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium transition ${pathname === '/photo-gallery' ? 'text-[#0693FF] font-bold' : 'text-[#333333]'}`}>ছবি</Link>
+              <Link href="/video-gallery" className={`block px-4 py-1.5 hover:bg-[#0693FF] hover:text-white text-[16px] font-medium transition ${pathname === '/video-gallery' ? 'text-[#0693FF] font-bold' : 'text-[#333333]'}`}>ভিডিও</Link>
             </div>
           </li>
         </ul>
@@ -390,12 +381,12 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="কি খুঁজছেন লিখুন এবং এন্টার চাপুন..."
-                className="w-full bg-white border border-gray-300 text-[#262626] rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-[#ED1C24]"
+                className="w-full bg-white border border-gray-300 text-[#262626] rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-[#0693FF]"
                 autoFocus
               />
               <button
                 type="submit"
-                className="bg-[#ED1C24] hover:bg-red-700 text-white px-6 rounded-lg text-[17px] sm:text-[18px] font-black transition cursor-pointer shrink-0 text-center antialiased"
+                className="bg-[#031662] hover:bg-[#0693FF] text-white px-6 rounded-lg text-[17px] sm:text-[18px] font-black transition cursor-pointer shrink-0 text-center antialiased"
                 style={{ fontFamily: 'Bangla, sans-serif' }}
               >
                 খুঁজুন
@@ -418,7 +409,7 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
             
             {/* Top Light Grey Header with Red Home Icon */}
             <div className="bg-[#e5e5e5] px-5 py-4 flex items-center justify-start border-b border-gray-300">
-              <Link href="/" onClick={() => setMobileOpen(false)} className="text-[#e60023] text-[24px]">
+              <Link href="/" onClick={() => setMobileOpen(false)} className="text-[#0693FF] text-[24px]">
                 <i className="fa fa-home"></i>
               </Link>
             </div>
@@ -428,7 +419,7 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
               <Link
                 href="/bangladesh"
                 onClick={() => setMobileOpen(false)}
-                className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#e60023]"
+                className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#0693FF]"
               >
                 বাংলাদেশ
               </Link>
@@ -437,74 +428,60 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
               <div>
                 <button
                   onClick={() => toggleDropdown('khulna')}
-                  className="w-full flex items-center justify-between py-3 text-[19px] font-bold text-[#222222] hover:text-[#e60023] text-left focus:outline-none"
+                  className="w-full flex items-center justify-between py-3 text-[19px] font-bold text-[#222222] hover:text-[#0693FF] text-left focus:outline-none"
                 >
                   <span>খুলনাঞ্চল</span>
                   <i className={`fa fa-caret-down text-sm transition transform ${activeDropdown === 'khulna' ? 'rotate-180' : ''}`}></i>
                 </button>
                 {activeDropdown === 'khulna' && (
                   <div className="pl-4 pb-2 space-y-2 text-[17px] font-medium text-gray-700">
-                    <Link href="/khulnanchal/khulna" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">খুলনা</Link>
-                    <Link href="/khulnanchal/kushtia" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">কুষ্টিয়া</Link>
-                    <Link href="/khulnanchal/chuadanga" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">চুয়াডাঙ্গা</Link>
-                    <Link href="/khulnanchal/jhenaidah" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">ঝিনাইদহ</Link>
-                    <Link href="/khulnanchal/narail" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">নড়াইল</Link>
-                    <Link href="/khulnanchal/bagerhat" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">বাগেরহাট</Link>
-                    <Link href="/khulnanchal/magura" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">মাগুরা</Link>
-                    <Link href="/khulnanchal/meherpur" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">মেহেরপুর</Link>
-                    <Link href="/khulnanchal/jessore" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">যশোর</Link>
-                    <Link href="/khulnanchal/satkhira" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">সাতক্ষীরা</Link>
+                    <Link href="/khulnanchal/khulna" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">খুলনা</Link>
+                    <Link href="/khulnanchal/kushtia" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">কুষ্টিয়া</Link>
+                    <Link href="/khulnanchal/chuadanga" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">চুয়াডাঙ্গা</Link>
+                    <Link href="/khulnanchal/jhenaidah" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">ঝিনাইদহ</Link>
+                    <Link href="/khulnanchal/narail" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">নড়াইল</Link>
+                    <Link href="/khulnanchal/bagerhat" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">বাগেরহাট</Link>
+                    <Link href="/khulnanchal/magura" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">মাগুরা</Link>
+                    <Link href="/khulnanchal/meherpur" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">মেহেরপুর</Link>
+                    <Link href="/khulnanchal/jessore" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">যশোর</Link>
+                    <Link href="/khulnanchal/satkhira" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">সাতক্ষীরা</Link>
                   </div>
                 )}
               </div>
 
-              <Link href="/sports" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#e60023]">
-                খেলা
-              </Link>
-              <Link href="/entertainment" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#e60023]">
-                বিনোদন
-              </Link>
-              <Link href="/politics" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#e60023]">
+              <Link href="/politics" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#0693FF]">
                 রাজনীতি
               </Link>
-              <Link href="/international" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#e60023]">
+              <Link href="/international" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#0693FF]">
                 আন্তর্জাতিক
               </Link>
-              <Link href="/economy" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#e60023]">
+              <Link href="/economy" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#0693FF]">
                 অর্থনীতি
               </Link>
-              <Link href="/education" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#e60023]">
+              <Link href="/education" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#0693FF]">
                 শিক্ষা
               </Link>
-              <Link href="/muktobhabna" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#e60023]">
-                মুক্ত ভাবনা
+              <Link href="/sports" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#0693FF]">
+                খেলা
               </Link>
-              <Link href="/islam-and-life" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#e60023]">
-                ইসলাম ও জীবন
-              </Link>
-              <Link href="/gazette-exclusive" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#e60023]">
-                NEWSphere এক্সক্লুসিভ
+              <Link href="/entertainment" onClick={() => setMobileOpen(false)} className="block py-3 text-[19px] font-bold text-[#222222] hover:text-[#0693FF]">
+                বিনোদন
               </Link>
 
               {/* আরও with Caret Down */}
               <div>
                 <button
                   onClick={() => toggleDropdown('more')}
-                  className="w-full flex items-center justify-between py-3 text-[19px] font-bold text-[#222222] hover:text-[#e60023] text-left focus:outline-none"
+                  className="w-full flex items-center justify-between py-3 text-[19px] font-bold text-[#222222] hover:text-[#0693FF] text-left focus:outline-none"
                 >
                   <span>আরও</span>
                   <i className={`fa fa-caret-down text-sm transition transform ${activeDropdown === 'more' ? 'rotate-180' : ''}`}></i>
                 </button>
                 {activeDropdown === 'more' && (
-                  <div className="pl-4 pb-2 space-y-2 text-[17px] font-medium text-gray-700 max-h-[300px] overflow-y-auto">
-                    <Link href="/photo-gallery" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">ফটো গ্যালারি</Link>
-                    <Link href="/video-gallery" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">ভিডিও গ্যালারি</Link>
-                    <Link href="/it" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">আইটি</Link>
-                    <Link href="/lifestyle" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">লাইফ স্টাইল</Link>
-                    <Link href="/health" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">চিকিৎসা</Link>
-                    <Link href="/literature" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">সাহিত্য</Link>
-                    <Link href="/weird-news" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">চিত্র বিচিত্র</Link>
-                    <Link href="/social-media" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#e60023]">সোশ্যাল মিডিয়া</Link>
+                  <div className="pl-4 pb-2 space-y-2 text-[17px] font-medium text-gray-700">
+                    <Link href="/motamot" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">মতামত</Link>
+                    <Link href="/photo-gallery" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">ছবি</Link>
+                    <Link href="/video-gallery" onClick={() => setMobileOpen(false)} className="block py-1 hover:text-[#0693FF]">ভিডিও</Link>
                   </div>
                 )}
               </div>

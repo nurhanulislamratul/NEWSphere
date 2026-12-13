@@ -2,7 +2,6 @@ import { prisma } from '@/lib/prisma';
 import PublicHeader from '@/components/public-header';
 import PublicFooter from '@/components/public-footer';
 import PhotoGrid from '@/components/photo-grid';
-import { Camera } from 'lucide-react';
 
 export const revalidate = 60; // 60 seconds (ISR)
 
@@ -71,13 +70,18 @@ export default async function PublicPhotoGallery() {
       <PublicHeader />
 
       <main className="flex-grow w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <div className="border-b-2 border-[#FF0000] pb-1.5 mb-6">
+        <div className="border-b-2 border-[#0693FF] pb-1.5 mb-6">
           <h1 className="text-[24px] sm:text-[28px] font-bold text-[#000000] flex items-center gap-2">
-            <Camera size={26} className="text-[#e60023]" />
-            <span>ফটো গ্যালারি</span>
+            <img
+              src="/favicon.png"
+              alt=""
+              aria-hidden="true"
+              className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+            />
+            <span>ছবি</span>
           </h1>
           <p className="text-xs text-gray-500 mt-1 font-medium">
-            NEWSphere ফটো গ্যালারি — বিভিন্ন ইভেন্ট ও খবরের ছবিসমূহ
+            NEWSphere ছবি — বিভিন্ন ইভেন্ট ও খবরের ছবিসমূহ
           </p>
         </div>
 

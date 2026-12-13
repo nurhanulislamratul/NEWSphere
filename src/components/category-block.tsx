@@ -51,9 +51,15 @@ export default function CategoryBlock({
 
   return (
     <div className="space-y-2.5">
-      {/* Category Header: Top full red border line matching image */}
-      <div className="border-t-2 border-[#e60023] pt-1.5 pb-1 w-full">
-        <Link href={`/${slug}`} className="group inline-block">
+      {/* Category Header: Top full logo-color border line */}
+      <div className="border-t-2 border-[#0693FF] pt-1.5 pb-1 w-full">
+        <Link href={`/${slug}`} className="group inline-flex items-center gap-2">
+          <img
+            src="/favicon.png"
+            alt=""
+            aria-hidden="true"
+            className="w-9 h-9 object-contain shrink-0"
+          />
           <h2
             style={{
               fontFamily: 'Bangla, sans-serif',
@@ -63,7 +69,7 @@ export default function CategoryBlock({
               letterSpacing: '-0.2px',
               textAlign: 'left',
             }}
-            className="text-[#000000] group-hover:text-[#e60023] transition duration-200 cursor-pointer"
+            className="text-[#000000] group-hover:text-[#0693FF] transition duration-200 cursor-pointer"
           >
             {title}
           </h2>

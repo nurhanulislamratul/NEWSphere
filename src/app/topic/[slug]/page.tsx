@@ -61,14 +61,14 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
   const latestNews = await prisma.news.findMany({
     where: { status: 'PUBLISHED' },
     orderBy: { publishedAt: 'desc' },
-    take: 6,
+    take: 10,
     include: { category: true },
   });
 
   const popularNews = await prisma.news.findMany({
     where: { status: 'PUBLISHED' },
     orderBy: { viewCount: 'desc' },
-    take: 6,
+    take: 10,
     include: { category: true },
   });
 
@@ -90,7 +90,7 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
           
           {/* Main List */}
           <div className="lg:col-span-2 space-y-6">
-            <h2 className="text-xl sm:text-2xl font-black text-gray-900 border-l-4 border-red-600 pl-2.5">
+            <h2 className="text-xl sm:text-2xl font-black text-gray-900 border-l-4 border-[#0693FF] pl-2.5">
               বিষয় বা টপিক: "{tag.name}" ({total}টি খবর)
             </h2>
 

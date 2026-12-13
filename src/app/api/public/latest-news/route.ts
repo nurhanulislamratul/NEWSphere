@@ -21,7 +21,7 @@ export async function GET() {
     const latest = await prisma.news.findMany({
       where: { status: 'PUBLISHED' },
       orderBy: { publishedAt: 'desc' },
-      take: 20,
+      take: 10,
       select: listSelect,
     });
 

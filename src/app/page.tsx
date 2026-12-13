@@ -51,43 +51,29 @@ export default async function HomePage() {
     console.error('Error fetching special topic:', err);
   }
 
-  // Define categories to fetch for category blocks matching khulnagazette.com live homepage order
+  // Define categories to fetch for homepage blocks matching the exact Navbar categories
   const categorySlugs = [
     'bangladesh',       // 0: বাংলাদেশ
-    'politics',         // 1: রাজনীতি
-    'sports',           // 2: খেলা
-    'entertainment',    // 3: বিনোদন
-    'khulna',           // 4: খুলনাঞ্চল
-    'economy',          // 5: অর্থনীতি
-    'international',    // 6: আন্তর্জাতিক
-    'education',        // 7: শিক্ষা
-    'islam',            // 8: ইসলাম ও জীবন
-    'technology',       // 9: আইটি
-    'health',           // 10: চিকিৎসা
-    'literature',       // 11: সাহিত্য
-    'mukto-bhabna',     // 12: মুক্ত ভাবনা
-    'chitro-bichitro',  // 13: চিত্র বিচিত্র
-    'social-media',     // 14: সোশ্যাল মিডিয়া
-    'lifestyle',        // 15: লাইফ স্টাইল
+    'khulnanchal',      // 1: খুলনাঞ্চল
+    'politics',         // 2: রাজনীতি
+    'international',    // 3: আন্তর্জাতিক
+    'economy',          // 4: অর্থনীতি
+    'education',        // 5: শিক্ষা
+    'sports',           // 6: খেলা
+    'entertainment',    // 7: বিনোদন
+    'motamot',          // 8: মতামত
   ];
 
   const slugAliases: Record<string, string[]> = {
     'bangladesh': ['bangladesh', 'বাংলাদেশ'],
+    'khulnanchal': ['khulna', 'khulnanchal', 'kushtia', 'chuadanga', 'jhenaidah', 'narail', 'bagerhat', 'magura', 'meherpur', 'jessore', 'satkhira', 'jessore-news', 'খুলনাঞ্চল', 'খুলনা'],
     'politics': ['politics', 'election', 'khulna-city-corporation-election-2023', '12th-national-parliament-election-2023', 'রাজনীতি'],
+    'international': ['international', 'antorjatik', 'আন্তর্জাতিক'],
+    'economy': ['economy', 'economic', 'অর্থনীতি'],
+    'education': ['education', 'shikkha', 'শিক্ষা'],
     'sports': ['sports', 'khela', 'football-world-cup-2026', 'fifa-world-cup-2022', 'biswa-joyer-romanchokar-asor', 'খেলা'],
     'entertainment': ['entertainment', 'binodon', 'বিনোদন'],
-    'khulna': ['khulna', 'khulnanchal', 'kushtia', 'chuadanga', 'jhenaidah', 'narail', 'bagerhat', 'magura', 'meherpur', 'jessore', 'satkhira', 'jessore-news', 'খুলনাঞ্চল', 'খুলনা'],
-    'economy': ['economy', 'economic', 'অর্থনীতি'],
-    'international': ['international', 'antorjatik', 'আন্তর্জাতিক'],
-    'education': ['education', 'shikkha', 'শিক্ষা'],
-    'islam': ['islam', 'islam-and-life', 'islam-life', 'ইসলাম ও জীবন', 'ইসলাম'],
-    'technology': ['technology', 'it', 'আইটি', 'প্রযুক্তি'],
-    'health': ['health', 'treatment', 'chikitsa', 'chikitsha', 'চিকিৎসা', 'স্বাস্থ্য'],
-    'literature': ['literature', 'sahitto', 'sahitya', 'সাহিত্য'],
-    'mukto-bhabna': ['mukto-bhabna', 'muktobhabna', 'free-thinking', 'motamot', 'মুক্ত ভাবনা', 'মুক্তভাবনা', 'মতামত'],
-    'chitro-bichitro': ['chitro-bichitro', 'chitra-bichitra', 'weird-news', 'চিত্র বিচিত্র', 'চিত্রবিচিত্র'],
-    'social-media': ['social-media', 'সোশ্যাল মিডিয়া', 'সোশ্যাল মিডিয়া'],
-    'lifestyle': ['lifestyle', 'life-style', 'লাইফ স্টাইল', 'লাইফস্টাইল'],
+    'motamot': ['mukto-bhabna', 'muktobhabna', 'free-thinking', 'motamot', 'মুক্ত ভাবনা', 'মুক্তভাবনা', 'মতামত'],
   };
 
   // Standard lightweight select for homepage lists (excludes heavy content body)
@@ -334,14 +320,14 @@ export default async function HomePage() {
     console.error('Error fetching homepage data:', err);
   }
 
-  // 1. Determine Top 16 News for Homepage (Position 1 = Lead News, Positions 2..16 = 15 Grid News to fill 5 rows of 3 cols)
+  // 1. Determine Top 10 News for Homepage (Position 1 = Lead News, Positions 2..10 = 9 Grid News to fill 3 rows of 3 cols)
   const topNewsIds = parseNewsIds(topNewsConfig?.newsIds);
   const topNewsCandidates: any[] = [];
 
   // 1a. Put manually ordered savedIds first
   if (topNewsIds.length > 0) {
     for (const id of topNewsIds) {
-      if (topNewsCandidates.length >= 16) break;
+      if (topNewsCandidates.length >= 10) break;
       const found = heroNewsFallback.find((n) => n.id === id) || topCategoryNews.find((n) => n.id === id);
       if (found && !topNewsCandidates.some((n) => n.id === found.id)) {
         topNewsCandidates.push(found);
@@ -351,21 +337,21 @@ export default async function HomePage() {
 
   // 1b. Add posts categorized under "টপ নিউজ"
   for (const item of topCategoryNews) {
-    if (topNewsCandidates.length >= 16) break;
+    if (topNewsCandidates.length >= 10) break;
     if (!topNewsCandidates.some((n) => n.id === item.id)) {
       topNewsCandidates.push(item);
     }
   }
 
-  // 1c. Automatic Fillup from heroNewsFallback (latest published news) until 16 items are reached
+  // 1c. Automatic Fillup from heroNewsFallback (latest published news) until 10 items are reached
   for (const item of heroNewsFallback) {
-    if (topNewsCandidates.length >= 16) break;
+    if (topNewsCandidates.length >= 10) break;
     if (!topNewsCandidates.some((n) => n.id === item.id)) {
       topNewsCandidates.push(item);
     }
   }
 
-  const heroNews = topNewsCandidates.slice(0, 16);
+  const heroNews = topNewsCandidates.slice(0, 10);
 
 
   // Helper to serialize Date objects for client components
@@ -388,21 +374,14 @@ export default async function HomePage() {
   };
 
   const bangladeshNews = getCategoryNews(0);
-  const politicsNews = getCategoryNews(1);
-  const sportsNews = getCategoryNews(2);
-  const entertainmentNews = getCategoryNews(3);
-  const khulnaNews = getCategoryNews(4);
-  const economyNews = getCategoryNews(5);
-  const internationalNews = getCategoryNews(6);
-  const educationNews = getCategoryNews(7);
-  const islamNews = getCategoryNews(8);
-  const techNews = getCategoryNews(9);
-  const healthNews = getCategoryNews(10);
-  const literatureNews = getCategoryNews(11);
-  const muktoBhabnaNews = getCategoryNews(12);
-  const chitroBichitroNews = getCategoryNews(13);
-  const socialMediaNews = getCategoryNews(14);
-  const lifestyleNews = getCategoryNews(15);
+  const khulnaNews = getCategoryNews(1);
+  const politicsNews = getCategoryNews(2);
+  const internationalNews = getCategoryNews(3);
+  const economyNews = getCategoryNews(4);
+  const educationNews = getCategoryNews(5);
+  const sportsNews = getCategoryNews(6);
+  const entertainmentNews = getCategoryNews(7);
+  const motamotNews = getCategoryNews(8);
 
   // Map special topic banner news maintaining admin ordering
   let specialTopicBannerNews: any[] = [];
@@ -468,13 +447,31 @@ export default async function HomePage() {
             {/* 4. Category Pair 1: বাংলাদেশ & খুলনাঞ্চল */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <CategoryBlock title="বাংলাদেশ" slug="bangladesh" news={bangladeshNews as any} />
-              <CategoryBlock title="খুলনাঞ্চল" slug="khulna" news={khulnaNews as any} />
+              <CategoryBlock title="খুলনাঞ্চল" slug="khulnanchal" news={khulnaNews as any} />
+            </div>
+
+            {/* Middle Ad slot */}
+            <AdBanner ad={getAd('middle_banner') || getAd('home_before_politics_economy')} fallbackText="বিজ্ঞাপন স্পেস" hideIfEmpty={false} className="h-20 sm:h-24" />
+
+            {/* 5. Category Pair 2: রাজনীতি & আন্তর্জাতিক */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <CategoryBlock title="রাজনীতি" slug="politics" news={politicsNews as any} />
+              <CategoryBlock title="আন্তর্জাতিক" slug="international" news={internationalNews as any} />
+            </div>
+
+            {/* Ad slot: Before Economy & Education */}
+            <AdBanner ad={getAd('home_before_education_islam')} className="h-20 sm:h-24" />
+
+            {/* 6. Category Pair 3: অর্থনীতি & শিক্ষা */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <CategoryBlock title="অর্থনীতি" slug="economy" news={economyNews as any} />
+              <CategoryBlock title="শিক্ষা" slug="education" news={educationNews as any} />
             </div>
 
             {/* Ad slot: Before Sports */}
             <AdBanner ad={getAd('home_before_sports')} className="h-20 sm:h-24" />
 
-            {/* 5. Sports Section (Main image on left + 4 mini cards on right) */}
+            {/* 7. Sports Section (খেলা) */}
             <CategoryBlock
               title="খেলা"
               slug="sports"
@@ -486,7 +483,7 @@ export default async function HomePage() {
             {/* Ad slot: Before Entertainment */}
             <AdBanner ad={getAd('home_before_entertainment')} className="h-20 sm:h-24" />
 
-            {/* 6. Entertainment Section */}
+            {/* 8. Entertainment Section (বিনোদন) */}
             <CategoryBlock
               title="বিনোদন"
               slug="entertainment"
@@ -495,76 +492,22 @@ export default async function HomePage() {
               excerptLines={2}
             />
 
-            {/* Middle Ad slot (Before Politics & Economy) */}
-            <AdBanner ad={getAd('middle_banner') || getAd('home_before_politics_economy')} fallbackText="বিজ্ঞাপন স্পেস" hideIfEmpty={false} className="h-20 sm:h-24" />
+            {/* Ad slot: Before Opinion */}
+            <AdBanner ad={getAd('home_before_mukto_bhabna')} className="h-20 sm:h-24" />
 
-            {/* 7. Category Pair 2: রাজনীতি & অর্থনীতি */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <CategoryBlock title="রাজনীতি" slug="politics" news={politicsNews as any} />
-              <CategoryBlock title="অর্থনীতি" slug="economy" news={economyNews as any} />
-            </div>
-
-            {/* Ad slot: Before International */}
-            <AdBanner ad={getAd('home_before_international')} className="h-20 sm:h-24" />
-
-            {/* 8. International Category */}
+            {/* 9. Opinion Section (মতামত) */}
             <CategoryBlock
-              title="আন্তর্জাতিক"
-              slug="international"
-              news={internationalNews as any}
+              title="মতামত"
+              slug="motamot"
+              news={motamotNews as any}
               variant="sports"
               excerptLines={2}
             />
 
-            {/* Ad slot: Before Education & Islam */}
-            <AdBanner ad={getAd('home_before_education_islam')} className="h-20 sm:h-24" />
-
-            {/* 9. Category Pair 3: শিক্ষা & ইসলাম ও জীবন */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <CategoryBlock title="শিক্ষা" slug="education" news={educationNews as any} />
-              <CategoryBlock title="ইসলাম ও জীবন" slug="islam" news={islamNews as any} />
-            </div>
-
-            {/* Ad slot: Before Technology */}
-            <AdBanner ad={getAd('home_before_technology')} className="h-20 sm:h-24" />
-
-            {/* 10. IT / Technology Category */}
-            <CategoryBlock title="আইটি" slug="technology" news={techNews as any} variant="sports" excerptLines={2} />
-
-            {/* Ad slot: Before Lifestyle & Health */}
-            <AdBanner ad={getAd('home_before_lifestyle_health')} className="h-20 sm:h-24" />
-
-            {/* 11. Category Pair 4: লাইফস্টাইল & চিকিৎসা */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <CategoryBlock title="লাইফস্টাইল" slug="lifestyle" news={lifestyleNews as any} />
-              <CategoryBlock title="চিকিৎসা" slug="health" news={healthNews as any} />
-            </div>
-
-            {/* Ad slot: Before Literature */}
-            <AdBanner ad={getAd('home_before_literature')} className="h-20 sm:h-24" />
-
-            {/* 12. Literature Category */}
-            <CategoryBlock title="সাহিত্য" slug="literature" news={literatureNews as any} variant="sports" excerptLines={2} />
-
-            {/* Ad slot: Before Chitro Bichitro & Social Media */}
-            <AdBanner ad={getAd('home_before_chitro_social')} className="h-20 sm:h-24" />
-
-            {/* 13. Category Pair 5: চিত্রবিচিত্র & সোশ্যাল মিডিয়া */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <CategoryBlock title="চিত্রবিচিত্র" slug="chitro-bichitro" news={chitroBichitroNews as any} />
-              <CategoryBlock title="সোশ্যাল মিডিয়া" slug="social-media" news={socialMediaNews as any} />
-            </div>
-
-            {/* Ad slot: Before Mukto Bhabna */}
-            <AdBanner ad={getAd('home_before_mukto_bhabna')} className="h-20 sm:h-24" />
-
-            {/* 14. Mukto Bhabna Category */}
-            <CategoryBlock title="মুক্তভাবনা" slug="mukto-bhabna" news={muktoBhabnaNews as any} variant="sports" excerptLines={2} />
-
-            {/* Ad slot: Before Photo Gallery */}
+            {/* Ad slot: Before Photo Section */}
             <AdBanner ad={getAd('home_before_photo_gallery')} className="h-20 sm:h-24" />
 
-            {/* Prothom Alo Style Photo Section */}
+            {/* 10. Photo Section (ছবি) */}
             <PhotoSection photos={serializeList(photos)} newsWithPhotos={serializeList(latestNews)} />
           </div>
 

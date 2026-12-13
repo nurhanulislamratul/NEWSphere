@@ -59,13 +59,13 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
       prisma.news.findMany({
         where: { status: 'PUBLISHED' },
         orderBy: { publishedAt: 'desc' },
-        take: 6,
+        take: 10,
         include: { category: true },
       }),
       prisma.news.findMany({
         where: { status: 'PUBLISHED' },
         orderBy: { viewCount: 'desc' },
-        take: 6,
+        take: 10,
         include: { category: true },
       }),
       prisma.news.findMany({
@@ -139,7 +139,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
           <div className="lg:col-span-9 space-y-8">
             {/* Header Banner */}
             <div className="bg-white p-4 sm:p-5 rounded-xl border border-gray-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <h1 className="text-xl sm:text-2xl font-black text-gray-900 border-l-4 border-red-600 pl-3">
+              <h1 className="text-xl sm:text-2xl font-black text-gray-900 border-l-4 border-[#0693FF] pl-3">
                 সংবাদ আর্কাইভ: <span className="text-red-600">{formatBanglaDate(dateStr)}</span>
               </h1>
               <div className="flex items-center gap-2">
@@ -157,7 +157,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
               categoryGroups.map((group) => (
                 <div key={group.category.id || group.category.slug} className="space-y-4">
                   {/* Category Header */}
-                  <div className="flex items-center justify-between border-b-2 border-red-600 pb-2">
+                  <div className="flex items-center justify-between border-b-2 border-[#0693FF] pb-2">
                     <Link
                       href={`/${group.category.slug}`}
                       className="text-lg sm:text-xl font-black text-gray-900 hover:text-red-600 transition flex items-center gap-2"

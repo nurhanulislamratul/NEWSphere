@@ -6,17 +6,17 @@ export default async function PublicFooter() {
     <footer className="bg-[#1c1c1c] text-white font-sans mt-12 select-none w-full overflow-hidden">
       {/* Top Footer Section (Uniform Grid for Mobile and Desktop) */}
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 border-b border-[#333]">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-x-6 gap-y-7 sm:gap-6 lg:gap-8 items-start">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-6 gap-y-7 sm:gap-6 lg:gap-8 items-start">
           {/* Links Col 1 */}
           <div className="flex flex-col gap-2.5">
             <Link href="/bangladesh" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
               বাংলাদেশ
             </Link>
+            <Link href="/khulnanchal" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
+              খুলনাঞ্চল
+            </Link>
             <Link href="/politics" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
               রাজনীতি
-            </Link>
-            <Link href="/economy" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
-              অর্থনীতি
             </Link>
             <Link href="/international" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
               আন্তর্জাতিক
@@ -25,53 +25,34 @@ export default async function PublicFooter() {
 
           {/* Links Col 2 */}
           <div className="flex flex-col gap-2.5">
-            <Link href="/khulna" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
-              খুলনাঞ্চল
+            <Link href="/economy" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
+              অর্থনীতি
+            </Link>
+            <Link href="/education" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
+              শিক্ষা
             </Link>
             <Link href="/sports" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
               খেলা
             </Link>
-            <Link href="/technology" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
-              আইটি
-            </Link>
-            <Link href="/education" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
-              শিক্ষা
+            <Link href="/entertainment" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
+              বিনোদন
             </Link>
           </div>
 
           {/* Links Col 3 */}
           <div className="flex flex-col gap-2.5">
-            <Link href="/lifestyle" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
-              লাইফ স্টাইল
+            <Link href="/motamot" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
+              মতামত
             </Link>
-            <Link href="/entertainment" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
-              বিনোদন
+            <Link href="/photo-gallery" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
+              ছবি
             </Link>
-            <Link href="/free-thinking" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
-              মুক্তভাবনা
-            </Link>
-            <Link href="/islam-life" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
-              ইসলাম ও জীবন
+            <Link href="/video-gallery" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
+              ভিডিও
             </Link>
           </div>
 
           {/* Links Col 4 */}
-          <div className="flex flex-col gap-2.5">
-            <Link href="/social-media" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
-              সোশ্যাল মিডিয়া
-            </Link>
-            <Link href="/health" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
-              চিকিৎসা
-            </Link>
-            <Link href="/chitro-bichitro" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
-              চিত্র বিচিত্র
-            </Link>
-            <Link href="/photo-gallery" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
-              ফটো গ্যালারী
-            </Link>
-          </div>
-
-          {/* Links Col 5 */}
           <div className="flex flex-col gap-2.5">
             <Link href="/about" className="text-white hover:text-[#ff4444] transition duration-300 text-[15px] sm:text-[17px] leading-tight">
               About Us

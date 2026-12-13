@@ -6,6 +6,7 @@ import SidebarWidgets from '@/components/sidebar-widgets';
 import SafeImage from '@/components/safe-image';
 import TabsWidget from '@/components/tabs-widget';
 import PrayerWidget from '@/components/prayer-widget';
+import AppPromoBanner from '@/components/app-promo-banner';
 import Link from 'next/link';
 import { getReporterTitle } from '@/lib/reporter-helper';
 
@@ -161,13 +162,13 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       prisma.news.findMany({
         where: { status: 'PUBLISHED' },
         orderBy: { publishedAt: 'desc' },
-        take: 6,
+        take: 10,
         select: listSelect,
       }),
       prisma.news.findMany({
         where: { status: 'PUBLISHED' },
         orderBy: { viewCount: 'desc' },
-        take: 6,
+        take: 10,
         select: listSelect,
       }),
       prisma.advertisement.findFirst({
@@ -193,13 +194,13 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       latestNews = await prisma.news.findMany({
         where: { status: 'PUBLISHED' },
         orderBy: { publishedAt: 'desc' },
-        take: 6,
+        take: 10,
         select: listSelect,
       });
       popularNews = await prisma.news.findMany({
         where: { status: 'PUBLISHED' },
         orderBy: { viewCount: 'desc' },
-        take: 6,
+        take: 10,
         select: listSelect,
       });
     } catch (retryErr) {
@@ -230,10 +231,16 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
           {/* Left Column: Category title + 3-Col News grid + Pagination */}
           <div className="lg:col-span-9 space-y-6">
             
-            {/* Category Header with Red Underline */}
-            <div className="border-b-2 border-[#FF0000] pb-1.5 mb-6">
-              <h1 className="text-[24px] sm:text-[28px] font-bold text-[#000000] leading-none">
-                {cat.name}
+            {/* Category Header with Logo Color Underline */}
+            <div className="border-b-2 border-[#0693FF] pb-1.5 mb-6">
+              <h1 className="text-[24px] sm:text-[28px] font-bold text-[#000000] leading-none flex items-center gap-2">
+                <img
+                  src="/favicon.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+                />
+                <span>{cat.name}</span>
               </h1>
             </div>
 
@@ -384,32 +391,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
             />
 
             {/* App Download Promo Box */}
-            <div className="bg-white rounded border border-[#1e293b]/30 shadow-xs overflow-hidden">
-              <div 
-                className="bg-[#243048] text-white py-2 px-3 text-center font-normal flex items-center justify-center gap-2 whitespace-nowrap"
-                style={{
-                  fontFamily: 'Bangla, sans-serif',
-                  fontSize: '18px',
-                  fontWeight: 400,
-                  lineHeight: '22px',
-                  letterSpacing: '-0.2px',
-                }}
-              >
-                <span>NEWSphere-এর app পেতে ক্লিক করুন</span>
-              </div>
-              <a
-                href="https://play.google.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block relative w-full overflow-hidden bg-slate-100 group p-1 border-t border-gray-200"
-              >
-                <img
-                  src="/uploads/sidebar/app_banner.jpg"
-                  alt="NEWSphere অ্যাপ ডাউনলোড"
-                  className="w-full h-auto object-cover block group-hover:scale-[1.01] transition duration-300"
-                />
-              </a>
-            </div>
+            <AppPromoBanner />
 
             <PrayerWidget />
           </div>

@@ -393,19 +393,27 @@ h5 {
 }
 
 .kg-tab-scrollbar::-webkit-scrollbar {
-  width: 10px;
+  width: 5px;
 }
 
 .kg-tab-scrollbar::-webkit-scrollbar-track {
   background: #f8fafc;
-  border-left: 1px solid #e2e8f0;
 }
 
 .kg-tab-scrollbar::-webkit-scrollbar-thumb {
-  background: #64748b;
-  border-radius: 4px;
+  background: #cbd5e1;
+  border-radius: 9999px;
 }
 
 .kg-tab-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #94a3b8;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

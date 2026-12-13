@@ -17,12 +17,6 @@ interface PrayerWidgetClientProps {
   gregorianDate?: string;
 }
 
-const BD_CITIES = [
-  'Khulna', 'Dhaka', 'Chittagong', 'Sylhet', 'Rajshahi',
-  'Barisal', 'Rangpur', 'Mymensingh', 'Comilla', 'Jessore',
-  'Kushtia', 'Satkhira', 'Bagerhat', 'Cox\'s Bazar', 'Bograbd', 'Tangail'
-];
-
 const toBengaliNumber = (numStr: string) => {
   const bnNums: Record<string, string> = {
     '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪',
@@ -40,9 +34,8 @@ const toEnglishNumber = (numStr: string) => {
 };
 
 export default function PrayerWidgetClient({ timings: initialTimings }: PrayerWidgetClientProps) {
-  const [timings, setTimings] = useState<Timings>(initialTimings);
+  const [timings] = useState<Timings>(initialTimings);
 
-  // Prayer times use database default timings (Khulna & Bangladesh standard time)
   useEffect(() => {
     // Timings are pre-loaded server-side cleanly from database/Live BD API
   }, []);
@@ -86,54 +79,45 @@ export default function PrayerWidgetClient({ timings: initialTimings }: PrayerWi
   ];
 
   return (
-    <div className="w-full bg-white rounded-[8px] border border-gray-200 p-2.5 select-none font-sans">
-      <div 
-        className="rounded-[6px] overflow-hidden border border-gray-200 bg-white"
-        style={{
-          boxShadow: '0 4px 14px rgba(0, 0, 0, 0.1), 0 1px 4px rgba(0, 0, 0, 0.06)',
-        }}
-      >
-        {/* Dark Clean Centered Header Title */}
-        <div 
-          className="bg-[#353d4c] text-white py-2 px-3 text-center border-b border-gray-200"
+    <section className="w-full bg-white rounded-none border border-slate-200/90 shadow-2xs overflow-hidden select-none font-sans">
+      {/* Slim High-Contrast Centered Header with NEWSphere Logo Colors */}
+      <div className="bg-gradient-to-r from-[#031662] via-[#043096] to-[#0565d6] text-white py-1 px-3 flex items-center justify-center">
+        <h3
+          className="text-center text-white antialiased"
+          style={{
+            fontFamily: 'Bangla, sans-serif',
+            fontSize: '22px',
+            fontWeight: 400,
+            lineHeight: '26px',
+            letterSpacing: '0px',
+          }}
         >
-          <div 
-            className="font-normal text-[24px] text-center tracking-tight text-white"
-            style={{
-              fontFamily: 'Bangla, sans-serif',
-              lineHeight: '26px',
-            }}
-          >
-            নামাজের সময়সূচি
-          </div>
-        </div>
-
-        {/* Prayer Time Rows */}
-        <div className="bg-white p-2 space-y-1.5">
-          {list.map((item) => (
-            <div key={item.name} className="flex items-center justify-between gap-2">
-              {/* Left Grey Name Pill */}
-              <div 
-                className="bg-[#f1f3f5] text-[#333333] font-bold text-[16px] py-1 px-2 flex-1 rounded-[6px] text-center leading-tight shadow-2xs"
-                style={{ fontFamily: 'Bangla, sans-serif' }}
-              >
-                {item.name}
-              </div>
-
-              {/* Right Blue Time Pill */}
-              <div 
-                className="bg-[#e7f5ff] text-[#1c7ed6] font-bold text-[16px] py-1 px-2 flex-1 rounded-[6px] text-center leading-tight shadow-2xs"
-                style={{ fontFamily: 'Bangla, sans-serif' }}
-              >
-                {item.time}
-              </div>
-            </div>
-          ))}
-        </div>
+          নামাজের সময়সূচি
+        </h3>
       </div>
-    </div>
+
+      {/* Compact Prayer Time Rows in NEWSphere Logo Palette */}
+      <div className="bg-white p-2.5 space-y-1.5">
+        {list.map((item) => (
+          <div key={item.name} className="flex items-center justify-between gap-2">
+            {/* Left Name Pill */}
+            <div
+              className="bg-[#031662]/[0.05] border border-[#031662]/10 text-[#031662] font-bold text-[16px] py-1 px-2 flex-1 rounded-lg text-center leading-tight"
+              style={{ fontFamily: 'Bangla, sans-serif' }}
+            >
+              {item.name}
+            </div>
+
+            {/* Right Time Pill */}
+            <div
+              className="bg-[#0693FF]/10 border border-[#0693FF]/25 text-[#0068cc] font-bold text-[16px] py-1 px-2 flex-1 rounded-lg text-center leading-tight"
+              style={{ fontFamily: 'Bangla, sans-serif' }}
+            >
+              {item.time}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
-
-
-

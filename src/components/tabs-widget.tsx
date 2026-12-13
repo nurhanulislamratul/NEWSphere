@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { Flame, ArrowRight } from 'lucide-react';
 import SafeImage from '@/components/safe-image';
 
 interface TabNewsItem {
@@ -18,13 +19,21 @@ interface TabsWidgetProps {
   popular: TabNewsItem[];
 }
 
+const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+
+const toBanglaRank = (index: number): string =>
+  String(index + 1)
+    .padStart(2, '0')
+    .split('')
+    .map((ch) => bnDigits[parseInt(ch, 10)] ?? ch)
+    .join('');
+
 export default function TabsWidget({ latest: initialLatest, popular: initialPopular }: TabsWidgetProps) {
   const [activeTab, setActiveTab] = useState<'latest' | 'popular'>('latest');
   const [latestList, setLatestList] = useState<TabNewsItem[]>(initialLatest);
   const [popularList, setPopularList] = useState<TabNewsItem[]>(initialPopular);
 
   useEffect(() => {
-    // Background live 5-second polling for instant live sidebar news update
     const interval = setInterval(async () => {
       try {
         const res = await fetch('/api/public/latest-news', { cache: 'no-store' });
@@ -37,8 +46,8 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
             setPopularList(data.popular);
           }
         }
-      } catch (err) {
-        // Silent catch for smooth uninterrupted user experience
+      } catch {
+        // Silent catch for smooth reading
       }
     }, 5000);
 
@@ -46,96 +55,145 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
   }, []);
 
   const rawList = activeTab === 'popular' ? popularList : latestList;
-  const list = activeTab === 'popular' ? rawList.slice(0, 10) : rawList.slice(0, 20);
+  const list = rawList.slice(0, 10);
+  const isPopular = activeTab === 'popular';
 
   return (
-    <div className="bg-white border border-gray-200 rounded shadow-2xs font-sans overflow-hidden">
-      {/* 2 Tabs Header: Thinner sleek bar */}
-      <div className="grid grid-cols-2 bg-[#343e56] text-white select-none border-b border-gray-200">
+    <section className="bg-white rounded-none border border-slate-200/90 shadow-2xs overflow-hidden font-sans">
+      {/* Slim High-Contrast Tab Bar in NEWSphere Logo Colors */}
+      <div className="relative grid grid-cols-2 bg-[#031662] select-none">
         <button
           type="button"
           onClick={() => setActiveTab('latest')}
-          className={`w-full py-1 px-2 text-center transition cursor-pointer flex items-center justify-center gap-1.5 ${
-            activeTab === 'latest'
-              ? 'bg-[#000000] text-white font-normal'
-              : 'bg-[#343e56] text-white font-normal hover:bg-[#283145]'
+          className={`py-1.5 px-2 flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer antialiased ${
+            !isPopular
+              ? 'bg-[#0565d6] text-white'
+              : 'bg-[#031662] text-white hover:bg-[#06217a]'
           }`}
           style={{
             fontFamily: 'Bangla, sans-serif',
             fontSize: '20px',
             fontWeight: 400,
-            lineHeight: '22px',
-            letterSpacing: '-0.2px',
-            textAlign: 'center',
+            lineHeight: '24px',
+            letterSpacing: '0px',
           }}
         >
+          <span className="relative flex h-2 w-2 shrink-0">
+            {!isPopular && (
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-80" />
+            )}
+            <span
+              className={`relative inline-flex rounded-full h-2 w-2 ${
+                !isPopular ? 'bg-white' : 'bg-[#38bdf8]'
+              }`}
+            />
+          </span>
           <span>সর্বশেষ</span>
-          <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse inline-block"></span>
         </button>
+
         <button
           type="button"
           onClick={() => setActiveTab('popular')}
-          className={`w-full py-1 px-2 text-center transition cursor-pointer flex items-center justify-center ${
-            activeTab === 'popular'
-              ? 'bg-[#000000] text-white font-normal'
-              : 'bg-[#343e56] text-white font-normal hover:bg-[#283145]'
+          className={`py-1.5 px-2 flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer border-l border-white/20 antialiased ${
+            isPopular
+              ? 'bg-[#0565d6] text-white'
+              : 'bg-[#031662] text-white hover:bg-[#06217a]'
           }`}
           style={{
             fontFamily: 'Bangla, sans-serif',
             fontSize: '20px',
             fontWeight: 400,
-            lineHeight: '22px',
-            letterSpacing: '-0.2px',
-            textAlign: 'center',
+            lineHeight: '24px',
+            letterSpacing: '0px',
           }}
         >
-          সর্বাধিক পঠিত
+          <Flame
+            size={14}
+            className={isPopular ? 'text-white fill-white/30 shrink-0' : 'text-[#0693FF] shrink-0'}
+          />
+          <span>সর্বাধিক পঠিত</span>
         </button>
       </div>
 
-      {/* List Items Container matching exact screenshot layout */}
-      <div className="max-h-[550px] overflow-y-auto kg-tab-scrollbar bg-white p-3">
+      {/* Compact Scrollable 10-Item List */}
+      <div className="max-h-[430px] overflow-y-auto kg-tab-scrollbar px-2.5 py-1 bg-white">
         {list.length === 0 ? (
-          <div className="text-center py-8 text-sm text-gray-400 font-medium">কোনো খবর পাওয়া যায়নি।</div>
+          <div className="text-center py-8 text-sm text-slate-400 font-medium">
+            কোনো খবর পাওয়া যায়নি।
+          </div>
         ) : (
-          <div className="space-y-3.5 divide-y divide-gray-100">
-            {list.map((item, index) => (
-              <div key={item.id} className={`flex items-start gap-3 group ${index > 0 ? 'pt-3.5' : ''}`}>
-                {/* Left Thumbnail Image */}
-                <Link
-                  href={`/${item.category?.slug || 'news'}/${item.id}`}
-                  className="w-[110px] sm:w-[115px] h-[68px] sm:h-[72px] shrink-0 overflow-hidden rounded-xs bg-gray-100 block relative shadow-2xs border border-gray-100"
-                >
-                  <SafeImage
-                    src={item.featuredImage}
-                    alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                  />
-                </Link>
+          <div className="divide-y divide-slate-100">
+            {list.map((item, index) => {
+              const isTopThree = index < 3;
 
-                {/* Right Title Text */}
-                <div className="flex-1 min-w-0 pt-0.5">
-                  <Link
-                    href={`/${item.category?.slug || 'news'}/${item.id}`}
-                    className="text-[21px] font-normal text-[#000000] group-hover:text-[rgb(0,86,179)] hover:text-[rgb(0,86,179)] transition leading-[22px] text-left line-clamp-3 block tracking-[-0.2px]"
+              return (
+                <Link
+                  key={item.id}
+                  href={`/${item.category?.slug || 'news'}/${item.id}`}
+                  className="group flex items-center gap-2 py-2 -mx-1 px-1 rounded-lg hover:bg-[#0693FF]/[0.05] transition-colors"
+                >
+                  {/* Crisp Editorial Rank Numeral in NEWSphere Logo Colors */}
+                  <span
+                    className={`w-5 text-center shrink-0 leading-none select-none transition-colors ${
+                      isTopThree
+                        ? 'text-[#0693FF] font-bold'
+                        : 'text-[#031662]/40 group-hover:text-[#031662] font-semibold'
+                    }`}
                     style={{
                       fontFamily: 'Bangla, sans-serif',
-                      fontSize: '21px',
-                      fontWeight: 400,
-                      lineHeight: '22px',
+                      fontSize: '17px',
+                    }}
+                  >
+                    {toBanglaRank(index)}
+                  </span>
+
+                  {/* Clean 2-Line Headline */}
+                  <h4
+                    className="flex-1 min-w-0 text-[#111827] group-hover:text-[#031662] transition-colors line-clamp-2 break-words"
+                    style={{
+                      fontFamily: 'Bangla, sans-serif',
+                      fontSize: '18px',
+                      fontWeight: 500,
+                      lineHeight: '21px',
                       letterSpacing: '-0.2px',
                       textAlign: 'left',
                       WebkitFontSmoothing: 'antialiased',
                     }}
                   >
                     {item.title}
-                  </Link>
-                </div>
-              </div>
-            ))}
+                  </h4>
+
+                  {/* Compact Right Thumbnail */}
+                  <div className="w-[62px] h-[42px] shrink-0 overflow-hidden rounded bg-slate-100 ring-1 ring-black/5">
+                    <SafeImage
+                      src={item.featuredImage}
+                      alt={item.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>
-    </div>
+
+      {/* Tight Footer Action in NEWSphere Logo Colors */}
+      <Link
+        href="/archive"
+        className="flex items-center justify-between py-1.5 px-3 bg-[#031662]/[0.04] hover:bg-gradient-to-r hover:from-[#031662] hover:to-[#0693FF] text-[#031662] hover:text-white border-t border-slate-200/80 transition-all duration-200 group"
+      >
+        <span
+          style={{
+            fontFamily: 'Bangla, sans-serif',
+            fontSize: '16px',
+            fontWeight: 600,
+          }}
+        >
+          সব খবর দেখুন
+        </span>
+        <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+      </Link>
+    </section>
   );
 }

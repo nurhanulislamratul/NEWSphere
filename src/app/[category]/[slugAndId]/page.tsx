@@ -494,7 +494,7 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
               {/* "আরও সংবাদ" (More News) Grid Section */}
               {relatedNews.length > 0 && (
                 <div className="space-y-3 sm:space-y-4 pt-3 sm:pt-4 mt-6 sm:mt-8">
-                  <div className="border-b-2 border-red-600 pb-1">
+                  <div className="border-b-2 border-[#0693FF] pb-1">
                     <h2 className="text-[20px] sm:text-[24px] font-bold text-[#000000]">
                       আরও সংবাদ
                     </h2>
@@ -610,14 +610,14 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
   const latestNews = await prisma.news.findMany({
     where: { status: 'PUBLISHED' },
     orderBy: { publishedAt: 'desc' },
-    take: 6,
+    take: 10,
     include: { category: true },
   });
 
   const popularNews = await prisma.news.findMany({
     where: { status: 'PUBLISHED' },
     orderBy: { viewCount: 'desc' },
-    take: 6,
+    take: 10,
     include: { category: true },
   });
 
@@ -652,9 +652,15 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
           <div className="lg:col-span-9 space-y-6">
             
             {/* Category Title Header */}
-            <div className="border-b-2 border-[#FF0000] pb-1 mb-4">
-              <h1 className="text-[22px] sm:text-[26px] font-bold text-[#000000]">
-                {parentCat.name} › {subCat.name}
+            <div className="border-b-2 border-[#0693FF] pb-1 mb-4">
+              <h1 className="text-[22px] sm:text-[26px] font-bold text-[#000000] flex items-center gap-2">
+                <img
+                  src="/favicon.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+                />
+                <span>{parentCat.name} › {subCat.name}</span>
               </h1>
             </div>
 
