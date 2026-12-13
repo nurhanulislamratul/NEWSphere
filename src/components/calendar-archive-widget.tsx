@@ -273,22 +273,32 @@ function CalendarArchiveWidgetContent({
           </div>
         </div>
 
-        {/* Compact Search CTA */}
+        {/* Compact Search CTA with Wave-Animated "খুঁজুন" */}
         <button
           type="button"
           onClick={() => navigateToDate(safeSelectedDay)}
-          className="group w-full bg-[#031662] hover:bg-[#0565d6] text-white py-1.5 px-3 rounded-none transition-colors duration-200 cursor-pointer flex items-center justify-center gap-1.5"
+          className="group relative overflow-hidden w-full bg-gradient-to-r from-[#031662] via-[#043096] to-[#0565d6] hover:from-[#041f82] hover:to-[#0675e3] text-white h-10 px-3 rounded-none transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
         >
-          <Search size={15} className="shrink-0" />
+          <Search size={16} className="shrink-0 relative z-10" />
           <span
-            className="leading-none"
+            className="relative z-10 inline-flex items-center justify-center leading-none pt-[3px]"
             style={{
               fontFamily: 'Bangla, sans-serif',
-              fontSize: '20px',
+              fontSize: '21px',
               fontWeight: 400,
+              letterSpacing: '0px',
             }}
+            aria-label="খুঁজুন"
           >
-            {toBanglaNum(safeSelectedDay)} {banglaMonths[currentMonth]}, {toBanglaNum(currentYear)} খুঁজুন
+            {['খুঁ', 'জু', 'ন'].map((char, i) => (
+              <span
+                key={char}
+                className="animate-bn-wave"
+                style={{ animationDelay: `${i * 0.16}s` }}
+              >
+                {char}
+              </span>
+            ))}
           </span>
         </button>
       </div>

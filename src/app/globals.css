@@ -417,3 +417,20 @@ h5 {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+@keyframes bnTextWave {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  40% {
+    transform: translateY(-4px);
+  }
+  70% {
+    transform: translateY(1px);
+  }
+}
+
+.animate-bn-wave {
+  display: inline-block;
+  animation: bnTextWave 1.6s ease-in-out infinite;
+}
