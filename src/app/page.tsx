@@ -446,8 +446,8 @@ export default async function HomePage() {
 
             {/* 4. Category Pair 1: বাংলাদেশ & খুলনাঞ্চল */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <CategoryBlock title="বাংলাদেশ" slug="bangladesh" news={bangladeshNews as any} />
-              <CategoryBlock title="খুলনাঞ্চল" slug="khulnanchal" news={khulnaNews as any} />
+              <CategoryBlock title="বাংলাদেশ" slug="bangladesh" news={bangladeshNews as any} mobileLayout="grid" />
+              <CategoryBlock title="খুলনাঞ্চল" slug="khulnanchal" news={khulnaNews as any} mobileLayout="list" />
             </div>
 
             {/* Middle Ad slot */}
@@ -455,8 +455,8 @@ export default async function HomePage() {
 
             {/* 5. Category Pair 2: রাজনীতি & আন্তর্জাতিক */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <CategoryBlock title="রাজনীতি" slug="politics" news={politicsNews as any} />
-              <CategoryBlock title="আন্তর্জাতিক" slug="international" news={internationalNews as any} />
+              <CategoryBlock title="রাজনীতি" slug="politics" news={politicsNews as any} mobileLayout="grid" />
+              <CategoryBlock title="আন্তর্জাতিক" slug="international" news={internationalNews as any} mobileLayout="list" />
             </div>
 
             {/* Ad slot: Before Economy & Education */}
@@ -464,8 +464,8 @@ export default async function HomePage() {
 
             {/* 6. Category Pair 3: অর্থনীতি & শিক্ষা */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <CategoryBlock title="অর্থনীতি" slug="economy" news={economyNews as any} />
-              <CategoryBlock title="শিক্ষা" slug="education" news={educationNews as any} />
+              <CategoryBlock title="অর্থনীতি" slug="economy" news={economyNews as any} mobileLayout="grid" />
+              <CategoryBlock title="শিক্ষা" slug="education" news={educationNews as any} mobileLayout="list" />
             </div>
 
             {/* Ad slot: Before Sports */}
@@ -477,6 +477,7 @@ export default async function HomePage() {
               slug="sports"
               news={sportsNews as any}
               variant="sports"
+              mobileLayout="grid"
               excerptLines={2}
             />
 
@@ -489,6 +490,7 @@ export default async function HomePage() {
               slug="entertainment"
               news={entertainmentNews as any}
               variant="sports"
+              mobileLayout="list"
               excerptLines={2}
             />
 
@@ -501,6 +503,7 @@ export default async function HomePage() {
               slug="motamot"
               news={motamotNews as any}
               variant="sports"
+              mobileLayout="grid"
               excerptLines={2}
             />
 

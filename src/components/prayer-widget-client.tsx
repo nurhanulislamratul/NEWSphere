@@ -81,19 +81,20 @@ export default function PrayerWidgetClient({ timings: initialTimings }: PrayerWi
   return (
     <section className="w-full bg-white rounded-none border border-slate-200/90 shadow-2xs overflow-hidden select-none font-sans">
       {/* Slim High-Contrast Centered Header with NEWSphere Logo Colors */}
-      <div className="bg-gradient-to-r from-[#031662] via-[#043096] to-[#0565d6] text-white py-1 px-3 flex items-center justify-center">
-        <h3
+      <div className="bg-gradient-to-r from-[#031662] via-[#043096] to-[#0565d6] text-white px-3 py-1.5 flex items-center justify-center">
+        <div
           className="text-center text-white antialiased"
           style={{
             fontFamily: 'Bangla, sans-serif',
             fontSize: '22px',
             fontWeight: 400,
-            lineHeight: '26px',
+            lineHeight: '24px',
             letterSpacing: '0px',
+            margin: 0,
           }}
         >
           নামাজের সময়সূচি
-        </h3>
+        </div>
       </div>
 
       {/* Compact Prayer Time Rows in NEWSphere Logo Palette */}

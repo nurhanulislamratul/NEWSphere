@@ -65,7 +65,7 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
         <button
           type="button"
           onClick={() => setActiveTab('latest')}
-          className={`py-1.5 px-2 flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer antialiased ${
+          className={`pt-2 pb-1 px-2 flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer antialiased ${
             !isPopular
               ? 'bg-[#0565d6] text-white'
               : 'bg-[#031662] text-white hover:bg-[#06217a]'
@@ -74,11 +74,11 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
             fontFamily: 'Bangla, sans-serif',
             fontSize: '20px',
             fontWeight: 400,
-            lineHeight: '24px',
+            lineHeight: '20px',
             letterSpacing: '0px',
           }}
         >
-          <span className="relative flex h-2 w-2 shrink-0">
+          <span className="relative flex h-2 w-2 shrink-0 -mt-1">
             {!isPopular && (
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-80" />
             )}
@@ -94,7 +94,7 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
         <button
           type="button"
           onClick={() => setActiveTab('popular')}
-          className={`py-1.5 px-2 flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer border-l border-white/20 antialiased ${
+          className={`pt-2 pb-1 px-2 flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer border-l border-white/20 antialiased ${
             isPopular
               ? 'bg-[#0565d6] text-white'
               : 'bg-[#031662] text-white hover:bg-[#06217a]'
@@ -103,13 +103,13 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
             fontFamily: 'Bangla, sans-serif',
             fontSize: '20px',
             fontWeight: 400,
-            lineHeight: '24px',
+            lineHeight: '20px',
             letterSpacing: '0px',
           }}
         >
           <Flame
             size={14}
-            className={isPopular ? 'text-white fill-white/30 shrink-0' : 'text-[#0693FF] shrink-0'}
+            className={`-mt-1 ${isPopular ? 'text-white fill-white/30 shrink-0' : 'text-[#0693FF] shrink-0'}`}
           />
           <span>সর্বাধিক পঠিত</span>
         </button>

@@ -6,19 +6,20 @@ export default function AppPromoBanner() {
   return (
     <section className="w-full bg-white rounded-none border border-slate-200/90 shadow-2xs overflow-hidden select-none font-sans">
       {/* Slim High-Contrast Centered Header matching NEWSphere Logo Colors */}
-      <div className="bg-gradient-to-r from-[#031662] via-[#043096] to-[#0565d6] text-white py-1 px-3 flex items-center justify-center">
-        <h3
+      <div className="bg-gradient-to-r from-[#031662] via-[#043096] to-[#0565d6] text-white px-3 py-1.5 flex items-center justify-center">
+        <div
           className="text-center text-white whitespace-nowrap antialiased"
           style={{
             fontFamily: 'Bangla, sans-serif',
             fontSize: '20px',
             fontWeight: 400,
-            lineHeight: '24px',
+            lineHeight: '22px',
             letterSpacing: '0px',
+            margin: 0,
           }}
         >
           NEWSphere app পেতে ক্লিক করুন
-        </h3>
+        </div>
       </div>
 
       {/* Uploaded NEWSphere App Promo Image */}

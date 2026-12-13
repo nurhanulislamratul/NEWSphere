@@ -140,19 +140,20 @@ function CalendarArchiveWidgetContent({
   return (
     <section className="w-full bg-white rounded-none border border-slate-200/90 shadow-2xs overflow-hidden select-none font-sans">
       {/* Slim High-Contrast Centered Logo-Color Header */}
-      <div className="bg-gradient-to-r from-[#031662] via-[#043096] to-[#0565d6] px-3 py-1 flex items-center justify-center">
-        <h3
+      <div className="bg-gradient-to-r from-[#031662] via-[#043096] to-[#0565d6] px-3 py-1.5 flex items-center justify-center">
+        <div
           className="text-white text-center antialiased"
           style={{
             fontFamily: 'Bangla, sans-serif',
             fontSize: '24px',
             fontWeight: 400,
-            lineHeight: '28px',
+            lineHeight: '26px',
             letterSpacing: '0px',
+            margin: 0,
           }}
         >
           {title}
-        </h3>
+        </div>
       </div>
 
       {/* Tight Calendar Body */}
@@ -287,7 +288,7 @@ function CalendarArchiveWidgetContent({
               fontWeight: 400,
             }}
           >
-            {toBanglaNum(safeSelectedDay)} {banglaMonths[currentMonth]}, {toBanglaNum(currentYear)} — খুঁজুন
+            {toBanglaNum(safeSelectedDay)} {banglaMonths[currentMonth]}, {toBanglaNum(currentYear)} খুঁজুন
           </span>
         </button>
       </div>

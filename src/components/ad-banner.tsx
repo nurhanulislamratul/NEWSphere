@@ -60,7 +60,7 @@ export default function AdBanner({ ad, fallbackText = 'বিজ্ঞাপন 
   if (!ad) {
     if (hideIfEmpty) return null;
     return (
-      <div className={`w-full bg-slate-100 border border-slate-200 h-20 sm:h-24 rounded-2xl flex items-center justify-center text-xs text-slate-400 select-none font-bold ${className}`}>
+      <div className={`w-full bg-slate-100 border border-slate-200 h-20 sm:h-24 rounded-none flex items-center justify-center text-xs text-slate-400 select-none font-bold ${className}`}>
         {fallbackText}
       </div>
     );
@@ -69,7 +69,7 @@ export default function AdBanner({ ad, fallbackText = 'বিজ্ঞাপন 
   // HTML / AdSense Script Ad
   if (ad.adType === 'HTML_SCRIPT') {
     return (
-      <div className={`w-full relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50 flex items-center justify-center min-h-[90px] ${className}`}>
+      <div className={`w-full relative overflow-hidden rounded-none border border-slate-200/80 bg-slate-50 flex items-center justify-center min-h-[90px] ${className}`}>
         <div ref={scriptContainerRef} className="w-full flex items-center justify-center overflow-hidden" />
       </div>
     );
@@ -78,7 +78,7 @@ export default function AdBanner({ ad, fallbackText = 'বিজ্ঞাপন 
   // Text + Image Ad
   if (ad.adType === 'TEXT_IMAGE') {
     return (
-      <div className={`w-full relative overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-r from-slate-900 to-slate-800 text-white p-4 flex flex-col sm:flex-row items-center justify-between gap-4 ${className}`}>
+      <div className={`w-full relative overflow-hidden rounded-none border border-slate-200/90 bg-gradient-to-r from-slate-900 to-slate-800 text-white p-4 flex flex-col sm:flex-row items-center justify-between gap-4 ${className}`}>
         <div className="flex items-center gap-4 flex-1">
           {ad.imageUrl && (
             <img src={ad.imageUrl} alt={ad.title || 'Ad'} className="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-xl shrink-0 border border-slate-700" />
@@ -105,7 +105,7 @@ export default function AdBanner({ ad, fallbackText = 'বিজ্ঞাপন 
 
   // Default Image Banner Ad
   return (
-    <div className={`w-full relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50 flex items-center justify-center ${className}`}>
+    <div className={`w-full relative overflow-hidden rounded-none border border-slate-200/80 bg-slate-50 flex items-center justify-center ${className}`}>
       {ad.targetUrl ? (
         <a 
           href={ad.targetUrl} 
