@@ -31,15 +31,18 @@ export default function SocialShareBar({ title, url }: SocialShareBarProps) {
         <i className="fa-brands fa-facebook-f"></i>
       </a>
 
-      {/* Twitter / X */}
+      {/* X (formerly Twitter) */}
       <a
-        href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`}
+        href={`https://x.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-[25px] h-[25px] bg-[#45a3d9] hover:opacity-90 text-white flex items-center justify-center text-[15px] no-underline rounded-none"
-        title="Twitter"
+        className="w-[25px] h-[25px] bg-[#000000] hover:opacity-90 text-white flex items-center justify-center no-underline rounded-none"
+        title="X"
+        aria-label="Share on X"
       >
-        <i className="fa-brands fa-twitter"></i>
+        <svg className="w-[13px] h-[13px] fill-current" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+        </svg>
       </a>
 
       {/* Instagram */}
