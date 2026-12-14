@@ -647,12 +647,12 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
             
             {/* Category Title Header */}
             <div className="border-b-2 border-[#d1d5db] pb-1 mb-4">
-              <h1 className="text-[22px] sm:text-[26px] font-bold text-[#000000] flex items-center gap-2">
+              <h1 className="text-[22px] sm:text-[26px] font-bold text-[#000000] leading-none flex items-center gap-2" style={{ margin: 0 }}>
                 <img
                   src="/favicon.png"
                   alt=""
                   aria-hidden="true"
-                  className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+                  className="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0 -mt-[1px]"
                 />
                 <span>{parentCat.name} › {subCat.name}</span>
               </h1>

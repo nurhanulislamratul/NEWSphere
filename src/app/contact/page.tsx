@@ -16,7 +16,7 @@ export default function ContactPage() {
             src="/favicon.png"
             alt=""
             aria-hidden="true"
-            className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+            className="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0"
           />
           <h1
             className="text-[24px] sm:text-[30px] font-bold text-[#031662] leading-tight"

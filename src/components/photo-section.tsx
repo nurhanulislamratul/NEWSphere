@@ -142,7 +142,7 @@ export default function PhotoSection({ photos = [], newsWithPhotos = [] }: Photo
             fontFamily: "'Bangla', 'Noto Sans Bengali', 'Hind Siliguri', sans-serif",
             fontSize: '32px',
             fontWeight: 500,
-            lineHeight: '38.4px',
+            lineHeight: '1.15',
             letterSpacing: '-0.2px',
             textAlign: 'left',
           }}
@@ -152,7 +152,7 @@ export default function PhotoSection({ photos = [], newsWithPhotos = [] }: Photo
             src="/favicon.png"
             alt=""
             aria-hidden="true"
-            className="w-9 h-9 object-contain shrink-0"
+            className="w-7 h-7 object-contain shrink-0 -mt-[2px]"
           />
           <span>ছবি</span>
           <span className="text-[#0693FF] font-black text-2xl sm:text-3xl leading-none">&rsaquo;</span>

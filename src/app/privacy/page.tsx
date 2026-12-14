@@ -15,7 +15,7 @@ export default function PrivacyPage() {
             src="/favicon.png"
             alt=""
             aria-hidden="true"
-            className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+            className="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0"
           />
           <h1
             className="text-[24px] sm:text-[30px] font-bold text-[#031662] leading-tight"
@@ -26,7 +26,7 @@ export default function PrivacyPage() {
         </div>
 
         <article
-          className="bg-white p-5 sm:p-9 border border-slate-200/90 shadow-xs space-y-5 text-slate-700 text-[17px] sm:text-[19px] leading-[1.85] text-justify sm:text-left"
+          className="bg-white p-5 sm:p-9 border border-slate-200/90 shadow-xs space-y-5 text-slate-700 text-[17px] sm:text-[19px] leading-[1.85] text-justify"
           style={{
             fontFamily: "'Noto Sans Bengali', 'Hind Siliguri', Bangla, sans-serif",
           }}

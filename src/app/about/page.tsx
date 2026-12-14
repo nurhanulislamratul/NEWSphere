@@ -18,7 +18,7 @@ export default function AboutPage() {
             src="/favicon.png"
             alt=""
             aria-hidden="true"
-            className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+            className="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0"
           />
           <h1
             className="text-[24px] sm:text-[30px] font-bold text-[#031662] leading-tight"
@@ -47,7 +47,7 @@ export default function AboutPage() {
             </h2>
           </div>
 
-          <div className="space-y-4 text-[16px] sm:text-[17px] leading-[1.85] text-slate-700 text-justify sm:text-left">
+          <div className="space-y-4 text-[16px] sm:text-[17px] leading-[1.85] text-slate-700 text-justify">
             <p>
               NEWSphere একটি স্বাধীন, দ্বিভাষিক ডিজিটাল সংবাদমাধ্যম, যার অঙ্গীকার বাংলা ও ইংরেজিতে বিশ্বাসযোগ্য সাংবাদিকতা, অর্থবহ বিশ্লেষণ এবং বহুমাত্রিক দৃষ্টিভঙ্গি তুলে ধরা। আমরা বিশ্বাস করি, নির্ভরযোগ্য তথ্যপ্রাপ্তি একটি সচেতন ও দায়িত্বশীল সমাজের অন্যতম ভিত্তি। ভাষা কিংবা ভৌগোলিক সীমানা যেন মানুষ এবং তার জীবনকে প্রভাবিত করা ঘটনাবলির মাঝখানে দেয়াল হয়ে না দাঁড়ায়। আমাদের নামেই রয়েছে সেই আকাঙ্ক্ষার প্রতিফলন ; এমন এক ক্ষেত্র , যেখানে সংবাদ, চিন্তা, সংস্কৃতি ও মতামত সীমানা পেরিয়ে একত্র হয়। আশ-পাশের ঘটনা থেকে পৃথিবীর অন্য প্রান্তে নেওয়া সিদ্ধান্ত পর্যন্ত, সবকিছুর পারস্পরিক সম্পর্ক আমরা তুলে ধরতে চাই।
             </p>
@@ -97,7 +97,7 @@ export default function AboutPage() {
             </h2>
           </div>
 
-          <div className="space-y-4 text-[15.5px] sm:text-[16.5px] leading-[1.8] text-slate-700 text-justify sm:text-left">
+          <div className="space-y-4 text-[15.5px] sm:text-[16.5px] leading-[1.8] text-slate-700 text-justify">
             <p>
               NEWSphere is an independent, bilingual digital news platform committed to credible journalism, meaningful analysis and diverse perspectives in Bangla and English. We believe that access to reliable information is one of the foundations of an aware and responsible society. Neither language nor geography should build a wall between people and the events shaping their lives. Our name reflects that ambition ; a sphere where news, ideas, cultures and opinions cross borders and come together. From happenings in your neighborhood to decisions taken on the other side of the world, we want to show how they are all connected.
             </p>

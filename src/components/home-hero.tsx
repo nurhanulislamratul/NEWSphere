@@ -73,13 +73,13 @@ export default function HomeHero({ news }: HomeHeroProps) {
 
                 {mainLead.content && (
                   <p 
-                    className="text-[#333333] text-justify sm:text-left text-[19px] leading-[24px] sm:text-[21px] sm:leading-[24px]"
+                    className="text-[#333333] text-justify text-[19px] leading-[24px] sm:text-[21px] sm:leading-[25px]"
                     style={{
                       fontFamily: 'Bangla, sans-serif',
                       fontWeight: 400,
                       letterSpacing: '-0.2px',
                       display: '-webkit-box',
-                      WebkitLineClamp: 10,
+                      WebkitLineClamp: 6,
                       WebkitBoxOrient: 'vertical',
                       overflow: 'hidden',
                     }}
@@ -103,11 +103,11 @@ export default function HomeHero({ news }: HomeHeroProps) {
               </div>
             </div>
 
-            {/* Right Side: Featured Image Column (order-2 on MD/LG, 7 cols - Aligned Top & Bottom Baseline) */}
-            <div className="order-1 md:order-2 md:col-span-7 group flex flex-col justify-between h-full py-0">
+            {/* Right Side: Featured Image Column (order-2 on MD/LG, 7 cols - Clean 16:9 proportion) */}
+            <div className="order-1 md:order-2 md:col-span-7 group flex flex-col justify-center py-0">
               <Link
                 href={`/${mainLead.category?.slug || 'news'}/${mainLead.id}`}
-                className="block w-full h-full min-h-[250px] sm:min-h-[280px] lg:min-h-[310px] overflow-hidden rounded-none bg-gray-100 shadow-xs relative"
+                className="block w-full aspect-[16/9] overflow-hidden rounded-none bg-gray-100 shadow-xs relative"
               >
                 <SafeImage
                   src={mainLead.featuredImage}
@@ -124,7 +124,7 @@ export default function HomeHero({ news }: HomeHeroProps) {
       {/* 2. GRID OF NEWS CARDS BELOW TOP HERO (1-col on mobile list, 3-cols on desktop grid) */}
       {gridNews.length > 0 && (
         <div className="pt-1">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-x-4 sm:gap-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-x-2.5 sm:gap-y-5">
             {gridNews.map((story, index) => {
               const categorySlug = story.category?.slug || 'news';
               const isFirstRow = index < 3;
@@ -135,7 +135,7 @@ export default function HomeHero({ news }: HomeHeroProps) {
                 >
                   <Link
                     href={`/${categorySlug}/${story.id}`}
-                    className="block w-28 aspect-[354/199] sm:w-full sm:h-auto sm:aspect-[354/199] shrink-0 overflow-hidden rounded bg-gray-100"
+                    className="block w-[134px] aspect-[354/199] sm:w-full sm:h-auto sm:aspect-[354/199] shrink-0 overflow-hidden rounded bg-gray-100"
                   >
                     <SafeImage
                       src={story.featuredImage}

@@ -64,12 +64,12 @@ export default async function PublicVideoGallery() {
       <main className="flex-grow w-full max-w-[1400px] mx-auto px-2.5 sm:px-6 lg:px-8 py-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between border-b-2 border-[#d1d5db] pb-2 mb-6 gap-3">
           <div>
-            <h1 className="text-[24px] sm:text-[28px] font-bold text-[#000000] flex items-center gap-2">
+            <h1 className="text-[24px] sm:text-[28px] font-bold text-[#000000] leading-none flex items-center gap-2" style={{ margin: 0 }}>
               <img
                 src="/favicon.png"
                 alt=""
                 aria-hidden="true"
-                className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+                className="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0 -mt-[1px]"
               />
               <span>ভিডিও</span>
             </h1>

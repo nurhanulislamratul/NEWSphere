@@ -168,6 +168,13 @@ h5 {
   margin-bottom: 1rem !important;
 }
 
+.prose p,
+.prose li {
+  text-align: justify !important;
+  text-justify: inter-word;
+  overflow-wrap: break-word;
+}
+
 .prose h1,
 .ProseMirror h1 {
   font-size: 34px !important;
