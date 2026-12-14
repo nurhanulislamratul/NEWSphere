@@ -115,16 +115,20 @@ export default async function PublicFooter() {
           </Link>
         </div>
 
-        <div className="space-y-1.5 w-full">
-          <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug">
-            সম্পাদক ও প্রকাশক :
+        <div className="space-y-1.5 w-full text-left">
+          <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-left" style={{ margin: 0 }}>
+            Publisher : Professor Jalal Uddin Ahmed
           </h3>
 
-          <p className="text-[14px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal leading-relaxed">
-            বার্তা বিভাগ : House 555, Muzgunni Mahasarak, Muzgunni Residential Area, Khulna-9000.
+          <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-left" style={{ margin: 0 }}>
+            Editor :
+          </h3>
+
+          <p className="text-[14px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal leading-relaxed text-left">
+            House 555, Muzgunni Mahasarak, Muzgunni Residential Area, Khulna-9000.
           </p>
 
-          <p className="text-[13px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1 leading-relaxed">
+          <p className="text-[13px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal flex flex-wrap items-center justify-start gap-x-3 gap-y-1 leading-relaxed text-left">
             <span>Mobile : 01794744579</span>
             <span className="whitespace-nowrap">E-mail : newspherebd24@gmail.com</span>
           </p>

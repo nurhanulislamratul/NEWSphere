@@ -435,13 +435,23 @@ export default async function HomePage() {
             {/* 2. Main Lead Hero Section */}
             <HomeHero news={heroNews as any} />
 
-            {/* Ad slot: After Hero (বিজ্ঞাপন স্পেস) */}
-            <AdBanner
-              ad={getAd('home_after_hero') || getAd('home_before_bangladesh_khulna')}
-              fallbackText="বিজ্ঞাপন স্পেস"
-              hideIfEmpty={false}
-              className="h-20 sm:h-24"
-            />
+            {/* Ad slot: After Hero (Neo Tech Computer default banner, overridable from Admin Ads) */}
+            {getAd('home_after_hero') || getAd('home_before_bangladesh_khulna') ? (
+              <AdBanner
+                ad={getAd('home_after_hero') || getAd('home_before_bangladesh_khulna')}
+                fallbackText="বিজ্ঞাপন স্পেস"
+                hideIfEmpty={false}
+                className="h-20 sm:h-24"
+              />
+            ) : (
+              <div className="w-full overflow-hidden border border-slate-200/80 bg-white">
+                <img
+                  src="/uploads/ads/neotech_banner.png"
+                  alt="Neo Tech Computer বিজ্ঞাপন"
+                  className="w-full h-auto block"
+                />
+              </div>
+            )}
 
             {/* 4. Category Pair 1: বাংলাদেশ & খুলনাঞ্চল */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -449,8 +459,23 @@ export default async function HomePage() {
               <CategoryBlock title="খুলনাঞ্চল" slug="khulnanchal" news={khulnaNews as any} mobileLayout="list" />
             </div>
 
-            {/* Middle Ad slot */}
-            <AdBanner ad={getAd('middle_banner') || getAd('home_before_politics_economy')} fallbackText="বিজ্ঞাপন স্পেস" hideIfEmpty={false} className="h-20 sm:h-24" />
+            {/* Middle Ad slot (Kakon Printing default banner, overridable from Admin Ads) */}
+            {getAd('middle_banner') || getAd('home_before_politics_economy') ? (
+              <AdBanner
+                ad={getAd('middle_banner') || getAd('home_before_politics_economy')}
+                fallbackText="বিজ্ঞাপন স্পেস"
+                hideIfEmpty={false}
+                className="h-20 sm:h-24"
+              />
+            ) : (
+              <div className="w-full overflow-hidden border border-slate-200/80 bg-white">
+                <img
+                  src="/uploads/ads/kakon_printing_banner.jpg"
+                  alt="কাকন প্রিন্টিং এন্ড পাবলিকেশনস্ বিজ্ঞাপন"
+                  className="w-full h-auto block"
+                />
+              </div>
+            )}
 
             {/* 5. Category Pair 2: রাজনীতি & আন্তর্জাতিক */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
