@@ -102,8 +102,8 @@ export default async function PublicFooter() {
       </div>
 
       {/* Middle Footer Section */}
-      <div className="max-w-[1400px] mx-auto px-2.5 sm:px-6 lg:px-8 py-6 flex flex-col items-center justify-center gap-4 text-center">
-        <div className="shrink-0 flex justify-center">
+      <div className="max-w-[1400px] mx-auto px-2.5 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center gap-5 md:gap-8 text-center">
+        <div className="shrink-0 flex justify-center md:justify-start lg:w-[260px]">
           <Link href="/">
             <Image
               src="/logo-footer.png"
@@ -115,24 +115,29 @@ export default async function PublicFooter() {
           </Link>
         </div>
 
-        <div className="space-y-1.5 w-full text-center">
-          <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-center" style={{ margin: 0 }}>
-            Publisher : Professor Jalal Uddin Ahmed
-          </h3>
+        <div className="flex-1 w-full flex justify-center">
+          <div className="space-y-1.5 w-fit max-w-full text-left">
+            <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-left" style={{ margin: 0 }}>
+              Publisher : Professor Jalal Uddin Ahmed
+            </h3>
 
-          <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-center" style={{ margin: 0 }}>
-            Editor :
-          </h3>
+            <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-left" style={{ margin: 0 }}>
+              Editor :
+            </h3>
 
-          <p className="text-[14px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal leading-relaxed text-center">
-            House 555, Muzgunni Mahasarak, Muzgunni Residential Area, Khulna-9000.
-          </p>
+            <p className="text-[14px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal leading-relaxed text-left">
+              House 555, Muzgunni Mahasarak, Muzgunni Residential Area, Khulna-9000.
+            </p>
 
-          <p className="text-[13px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal flex flex-wrap items-center justify-center gap-x-3 gap-y-1 leading-relaxed text-center">
-            <span>Mobile : 01794744579</span>
-            <span className="whitespace-nowrap">E-mail : newspherebd24@gmail.com</span>
-          </p>
+            <p className="text-[13px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal flex flex-wrap items-center justify-start gap-x-3 gap-y-1 leading-relaxed text-left">
+              <span>Mobile : 01794744579</span>
+              <span className="whitespace-nowrap">E-mail : newspherebd24@gmail.com</span>
+            </p>
+          </div>
         </div>
+
+        {/* Right spacer on desktop so centered text stays perfectly centered */}
+        <div className="hidden lg:block lg:w-[260px] shrink-0" aria-hidden="true" />
       </div>
 
       {/* Bottom Copyright Section */}
