@@ -23,7 +23,7 @@ export default function FacebookWidget() {
         className="block relative w-full h-[92px] overflow-hidden bg-[#031662] group"
       >
         <img
-          src="/uploads/sidebar/newsphere_fb_cover.jpg"
+          src="/images/newsphere_fb_cover.jpg"
           alt="NEWSphere ফেসবুক কভার"
           className="w-full h-full object-cover object-[center_28%] group-hover:scale-[1.03] transition-transform duration-300 block"
         />

@@ -446,7 +446,7 @@ export default async function HomePage() {
             ) : (
               <div className="w-full overflow-hidden border border-slate-200/80 bg-white">
                 <img
-                  src="/uploads/ads/neotech_banner.png"
+                  src="/images/neotech_banner.png"
                   alt="Neo Tech Computer বিজ্ঞাপন"
                   className="w-full h-auto block"
                 />
@@ -470,7 +470,7 @@ export default async function HomePage() {
             ) : (
               <div className="w-full overflow-hidden border border-slate-200/80 bg-white">
                 <img
-                  src="/uploads/ads/kakon_printing_banner.jpg"
+                  src="/images/kakon_printing_banner.jpg"
                   alt="কাকন প্রিন্টিং এন্ড পাবলিকেশনস্ বিজ্ঞাপন"
                   className="w-full h-auto block"
                 />
