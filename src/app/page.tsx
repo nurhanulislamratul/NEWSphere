@@ -424,7 +424,7 @@ export default async function HomePage() {
       <BreakingNewsTicker />
 
       {/* Main Container ultra-wide desktop friendly max-w-[1520px] */}
-      <main className="flex-grow w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 pb-8 space-y-4 sm:space-y-5">
+      <main className="flex-grow w-full max-w-[1520px] mx-auto px-2.5 sm:px-6 lg:px-8 pt-3.5 pb-8 space-y-4 sm:space-y-5">
         {/* Top Ad slot */}
         <AdBanner ad={topAd} fallbackText="বিজ্ঞাপন ব্যানার" hideIfEmpty={false} className="h-20 sm:h-24" />
 
@@ -542,7 +542,7 @@ export default async function HomePage() {
       </main>
 
       {/* Ad slot: Before Video Section */}
-      <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 w-full my-4">
+      <div className="max-w-[1520px] mx-auto px-2.5 sm:px-6 lg:px-8 w-full my-4">
         <AdBanner ad={getAd('home_before_video_section')} className="h-20 sm:h-24" />
       </div>
 

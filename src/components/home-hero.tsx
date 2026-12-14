@@ -73,14 +73,11 @@ export default function HomeHero({ news }: HomeHeroProps) {
 
                 {mainLead.content && (
                   <p 
-                    className="text-[#333333] text-left"
+                    className="text-[#333333] text-justify sm:text-left text-[19px] leading-[24px] sm:text-[21px] sm:leading-[24px]"
                     style={{
                       fontFamily: 'Bangla, sans-serif',
-                      fontSize: '21px',
                       fontWeight: 400,
-                      lineHeight: '24px',
                       letterSpacing: '-0.2px',
-                      textAlign: 'left',
                       display: '-webkit-box',
                       WebkitLineClamp: 10,
                       WebkitBoxOrient: 'vertical',
@@ -149,12 +146,10 @@ export default function HomeHero({ news }: HomeHeroProps) {
                   <div className="block pt-0.5 flex-1 min-w-0 space-y-1">
                     <Link href={`/${categorySlug}/${story.id}`}>
                       <h3 
-                        className="text-[22px] font-bold text-[#000000] hover:text-[rgb(0,0,116)] transition leading-[26.4px] tracking-[-0.2px] break-words"
+                        className="text-[19px] leading-[23px] sm:text-[22px] sm:leading-[26.4px] font-bold text-[#000000] hover:text-[rgb(0,0,116)] transition tracking-[-0.2px] break-words"
                         style={{
                           fontFamily: 'Bangla, sans-serif',
-                          fontSize: '22px',
                           fontWeight: 700,
-                          lineHeight: '26.4px',
                           letterSpacing: '-0.2px',
                         }}
                       >

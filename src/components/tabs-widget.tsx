@@ -156,16 +156,17 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
       {/* Tight Footer Action in NEWSphere Logo Colors */}
       <Link
         href="/archive"
-        className="flex items-center justify-between py-1.5 px-3 bg-[#031662]/[0.04] hover:bg-gradient-to-r hover:from-[#031662] hover:to-[#0693FF] text-[#031662] hover:text-white border-t border-slate-200/80 transition-all duration-200 group"
+        className="flex items-center justify-center gap-1.5 py-1.5 px-3 bg-[#031662]/[0.04] hover:bg-gradient-to-r hover:from-[#031662] hover:to-[#0693FF] text-[#031662] hover:text-white border-t border-slate-200/80 transition-all duration-200 group"
       >
         <span
           style={{
             fontFamily: 'Bangla, sans-serif',
-            fontSize: '16px',
-            fontWeight: 600,
+            fontSize: '19px',
+            fontWeight: 400,
+            lineHeight: '22px',
           }}
         >
-          সব খবর দেখুন
+          সব খবর
         </span>
         <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
       </Link>

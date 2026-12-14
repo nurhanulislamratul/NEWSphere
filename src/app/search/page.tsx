@@ -73,7 +73,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     <div className="flex flex-col min-h-screen bg-white font-sans text-gray-900">
       <PublicHeader />
       
-      <main className="flex-grow w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="flex-grow w-full max-w-[1400px] mx-auto px-2.5 sm:px-6 lg:px-8 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Main search results listing (9 Cols) */}

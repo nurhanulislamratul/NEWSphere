@@ -190,7 +190,7 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
     <header className="w-full bg-white font-sans border-b border-[#e5e5e5]">
       {/* ================= TOP HEADER matching user exact mobile & desktop specification ================= */}
       {/* Mobile Top Header (100% Match with khulnagazette.com mobile screen) */}
-      <div className="lg:hidden px-3 py-2.5 flex items-center justify-between border-b border-gray-100">
+      <div className="lg:hidden px-2.5 sm:px-4 py-2.5 flex items-center justify-between border-b border-gray-100">
         {/* Left: Hamburger Icon */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}

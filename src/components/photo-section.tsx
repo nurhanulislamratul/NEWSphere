@@ -191,7 +191,7 @@ export default function PhotoSection({ photos = [], newsWithPhotos = [] }: Photo
             <div
               key={`${item.id}-${idx}`}
               onClick={() => setLightboxIndex(idx)}
-              className="snap-start shrink-0 w-[90%] sm:w-[calc((100%-16px)/2)] aspect-[16/10] overflow-hidden rounded-none bg-slate-100 cursor-pointer group/img"
+              className="snap-start shrink-0 w-full sm:w-[calc((100%-16px)/2)] aspect-[16/10] overflow-hidden rounded-none bg-slate-100 cursor-pointer group/img"
             >
               <img
                 src={item.imageUrl}

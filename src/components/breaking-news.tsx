@@ -88,7 +88,7 @@ export default async function BreakingNewsTicker() {
 
   return (
     <div className="w-full bg-white py-1 font-sans">
-      <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-[1520px] mx-auto px-2.5 sm:px-6 lg:px-8">
         <div className="flex items-stretch overflow-hidden rounded-none shadow-xs">
           {/* Left NEWSphere Deep Navy Badge "সর্বশেষ" */}
           <div

@@ -5,7 +5,7 @@ export default async function PublicFooter() {
   return (
     <footer className="bg-[#1c1c1c] text-white font-sans mt-12 select-none w-full overflow-hidden">
       {/* Top Footer Section (Uniform Grid for Mobile and Desktop) */}
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 border-b border-[#333]">
+      <div className="max-w-[1400px] mx-auto px-2.5 sm:px-6 lg:px-8 py-8 border-b border-[#333]">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-6 gap-y-7 sm:gap-6 lg:gap-8 items-start">
           {/* Links Col 1 */}
           <div className="flex flex-col gap-2.5">
@@ -102,7 +102,7 @@ export default async function PublicFooter() {
       </div>
 
       {/* Middle Footer Section */}
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center gap-6 lg:gap-10 text-center md:text-left">
+      <div className="max-w-[1400px] mx-auto px-2.5 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center gap-6 lg:gap-10 text-center md:text-left">
         <div className="shrink-0 flex justify-center">
           <Link href="/">
             <Image
@@ -133,7 +133,7 @@ export default async function PublicFooter() {
 
       {/* Bottom Copyright Section */}
       <div className="bg-[#2c3547] py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] border-t border-[#262f3d]">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-2 text-xs sm:text-sm text-gray-200 text-center md:text-left font-normal">
+        <div className="max-w-[1400px] mx-auto px-2.5 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-2 text-xs sm:text-sm text-gray-200 text-center md:text-left font-normal">
           <div>
             এই ওয়েবসাইটের কোনো লেখা, ছবি, অডিও, ভিডিও অনুমতি ছাড়া ব্যবহার বেআইনি।
           </div>

@@ -368,7 +368,7 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
         />
         <ViewsIncrement newsId={news.id} />
 
-        <main className="flex-grow w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
+        <main className="flex-grow w-full max-w-[1520px] mx-auto px-2.5 sm:px-6 lg:px-8 py-4 space-y-4">
           {/* Top Double Line Divider */}
           <div className="w-full h-1.5 border-y border-gray-200/80 bg-gray-50/50 mb-2"></div>
 
@@ -627,7 +627,7 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
   return (
     <div className="flex flex-col min-h-screen bg-white font-sans">
       <PublicHeader />
-      <main className="flex-grow w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
+      <main className="flex-grow w-full max-w-[1400px] mx-auto px-2.5 sm:px-6 lg:px-8 py-5 space-y-4">
         {/* Breadcrumb Bar */}
         <div className="bg-[#eeeef8] px-4 py-2 rounded text-sm text-[#444455] flex items-center gap-2 select-none mb-4 font-medium border border-[#e0e4f8]">
           <Link href="/" className="hover:text-red-600 flex items-center gap-1">

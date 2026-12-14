@@ -61,7 +61,7 @@ export default async function PublicVideoGallery() {
     <div className="flex flex-col min-h-screen bg-white font-sans text-[#000000]">
       <PublicHeader />
 
-      <main className="flex-grow w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="flex-grow w-full max-w-[1400px] mx-auto px-2.5 sm:px-6 lg:px-8 py-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between border-b-2 border-[#d1d5db] pb-2 mb-6 gap-3">
           <div>
             <h1 className="text-[24px] sm:text-[28px] font-bold text-[#000000] flex items-center gap-2">

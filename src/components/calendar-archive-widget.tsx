@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const banglaMonths = [
   'জানুয়ারি',
@@ -273,18 +273,23 @@ function CalendarArchiveWidgetContent({
           </div>
         </div>
 
-        {/* Compact Search CTA with Wave-Animated "খুঁজুন" */}
+        {/* Compact Search CTA with Wave-Animated "খুঁজুন" (No Magnify Icon) */}
         <button
           type="button"
           onClick={() => navigateToDate(safeSelectedDay)}
-          className="group relative overflow-hidden w-full bg-gradient-to-r from-[#031662] via-[#043096] to-[#0565d6] hover:from-[#041f82] hover:to-[#0675e3] text-white h-10 px-3 rounded-none transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
+          className="group relative overflow-hidden w-full bg-gradient-to-r from-[#031662] via-[#043096] to-[#0565d6] hover:from-[#041f82] hover:to-[#0675e3] text-white h-10 px-3 rounded-none transition-all duration-200 cursor-pointer flex items-center justify-center"
         >
-          <Search size={16} className="shrink-0 relative z-10" />
+          {/* Flowing Wave Light Sweep */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent skew-x-[-20deg] animate-wave-sweep"
+          />
+
           <span
             className="relative z-10 inline-flex items-center justify-center leading-none pt-[3px]"
             style={{
               fontFamily: 'Bangla, sans-serif',
-              fontSize: '21px',
+              fontSize: '22px',
               fontWeight: 400,
               letterSpacing: '0px',
             }}
@@ -294,7 +299,7 @@ function CalendarArchiveWidgetContent({
               <span
                 key={char}
                 className="animate-bn-wave"
-                style={{ animationDelay: `${i * 0.16}s` }}
+                style={{ animationDelay: `${i * 0.18}s` }}
               >
                 {char}
               </span>

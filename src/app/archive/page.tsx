@@ -133,7 +133,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
     <div className="flex flex-col min-h-screen bg-slate-50 font-sans">
       <PublicHeader />
 
-      <main className="flex-grow w-full max-w-full px-4 sm:px-8 lg:px-12 py-6 space-y-6">
+      <main className="flex-grow w-full max-w-full px-2.5 sm:px-8 lg:px-12 py-6 space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Main Archive Listing Column */}
           <div className="lg:col-span-9 space-y-8">

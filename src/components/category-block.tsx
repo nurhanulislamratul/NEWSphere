@@ -100,14 +100,14 @@ export default function CategoryBlock({
               <Link href={`/${slug}/${lead.id}`} className="block pt-0.5 space-y-1">
                 <h3
                   style={{
-                    fontFamily: "'solaimanLipi', 'SolaimanLipi', 'Noto Sans Bengali', 'Hind Siliguri', sans-serif",
+                    fontFamily: "solaimanLipi, SolaimanLipi, 'Noto Sans Bengali', 'Hind Siliguri', Bangla, sans-serif",
                     fontSize: '21px',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     lineHeight: '26px',
                     letterSpacing: '-0.2px',
                     textAlign: 'left',
                   }}
-                  className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
+                  className="font-semibold text-[#000000] group-hover:text-[#0693FF] transition break-words"
                 >
                   {lead.title}
                 </h3>
@@ -116,13 +116,10 @@ export default function CategoryBlock({
                 <p
                   style={{
                     fontFamily: 'Bangla, sans-serif',
-                    fontSize: '21px',
                     fontWeight: 400,
-                    lineHeight: '23.1px',
                     letterSpacing: '-0.2px',
-                    textAlign: 'left',
                   }}
-                  className={`text-[#333333] ${excerptLines === 2 ? 'line-clamp-2' : 'line-clamp-3'} mt-1`}
+                  className={`text-[#333333] text-justify sm:text-left text-[19px] leading-[23px] sm:text-[21px] sm:leading-[23.1px] ${excerptLines === 2 ? 'line-clamp-2' : 'line-clamp-3'} mt-1`}
                 >
                   {getExcerpt(lead.content, excerptLines === 2 ? 160 : 260)}
                 </p>
@@ -140,7 +137,7 @@ export default function CategoryBlock({
                       href={`/${slug}/${item.id}`}
                       className="flex gap-3 group items-center py-1 border-b border-gray-100 last:border-b-0"
                     >
-                      <div className="w-[120px] h-[62px] rounded overflow-hidden bg-gray-100 shrink-0">
+                      <div className="w-[104px] h-[58px] sm:w-[120px] sm:h-[62px] rounded overflow-hidden bg-gray-100 shrink-0">
                         <SafeImage
                           src={item.featuredImage}
                           alt={item.title}
@@ -151,13 +148,11 @@ export default function CategoryBlock({
                         <h4
                           style={{
                             fontFamily: 'Bangla, sans-serif',
-                            fontSize: '21px',
                             fontWeight: 400,
-                            lineHeight: '23.1px',
                             letterSpacing: '-0.2px',
                             textAlign: 'left',
                           }}
-                          className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
+                          className="text-[18px] leading-[21.5px] sm:text-[21px] sm:leading-[23.1px] text-[#000000] group-hover:text-[#0693FF] transition break-words"
                         >
                           {item.title}
                         </h4>
@@ -167,7 +162,7 @@ export default function CategoryBlock({
                 </div>
 
                 {/* Tablet & Desktop 2x2 Grid (>= md) */}
-                <div className="hidden md:grid lg:col-span-5 grid-cols-2 gap-3.5">
+                <div className="hidden md:grid lg:col-span-5 grid-cols-2 gap-2.5 sm:gap-3.5">
                   {secondary.map((item) => (
                     <div key={item.id} className="group space-y-1.5">
                       <Link
@@ -184,13 +179,11 @@ export default function CategoryBlock({
                         <h4
                           style={{
                             fontFamily: 'Bangla, sans-serif',
-                            fontSize: '21px',
                             fontWeight: 400,
-                            lineHeight: '23.1px',
                             letterSpacing: '-0.2px',
                             textAlign: 'left',
                           }}
-                          className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
+                          className="text-[18px] leading-[21.5px] sm:text-[21px] sm:leading-[23.1px] text-[#000000] group-hover:text-[#0693FF] transition break-words"
                         >
                           {item.title}
                         </h4>
@@ -200,7 +193,7 @@ export default function CategoryBlock({
                 </div>
               </>
             ) : (
-              <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
+              <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 sm:gap-3.5">
                 {secondary.map((item) => (
                   <div key={item.id} className="group space-y-1.5">
                     <Link
@@ -217,13 +210,11 @@ export default function CategoryBlock({
                       <h4
                         style={{
                           fontFamily: 'Bangla, sans-serif',
-                          fontSize: '21px',
                           fontWeight: 400,
-                          lineHeight: '23.1px',
                           letterSpacing: '-0.2px',
                           textAlign: 'left',
                         }}
-                        className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
+                        className="text-[18px] leading-[21.5px] sm:text-[21px] sm:leading-[23.1px] text-[#000000] group-hover:text-[#0693FF] transition break-words"
                       >
                         {item.title}
                       </h4>
@@ -251,14 +242,14 @@ export default function CategoryBlock({
               <Link href={`/${slug}/${lead.id}`} className="block pt-0.5">
                 <h3
                   style={{
-                    fontFamily: "'solaimanLipi', 'SolaimanLipi', 'Noto Sans Bengali', 'Hind Siliguri', Bangla, sans-serif",
+                    fontFamily: "solaimanLipi, SolaimanLipi, 'Noto Sans Bengali', 'Hind Siliguri', Bangla, sans-serif",
                     fontSize: '21px',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     lineHeight: '26px',
                     letterSpacing: '-0.2px',
                     textAlign: 'left',
                   }}
-                  className="font-bold text-[#000000] group-hover:text-[#0693FF] transition break-words"
+                  className="font-semibold text-[#000000] group-hover:text-[#0693FF] transition break-words"
                 >
                   {lead.title}
                 </h3>
@@ -268,7 +259,7 @@ export default function CategoryBlock({
             {resolvedMobileLayout === 'grid' ? (
               <>
                 {/* Mobile View (< md): 2x2 Grid of 4 Cards matching খেলা */}
-                <div className="grid grid-cols-2 gap-3.5 md:hidden">
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:hidden">
                   {secondary.map((item) => (
                     <div key={`mob-grid-${item.id}`} className="group space-y-1.5">
                       <Link
@@ -285,13 +276,11 @@ export default function CategoryBlock({
                         <h4
                           style={{
                             fontFamily: 'Bangla, sans-serif',
-                            fontSize: '21px',
                             fontWeight: 400,
-                            lineHeight: '23.1px',
                             letterSpacing: '-0.2px',
                             textAlign: 'left',
                           }}
-                          className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
+                          className="text-[18px] leading-[21.5px] sm:text-[21px] sm:leading-[23.1px] text-[#000000] group-hover:text-[#0693FF] transition break-words"
                         >
                           {item.title}
                         </h4>
@@ -308,7 +297,7 @@ export default function CategoryBlock({
                       href={`/${slug}/${item.id}`}
                       className="flex gap-3 group items-center py-1 border-b border-gray-100 last:border-b-0"
                     >
-                      <div className="w-[120px] h-[62px] rounded overflow-hidden bg-gray-100 shrink-0">
+                      <div className="w-[104px] h-[58px] sm:w-[120px] sm:h-[62px] rounded overflow-hidden bg-gray-100 shrink-0">
                         <SafeImage
                           src={item.featuredImage}
                           alt={item.title}
@@ -319,13 +308,11 @@ export default function CategoryBlock({
                         <h4
                           style={{
                             fontFamily: 'Bangla, sans-serif',
-                            fontSize: '21px',
                             fontWeight: 400,
-                            lineHeight: '23.1px',
                             letterSpacing: '-0.2px',
                             textAlign: 'left',
                           }}
-                          className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
+                          className="text-[18px] leading-[21.5px] sm:text-[21px] sm:leading-[23.1px] text-[#000000] group-hover:text-[#0693FF] transition break-words"
                         >
                           {item.title}
                         </h4>
@@ -343,7 +330,7 @@ export default function CategoryBlock({
                     href={`/${slug}/${item.id}`}
                     className="flex gap-3 group items-center py-1 border-b border-gray-100 last:border-b-0"
                   >
-                    <div className="w-[120px] h-[62px] rounded overflow-hidden bg-gray-100 shrink-0">
+                    <div className="w-[104px] h-[58px] sm:w-[120px] sm:h-[62px] rounded overflow-hidden bg-gray-100 shrink-0">
                       <SafeImage
                         src={item.featuredImage}
                         alt={item.title}
@@ -354,13 +341,11 @@ export default function CategoryBlock({
                       <h4
                         style={{
                           fontFamily: 'Bangla, sans-serif',
-                          fontSize: '21px',
                           fontWeight: 400,
-                          lineHeight: '23.1px',
                           letterSpacing: '-0.2px',
                           textAlign: 'left',
                         }}
-                        className="text-[#000000] group-hover:text-[#0693FF] transition break-words"
+                        className="text-[18px] leading-[21.5px] sm:text-[21px] sm:leading-[23.1px] text-[#000000] group-hover:text-[#0693FF] transition break-words"
                       >
                         {item.title}
                       </h4>

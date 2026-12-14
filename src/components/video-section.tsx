@@ -117,7 +117,7 @@ export default function VideoSection({ videos = [] }: VideoSectionProps) {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1520px] mx-auto px-2.5 sm:px-6 lg:px-8">
         {/* Header Bar with NEWSphere Logo + Channel CTA + Slider Arrows */}
         <div className="flex flex-wrap items-center justify-between border-t-2 border-[#d1d5db] pt-2 pb-1 mb-4 gap-3 w-full">
           <Link
@@ -193,7 +193,7 @@ export default function VideoSection({ videos = [] }: VideoSectionProps) {
                   key={`${vid.id}-${idx}`}
                   onClick={() => setPlayingVideo(vid)}
                   title={vid.title}
-                  className="snap-start shrink-0 w-[90%] sm:w-[48%] lg:w-[calc((100%-40px)/3)] group cursor-pointer rounded-none overflow-hidden bg-slate-950 relative aspect-video shadow-sm"
+                  className="snap-start shrink-0 w-full sm:w-[48%] lg:w-[calc((100%-40px)/3)] group cursor-pointer rounded-none overflow-hidden bg-slate-950 relative aspect-video shadow-sm"
                 >
                   <img
                     src={thumb}
