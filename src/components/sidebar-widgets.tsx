@@ -94,7 +94,7 @@ export default function SidebarWidgets({
 
       {/* SIDEBAR AD ABOVE ARCHIVE (Zayna Boutique) */}
       <ZoomableAdImage
-        src="/images/zayna_boutique_ad.jpg"
+        src="/images/zayna_boutique_ad.jpg?v=2"
         alt="Zayna Boutique বিজ্ঞাপন"
       />
 
