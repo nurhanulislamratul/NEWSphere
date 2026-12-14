@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import ZoomableAdImage from './zoomable-ad-image';
 
 export interface AdItem {
   id: string;
@@ -104,39 +105,22 @@ export default function AdBanner({ ad, fallbackText = 'বিজ্ঞাপন 
   }
 
   // Default Image Banner Ad
+  if (ad.imageUrl) {
+    return (
+      <ZoomableAdImage
+        src={ad.imageUrl}
+        alt={ad.title || 'বিজ্ঞাপন'}
+        targetUrl={ad.targetUrl}
+        onAdClick={handleClick}
+        wrapperClassName={`w-full relative overflow-hidden rounded-none border border-slate-200/80 bg-slate-50 flex items-center justify-center ${className}`}
+        imgClassName="w-full h-full object-cover transition duration-300 hover:brightness-95 block"
+      />
+    );
+  }
+
   return (
     <div className={`w-full relative overflow-hidden rounded-none border border-slate-200/80 bg-slate-50 flex items-center justify-center ${className}`}>
-      {ad.targetUrl ? (
-        <a 
-          href={ad.targetUrl} 
-          target="_blank" 
-          rel="noopener noreferrer" 
-          onClick={handleClick}
-          className="w-full h-full block"
-        >
-          {ad.imageUrl ? (
-            <img 
-              src={ad.imageUrl} 
-              alt={ad.title || 'বিজ্ঞাপন'} 
-              className="w-full h-full object-cover transition duration-300 hover:brightness-95" 
-            />
-          ) : (
-            <div className="p-4 text-center text-xs text-slate-500 font-bold">{ad.title || 'বিজ্ঞাপন'}</div>
-          )}
-        </a>
-      ) : (
-        <div className="w-full h-full">
-          {ad.imageUrl ? (
-            <img 
-              src={ad.imageUrl} 
-              alt={ad.title || 'বিজ্ঞাপন'} 
-              className="w-full h-full object-cover" 
-            />
-          ) : (
-            <div className="p-4 text-center text-xs text-slate-500 font-bold">{ad.title || 'বিজ্ঞাপন'}</div>
-          )}
-        </div>
-      )}
+      <div className="p-4 text-center text-xs text-slate-500 font-bold">{ad.title || 'বিজ্ঞাপন'}</div>
     </div>
   );
 }

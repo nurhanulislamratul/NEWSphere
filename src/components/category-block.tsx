@@ -101,13 +101,13 @@ export default function CategoryBlock({
                 <h3
                   style={{
                     fontFamily: "solaimanLipi, SolaimanLipi, 'Noto Sans Bengali', 'Hind Siliguri', Bangla, sans-serif",
-                    fontSize: '21px',
-                    fontWeight: 600,
+                    fontSize: '20px',
+                    fontWeight: 400,
                     lineHeight: '26px',
                     letterSpacing: '-0.2px',
                     textAlign: 'left',
                   }}
-                  className="font-semibold text-[#000000] group-hover:text-[#0693FF] transition break-words"
+                  className="font-normal text-[#000000] group-hover:text-[#0693FF] transition break-words"
                 >
                   {lead.title}
                 </h3>
@@ -243,13 +243,13 @@ export default function CategoryBlock({
                 <h3
                   style={{
                     fontFamily: "solaimanLipi, SolaimanLipi, 'Noto Sans Bengali', 'Hind Siliguri', Bangla, sans-serif",
-                    fontSize: '21px',
-                    fontWeight: 600,
+                    fontSize: '20px',
+                    fontWeight: 400,
                     lineHeight: '26px',
                     letterSpacing: '-0.2px',
                     textAlign: 'left',
                   }}
-                  className="font-semibold text-[#000000] group-hover:text-[#0693FF] transition break-words"
+                  className="font-normal text-[#000000] group-hover:text-[#0693FF] transition break-words"
                 >
                   {lead.title}
                 </h3>

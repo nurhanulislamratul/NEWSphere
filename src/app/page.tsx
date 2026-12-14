@@ -8,6 +8,7 @@ import CategoryBlock from '@/components/category-block';
 import SpecialTopicSection from '@/components/special-topic-section';
 import OpinionWidget from '@/components/opinion-widget';
 import AdBanner from '@/components/ad-banner';
+import ZoomableAdImage from '@/components/zoomable-ad-image';
 import VideoSection from '@/components/video-section';
 import PhotoSection from '@/components/photo-section';
 import Link from 'next/link';
@@ -444,13 +445,11 @@ export default async function HomePage() {
                 className="h-20 sm:h-24"
               />
             ) : (
-              <div className="w-full overflow-hidden border border-slate-200/80 bg-white">
-                <img
-                  src="/images/neotech_banner.png"
-                  alt="Neo Tech Computer বিজ্ঞাপন"
-                  className="w-full h-auto block"
-                />
-              </div>
+              <ZoomableAdImage
+                src="/images/neotech_banner.png"
+                alt="Neo Tech Computer বিজ্ঞাপন"
+                wrapperClassName="w-full overflow-hidden rounded-none border border-slate-200/80 bg-white"
+              />
             )}
 
             {/* 4. Category Pair 1: বাংলাদেশ & খুলনাঞ্চল */}
@@ -468,13 +467,11 @@ export default async function HomePage() {
                 className="h-20 sm:h-24"
               />
             ) : (
-              <div className="w-full overflow-hidden border border-slate-200/80 bg-white">
-                <img
-                  src="/images/kakon_printing_banner.jpg"
-                  alt="কাকন প্রিন্টিং এন্ড পাবলিকেশনস্ বিজ্ঞাপন"
-                  className="w-full h-auto block"
-                />
-              </div>
+              <ZoomableAdImage
+                src="/images/kakon_printing_banner.jpg"
+                alt="কাকন প্রিন্টিং এন্ড পাবলিকেশনস্ বিজ্ঞাপন"
+                wrapperClassName="w-full overflow-hidden rounded-none border border-slate-200/80 bg-white"
+              />
             )}
 
             {/* 5. Category Pair 2: রাজনীতি & আন্তর্জাতিক */}

@@ -4,6 +4,7 @@ import PrayerWidget from './prayer-widget';
 import AdBanner from './ad-banner';
 import AppPromoBanner from './app-promo-banner';
 import FacebookWidget from './facebook-widget';
+import ZoomableAdImage from './zoomable-ad-image';
 
 interface SidebarWidgetsProps {
   latestNews: any[];
@@ -55,24 +56,19 @@ function RenderAdItem({ ad }: { ad: any }) {
 
   // Default IMAGE type
   return (
-    <div className="bg-white rounded border border-gray-200 shadow-2xs overflow-hidden font-sans my-2">
+    <div className="bg-white rounded-none border border-gray-200 shadow-2xs overflow-hidden font-sans my-2">
       {ad.title && ad.title !== 'বিজ্ঞাপন ব্যানার' && (
         <div className="bg-[#353d4c] text-white py-1 px-2.5 text-center font-normal text-[15px] border-b border-gray-200 truncate">
           {ad.title}
         </div>
       )}
-      <a
-        href={ad.targetUrl || '#'}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="block relative w-full overflow-hidden bg-slate-100 group"
-      >
-        <img
-          src={ad.imageUrl}
-          alt={ad.title}
-          className="w-full h-auto object-cover group-hover:scale-105 transition duration-500 block"
-        />
-      </a>
+      <ZoomableAdImage
+        src={ad.imageUrl}
+        alt={ad.title || 'বিজ্ঞাপন'}
+        targetUrl={ad.targetUrl}
+        wrapperClassName="block relative w-full overflow-hidden bg-slate-100 group"
+        imgClassName="w-full h-auto object-cover group-hover:scale-105 transition duration-500 block"
+      />
     </div>
   );
 }
@@ -96,29 +92,23 @@ export default function SidebarWidgets({
       {/* 1. TABS WIDGET (সর্বশেষ | সর্বাধিক পঠিত - 1st) */}
       <TabsWidget latest={latestNews} popular={popularNews} />
 
-      {/* SIDEBAR ADS ABOVE ARCHIVE (Food Maker & Zayna Boutique) */}
-      <div className="space-y-3">
-        <div className="w-full overflow-hidden rounded-none border border-slate-200/90 bg-white">
-          <img
-            src="/images/food_maker_ad.jpg"
-            alt="Food Maker - Fatema Akter বিজ্ঞাপন"
-            className="w-full h-auto block"
-          />
-        </div>
-        <div className="w-full overflow-hidden rounded-none border border-slate-200/90 bg-white">
-          <img
-            src="/images/zayna_boutique_ad.jpg"
-            alt="Zayna Boutique বিজ্ঞাপন"
-            className="w-full h-auto block"
-          />
-        </div>
-      </div>
+      {/* SIDEBAR AD ABOVE ARCHIVE (Zayna Boutique) */}
+      <ZoomableAdImage
+        src="/images/zayna_boutique_ad.jpg"
+        alt="Zayna Boutique বিজ্ঞাপন"
+      />
 
-      {/* 2. CALENDAR ARCHIVE WIDGET (আর্কাইভ - Right below Ads) */}
+      {/* 2. CALENDAR ARCHIVE WIDGET (আর্কাইভ) */}
       <CalendarArchiveWidget
         title="আর্কাইভ"
         targetPath="/archive"
         availableDates={availableDates}
+      />
+
+      {/* SIDEBAR AD BELOW ARCHIVE (Food Maker) */}
+      <ZoomableAdImage
+        src="/images/food_maker_ad.jpg"
+        alt="Food Maker - Fatema Akter বিজ্ঞাপন"
       />
 
       {/* 2. APP DOWNLOAD BANNER (NEWSphere-এর app পেতে ক্লিক করুন) */}
