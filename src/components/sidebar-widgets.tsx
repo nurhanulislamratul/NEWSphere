@@ -96,7 +96,25 @@ export default function SidebarWidgets({
       {/* 1. TABS WIDGET (সর্বশেষ | সর্বাধিক পঠিত - 1st) */}
       <TabsWidget latest={latestNews} popular={popularNews} />
 
-      {/* 2. CALENDAR ARCHIVE WIDGET (আর্কাইভ - Right below TabsWidget) */}
+      {/* SIDEBAR ADS ABOVE ARCHIVE (Food Maker & Zayna Boutique) */}
+      <div className="space-y-3">
+        <div className="w-full overflow-hidden rounded-none border border-slate-200/90 bg-white">
+          <img
+            src="/images/food_maker_ad.jpg"
+            alt="Food Maker - Fatema Akter বিজ্ঞাপন"
+            className="w-full h-auto block"
+          />
+        </div>
+        <div className="w-full overflow-hidden rounded-none border border-slate-200/90 bg-white">
+          <img
+            src="/images/zayna_boutique_ad.jpg"
+            alt="Zayna Boutique বিজ্ঞাপন"
+            className="w-full h-auto block"
+          />
+        </div>
+      </div>
+
+      {/* 2. CALENDAR ARCHIVE WIDGET (আর্কাইভ - Right below Ads) */}
       <CalendarArchiveWidget
         title="আর্কাইভ"
         targetPath="/archive"
