@@ -480,13 +480,21 @@ export default async function HomePage() {
               <CategoryBlock title="আন্তর্জাতিক" slug="international" news={internationalNews as any} mobileLayout="list" />
             </div>
 
-            {/* Ad slot: Before Economy & Education */}
-            <AdBanner
-              ad={getAd('home_before_education_islam')}
-              fallbackText="বিজ্ঞাপন স্পেস"
-              hideIfEmpty={false}
-              className="h-20 sm:h-24"
-            />
+            {/* Ad slot: Before Economy & Education (Car Hunt default banner, overridable from Admin Ads) */}
+            {getAd('home_before_education_islam') ? (
+              <AdBanner
+                ad={getAd('home_before_education_islam')}
+                fallbackText="বিজ্ঞাপন স্পেস"
+                hideIfEmpty={false}
+                className="h-20 sm:h-24"
+              />
+            ) : (
+              <ZoomableAdImage
+                src="/images/car_hunt_banner.jpg"
+                alt="Car Hunt Showroom বিজ্ঞাপন"
+                wrapperClassName="w-full overflow-hidden rounded-none border border-slate-200/80 bg-white"
+              />
+            )}
 
             {/* 6. Category Pair 3: অর্থনীতি & শিক্ষা */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
