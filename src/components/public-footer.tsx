@@ -72,7 +72,7 @@ export default async function PublicFooter() {
           </div>
 
           {/* Feature Links & Playstore Badge Column */}
-          <div className="col-span-1 flex flex-col gap-3 items-start">
+          <div className="col-span-2 sm:col-span-1 grid grid-cols-2 sm:flex sm:flex-col gap-x-6 gap-y-3 items-center sm:items-start">
             <div className="flex flex-col gap-2.5 font-bold text-[15px] sm:text-[17px] leading-tight">
               <Link href="/converter" className="text-[#ffffff] hover:text-[#ff4444] transition duration-300 flex items-center gap-1.5">
                 <span className="text-[#ed0022] font-extrabold">•</span> কনভার্টার
@@ -85,18 +85,20 @@ export default async function PublicFooter() {
               </Link>
             </div>
 
-            <a
-              href="https://play.google.com/store/apps/details?id=com.kg.khl"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block transition hover:opacity-90 mt-1"
-            >
-              <img
-                src="/google-play.png"
-                alt="Google Play"
-                className="w-[140px] sm:w-[170px] h-auto object-contain rounded max-w-full"
-              />
-            </a>
+            <div className="flex items-center justify-start">
+              <a
+                href="https://play.google.com/store/apps/details?id=com.kg.khl"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block transition hover:opacity-90 sm:mt-1"
+              >
+                <img
+                  src="/google-play.png"
+                  alt="Google Play"
+                  className="w-[140px] sm:w-[170px] h-auto object-contain rounded max-w-full"
+                />
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -116,20 +118,22 @@ export default async function PublicFooter() {
         </div>
 
         <div className="flex-1 w-full flex justify-center">
-          <div className="space-y-1.5 w-fit max-w-full text-left">
-            <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-left" style={{ margin: 0 }}>
-              Publisher : Professor Jalal Uddin Ahmed
-            </h3>
+          <div className="space-y-1.5 w-fit max-w-full text-center md:text-left">
+            <div className="w-fit max-w-full mx-auto md:mx-0 space-y-1.5 text-left">
+              <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-left" style={{ margin: 0 }}>
+                Publisher : Professor Jalal Uddin Ahmed
+              </h3>
 
-            <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-left" style={{ margin: 0 }}>
-              Editor :
-            </h3>
+              <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-left" style={{ margin: 0 }}>
+                Editor :
+              </h3>
+            </div>
 
-            <p className="text-[14px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal leading-relaxed text-left">
+            <p className="text-[14px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal leading-relaxed text-center md:text-left">
               House 555, Muzgunni Mahasarak, Muzgunni Residential Area, Khulna-9000.
             </p>
 
-            <p className="text-[13px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal flex flex-wrap items-center justify-start gap-x-3 gap-y-1 leading-relaxed text-left">
+            <p className="text-[13px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1 leading-relaxed text-center md:text-left">
               <span>Mobile : 01794744579</span>
               <span className="whitespace-nowrap">E-mail : newspherebd24@gmail.com</span>
             </p>

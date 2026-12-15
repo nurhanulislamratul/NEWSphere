@@ -259,22 +259,34 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
               const datePart = parts.slice(1).join(' । ');
               return (
                 <>
-                  <h4
+                  <div
                     suppressHydrationWarning
-                    className="text-[21px] font-normal text-[#000000] text-left"
+                    className="text-[19px] font-normal text-[#111111] text-left"
                     style={{
                       fontFamily: 'Bangla, sans-serif',
-                      fontSize: '21px',
+                      fontSize: '19px',
                       fontWeight: 400,
-                      lineHeight: '23.1px',
+                      lineHeight: '23px',
                       letterSpacing: '-0.2px',
                       textAlign: 'left',
                       margin: 0,
                     }}
                   >
                     {dayPart}
-                  </h4>
-                  <p suppressHydrationWarning className="mt-1 text-[#222222] text-[18px] leading-tight">
+                  </div>
+                  <p
+                    suppressHydrationWarning
+                    className="mt-0.5 text-[#111111] text-[19px] font-normal text-left whitespace-nowrap"
+                    style={{
+                      fontFamily: 'Bangla, sans-serif',
+                      fontSize: '19px',
+                      fontWeight: 400,
+                      lineHeight: '23px',
+                      letterSpacing: '-0.2px',
+                      textAlign: 'left',
+                      margin: 0,
+                    }}
+                  >
                     {datePart}
                   </p>
                 </>
