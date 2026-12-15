@@ -39,7 +39,7 @@ function getBengaliFullDateClient() {
   const monthName = months[date.getMonth()];
   const yearNum = toBengaliNumber(date.getFullYear());
 
-  const gregorianPart = `${dayName} । ${dateNum}শে ${monthName}, ${yearNum}`;
+  const gregorianPart = `${dayName} । ${dateNum} ${monthName} ${yearNum}`;
 
   let bYear = date.getFullYear() - 593;
   if (date.getMonth() < 3 || (date.getMonth() === 3 && date.getDate() < 14)) {
@@ -52,13 +52,13 @@ function getBengaliFullDateClient() {
     { name: 'চৈত্র', m: 2, d: 15 },
     { name: 'বৈশাখ', m: 3, d: 14 },
     { name: 'জ্যৈষ্ঠ', m: 4, d: 15 },
-    { name: 'আষাঢ়', m: 5, d: 16 },
+    { name: 'আষাঢ়', m: 5, d: 15 },
     { name: 'শ্রাবণ', m: 6, d: 16 },
     { name: 'ভাদ্র', m: 7, d: 16 },
     { name: 'আশ্বিন', m: 8, d: 16 },
-    { name: 'কার্তিক', m: 9, d: 16 },
-    { name: 'অগ্রহায়ণ', m: 10, d: 15 },
-    { name: 'পৌষ', m: 11, d: 15 },
+    { name: 'কার্তিক', m: 9, d: 17 },
+    { name: 'অগ্রহায়ণ', m: 10, d: 16 },
+    { name: 'পৌষ', m: 11, d: 16 },
   ];
 
   let bMonthName = '';
@@ -71,7 +71,7 @@ function getBengaliFullDateClient() {
     if (d1 >= startDate) {
       bMonthName = start.name;
       const diffTime = d1.getTime() - startDate.getTime();
-      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
       bDay = diffDays + 1;
       break;
     }
@@ -79,14 +79,13 @@ function getBengaliFullDateClient() {
 
   if (!bMonthName) {
     bMonthName = 'পৌষ';
-    const startDate = new Date(date.getFullYear() - 1, 11, 15);
+    const startDate = new Date(date.getFullYear() - 1, 11, 16);
     const diffTime = d1.getTime() - startDate.getTime();
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
     bDay = diffDays + 1;
   }
 
-  const suffix = bDay === 1 ? 'লা' : (bDay === 2 || bDay === 3 || bDay === 4) ? 'রা' : 'ই';
-  const bengaliPart = `${toBengaliNumber(bDay)}${suffix} ${bMonthName}, ${toBengaliNumber(bYear)}`;
+  const bengaliPart = `${toBengaliNumber(bDay)} ${bMonthName} ${toBengaliNumber(bYear)}`;
 
   return `${gregorianPart} । ${bengaliPart}`;
 }
@@ -194,10 +193,22 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
         {/* Left: Hamburger Icon */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="text-[#222222] hover:text-[#0693FF] focus:outline-none p-1 cursor-pointer"
+          className="text-[#222222] hover:text-[#0693FF] focus:outline-none p-1 cursor-pointer flex items-center justify-center"
           title="মেনু"
+          aria-label="মেনু"
         >
-          <i className={`fa ${mobileOpen ? 'fa-times' : 'fa-bars'} text-[24px] leading-none`} style={{ fontSize: '24px', lineHeight: 1 }}></i>
+          {mobileOpen ? (
+            <svg className="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+              <line x1="5" y1="5" x2="19" y2="19" />
+              <line x1="19" y1="5" x2="5" y2="19" />
+            </svg>
+          ) : (
+            <svg className="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+              <line x1="3" y1="6.5" x2="21" y2="6.5" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="17.5" x2="21" y2="17.5" />
+            </svg>
+          )}
         </button>
 
         {/* Center: Mobile Logo */}
@@ -223,10 +234,22 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
         <div className="left flex items-center gap-6 w-[31%] justify-start">
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="text-[#222222] hover:text-[#0693FF] focus:outline-none p-1 cursor-pointer transition"
+            className="text-[#222222] hover:text-[#0693FF] focus:outline-none p-1 cursor-pointer transition flex items-center justify-center"
             title="মেনু"
+            aria-label="মেনু"
           >
-            <i className={`fa ${mobileOpen ? 'fa-times' : 'fa-bars'} text-[30px] leading-none`} style={{ fontSize: '30px', lineHeight: 1 }}></i>
+            {mobileOpen ? (
+              <svg className="w-[30px] h-[30px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <line x1="5" y1="5" x2="19" y2="19" />
+                <line x1="19" y1="5" x2="5" y2="19" />
+              </svg>
+            ) : (
+              <svg className="w-[30px] h-[30px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <line x1="3" y1="6.5" x2="21" y2="6.5" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="17.5" x2="21" y2="17.5" />
+              </svg>
+            )}
           </button>
 
           <div className="date select-none text-left">

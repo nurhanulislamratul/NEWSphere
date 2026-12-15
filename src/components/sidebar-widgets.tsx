@@ -92,13 +92,16 @@ export default function SidebarWidgets({
       {/* 1. TABS WIDGET (সর্বশেষ | সর্বাধিক পঠিত - 1st) */}
       <TabsWidget latest={latestNews} popular={popularNews} />
 
+      {/* 2. APP DOWNLOAD BANNER (NEWSphere app পেতে ক্লিক করুন - Right before Ads) */}
+      <AppPromoBanner />
+
       {/* SIDEBAR AD ABOVE ARCHIVE (Zayna Boutique) */}
       <ZoomableAdImage
         src="/images/zayna_boutique_ad.jpg?v=2"
         alt="Zayna Boutique বিজ্ঞাপন"
       />
 
-      {/* 2. CALENDAR ARCHIVE WIDGET (আর্কাইভ) */}
+      {/* 3. CALENDAR ARCHIVE WIDGET (আর্কাইভ) */}
       <CalendarArchiveWidget
         title="আর্কাইভ"
         targetPath="/archive"
@@ -110,10 +113,6 @@ export default function SidebarWidgets({
         src="/images/food_maker_ad.jpg"
         alt="Food Maker - Fatema Akter বিজ্ঞাপন"
       />
-
-      {/* 2. APP DOWNLOAD BANNER (NEWSphere-এর app পেতে ক্লিক করুন) */}
-      <AppPromoBanner />
-
 
       {/* DYNAMIC TOP SIDEBAR ADS */}
       {topAds.map(ad => (

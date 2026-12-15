@@ -21,10 +21,10 @@ function getBengaliFullDate() {
   const monthName = months[date.getMonth()];
   const yearNum = toBengaliNumber(date.getFullYear());
 
-  // Gregorian part: বুধবার, ২২শে জুলাই, ২০২৬
-  const gregorianPart = `${dayName} । ${dateNum}শে ${monthName}, ${yearNum}`;
+  // Gregorian part: মঙ্গলবার । ১৫ ডিসেম্বর ২০২৬
+  const gregorianPart = `${dayName} । ${dateNum} ${monthName} ${yearNum}`;
 
-  // Bengali calendar part: ৭ই শ্রাবণ, ১৪৩৩
+  // Bengali calendar part (Bangladesh Bangla Academy revised calendar): ৩০ অগ্রহায়ণ ১৪৩৩
   let bYear = date.getFullYear() - 593;
   if (date.getMonth() < 3 || (date.getMonth() === 3 && date.getDate() < 14)) {
     bYear = date.getFullYear() - 594;
@@ -36,13 +36,13 @@ function getBengaliFullDate() {
     { name: 'চৈত্র', m: 2, d: 15 },
     { name: 'বৈশাখ', m: 3, d: 14 },
     { name: 'জ্যৈষ্ঠ', m: 4, d: 15 },
-    { name: 'আষাঢ়', m: 5, d: 16 },
+    { name: 'আষাঢ়', m: 5, d: 15 },
     { name: 'শ্রাবণ', m: 6, d: 16 },
     { name: 'ভাদ্র', m: 7, d: 16 },
     { name: 'আশ্বিন', m: 8, d: 16 },
-    { name: 'কার্তিক', m: 9, d: 16 },
-    { name: 'অগ্রহায়ণ', m: 10, d: 15 },
-    { name: 'পৌষ', m: 11, d: 15 },
+    { name: 'কার্তিক', m: 9, d: 17 },
+    { name: 'অগ্রহায়ণ', m: 10, d: 16 },
+    { name: 'পৌষ', m: 11, d: 16 },
   ];
 
   let bMonthName = '';
@@ -56,7 +56,7 @@ function getBengaliFullDate() {
     if (d1 >= startDate) {
       bMonthName = start.name;
       const diffTime = d1.getTime() - startDate.getTime();
-      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
       bDay = diffDays + 1;
       break;
     }
@@ -64,14 +64,13 @@ function getBengaliFullDate() {
 
   if (!bMonthName) {
     bMonthName = 'পৌষ';
-    const startDate = new Date(date.getFullYear() - 1, 11, 15);
+    const startDate = new Date(date.getFullYear() - 1, 11, 16);
     const diffTime = d1.getTime() - startDate.getTime();
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
     bDay = diffDays + 1;
   }
 
-  const suffix = bDay === 1 ? 'লা' : (bDay === 2 || bDay === 3 || bDay === 4) ? 'রা' : 'ই';
-  const bengaliPart = `${toBengaliNumber(bDay)}${suffix} ${bMonthName}, ${toBengaliNumber(bYear)}`;
+  const bengaliPart = `${toBengaliNumber(bDay)} ${bMonthName} ${toBengaliNumber(bYear)}`;
 
   return `${gregorianPart} । ${bengaliPart}`;
 }
