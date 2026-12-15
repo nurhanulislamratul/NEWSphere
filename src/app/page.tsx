@@ -481,7 +481,12 @@ export default async function HomePage() {
             </div>
 
             {/* Ad slot: Before Economy & Education */}
-            <AdBanner ad={getAd('home_before_education_islam')} className="h-20 sm:h-24" />
+            <AdBanner
+              ad={getAd('home_before_education_islam')}
+              fallbackText="বিজ্ঞাপন স্পেস"
+              hideIfEmpty={false}
+              className="h-20 sm:h-24"
+            />
 
             {/* 6. Category Pair 3: অর্থনীতি & শিক্ষা */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -197,7 +197,7 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
           className="text-[#222222] hover:text-[#0693FF] focus:outline-none p-1 cursor-pointer"
           title="মেনু"
         >
-          <i className={`fa ${mobileOpen ? 'fa-times' : 'fa-bars'} text-[22px]`}></i>
+          <i className={`fa ${mobileOpen ? 'fa-times' : 'fa-bars'} text-[24px] leading-none`} style={{ fontSize: '24px', lineHeight: 1 }}></i>
         </button>
 
         {/* Center: Mobile Logo */}
@@ -226,7 +226,7 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
             className="text-[#222222] hover:text-[#0693FF] focus:outline-none p-1 cursor-pointer transition"
             title="মেনু"
           >
-            <i className={`fa ${mobileOpen ? 'fa-times' : 'fa-bars'} text-[28px]`}></i>
+            <i className={`fa ${mobileOpen ? 'fa-times' : 'fa-bars'} text-[30px] leading-none`} style={{ fontSize: '30px', lineHeight: 1 }}></i>
           </button>
 
           <div className="date select-none text-left">
@@ -275,7 +275,7 @@ export default function PublicHeaderClient({ categories, formattedDate }: Public
         <div className="right w-[31%] flex flex-col items-end justify-center">
           <div className="social flex items-center gap-6 text-[#222222] leading-none">
             <a
-              href="https://www.facebook.com"
+              href="https://www.facebook.com/61597165270945/"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-[#1877F2] transition flex items-center justify-center"

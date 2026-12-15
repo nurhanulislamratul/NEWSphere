@@ -139,12 +139,12 @@ export default function SidebarWidgets({
       {/* 8. SIDEBAR ADVERTISEMENT */}
       <AdBanner ad={sidebarAd} fallbackText="বিজ্ঞাপন স্পেস" className="h-48" />
 
-      {/* 9. YOUTUBE SUBSCRIBE BANNER IN NEWSPHERE LOGO COLORS */}
+      {/* 9. YOUTUBE SUBSCRIBE BANNER IN YOUTUBE RED */}
       <a
         href="https://www.youtube.com"
         target="_blank"
         rel="noopener noreferrer"
-        className="w-full bg-gradient-to-r from-[#031662] via-[#043096] to-[#0565d6] hover:from-[#041f82] hover:to-[#0675e3] text-white py-2 px-2.5 rounded-none shadow-sm hover:shadow-md transition-all duration-200 flex items-center justify-center gap-2 border border-[#0565d6]/40 group relative overflow-hidden antialiased whitespace-nowrap"
+        className="w-full bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#ef4444] hover:from-[#991b1b] hover:to-[#dc2626] text-white py-2 px-2.5 rounded-none shadow-sm hover:shadow-md transition-all duration-200 flex items-center justify-center gap-2 border border-red-700/40 group relative overflow-hidden antialiased whitespace-nowrap"
         style={{
           fontFamily: 'Bangla, sans-serif',
           fontSize: '18px',
@@ -159,8 +159,8 @@ export default function SidebarWidgets({
         {/* Circular Animated Play Node */}
         <div className="relative w-6 h-6 shrink-0 flex items-center justify-center select-none z-10">
           <div className="absolute inset-0 border border-dashed border-white/75 rounded-full animate-[spin_8s_linear_infinite]" />
-          <div className="absolute inset-0.5 border border-sky-200/80 rounded-full animate-ping opacity-70" style={{ animationDuration: '2s' }} />
-          <div className="w-4 h-4 bg-white text-[#031662] rounded-full flex items-center justify-center shadow-sm relative z-10">
+          <div className="absolute inset-0.5 border border-red-200/80 rounded-full animate-ping opacity-70" style={{ animationDuration: '2s' }} />
+          <div className="w-4 h-4 bg-white text-[#dc2626] rounded-full flex items-center justify-center shadow-sm relative z-10">
             <svg className="w-2.5 h-2.5 fill-current ml-0.5" viewBox="0 0 24 24">
               <path d="M8 5v14l11-7z" />
             </svg>
