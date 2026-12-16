@@ -121,13 +121,12 @@ export default async function PublicFooter() {
           <div className="space-y-1.5 w-fit max-w-full text-center md:text-left">
             <div className="w-fit max-w-full mx-auto md:mx-0 space-y-1.5 text-left">
               <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-left" style={{ margin: 0 }}>
-                Publisher : Professor Jalal Uddin Ahmed
+                Editor : Sheikh Didarul Alam
               </h3>
 
-              {/* Editor line temporarily hidden — uncomment when ready */}
-              {/* <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-left" style={{ margin: 0 }}>
-                Editor :
-              </h3> */}
+              <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-left" style={{ margin: 0 }}>
+                Publisher : Professor Jalal Uddin Ahmed
+              </h3>
             </div>
 
             <p className="text-[14px] sm:text-[15px] md:text-[17px] text-gray-200 font-normal leading-relaxed text-center md:text-left">
