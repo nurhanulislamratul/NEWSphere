@@ -6,6 +6,34 @@ import { revalidatePath } from 'next/cache';
 
 export const dynamic = 'force-dynamic';
 
+async function resolveCategoryId(rawId: string | null | undefined, allowNull = false): Promise<string | null> {
+  const cleaned = typeof rawId === 'string' ? rawId.trim() : '';
+  if (!cleaned) {
+    if (allowNull) return null;
+    const fallback = await prisma.category.findFirst({ where: { slug: 'bangladesh' } })
+      || await prisma.category.findFirst();
+    return fallback ? fallback.id : null;
+  }
+
+  // 1. Direct ID match
+  const byId = await prisma.category.findUnique({ where: { id: cleaned }, select: { id: true } });
+  if (byId) return byId.id;
+
+  // 2. Fallback slug match (e.g. 'cat-khulnanchal' -> 'khulnanchal', 'sub-khulna' -> 'khulna')
+  const strippedSlug = cleaned.replace(/^(cat-|sub-)/i, '');
+  const bySlug = await prisma.category.findFirst({
+    where: { slug: { in: [cleaned, strippedSlug] } },
+    select: { id: true },
+  });
+  if (bySlug) return bySlug.id;
+
+  if (allowNull) return null;
+
+  const fallback = await prisma.category.findFirst({ where: { slug: 'bangladesh' } })
+    || await prisma.category.findFirst();
+  return fallback ? fallback.id : null;
+}
+
 export async function GET(req: Request) {
   try {
     const session = await getServerSession(authOptions);
@@ -50,7 +78,7 @@ export async function GET(req: Request) {
 
     const authorFilter = ['REPORTER', 'CONTRIBUTOR'].includes(userRole) ? { authorId: (session.user as any).id } : {};
 
-    const [total, publishedCount, draftCount, items] = await Promise.all([
+    const [total, publishedCount, draftCount, rawItems, allCategories, allUsers] = await Promise.all([
       prisma.news.count({ where }),
       prisma.news.count({ where: { ...authorFilter, status: 'PUBLISHED' } }),
       prisma.news.count({ where: { ...authorFilter, status: 'DRAFT' } }),
@@ -63,15 +91,22 @@ export async function GET(req: Request) {
         skip,
         take: limit,
         include: {
-          category: true,
-          subCategory: true,
-          author: {
-            select: { name: true, email: true }
-          },
           tags: true,
         }
-      })
+      }),
+      prisma.category.findMany(),
+      prisma.user.findMany({ select: { id: true, name: true, email: true } }),
     ]);
+
+    const categoryMap = new Map(allCategories.map((c) => [c.id, c]));
+    const userMap = new Map(allUsers.map((u) => [u.id, u]));
+
+    const items = rawItems.map((item) => ({
+      ...item,
+      category: categoryMap.get(item.categoryId) || { id: item.categoryId, name: 'Uncategorized', slug: 'bangladesh' },
+      subCategory: item.subCategoryId ? (categoryMap.get(item.subCategoryId) || null) : null,
+      author: userMap.get(item.authorId) || { name: 'NEWSphere ডেস্ক', email: '' },
+    }));
 
     return NextResponse.json({ items, total, publishedCount, draftCount, page, limit });
   } catch (error) {
@@ -188,7 +223,14 @@ export async function POST(req: Request) {
       parsedScheduledAt = !isNaN(d.getTime()) ? d : null;
     }
 
-    const cleanSubCategoryId = subCategoryId && typeof subCategoryId === 'string' && subCategoryId.trim() !== '' ? subCategoryId.trim() : null;
+    const resolvedCategoryId = await resolveCategoryId(categoryId, false);
+    if (!resolvedCategoryId) {
+      return NextResponse.json(
+        { error: 'সঠিক ক্যাটাগরি পাওয়া যায়নি।' },
+        { status: 400 }
+      );
+    }
+    const cleanSubCategoryId = await resolveCategoryId(subCategoryId, true);
 
     const news = await prisma.news.create({
       data: {
@@ -199,7 +241,7 @@ export async function POST(req: Request) {
         featuredImage: featuredImage || null,
         imageCaption: imageCaption || null,
         photoCredit: photoCredit || null,
-        categoryId: categoryId.trim(),
+        categoryId: resolvedCategoryId,
         subCategoryId: cleanSubCategoryId,
         authorId: (session.user as any).id,
         reporterName: reporterName || null,

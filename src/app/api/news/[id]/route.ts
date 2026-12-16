@@ -4,6 +4,32 @@ import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 
+async function resolveCategoryId(rawId: string | null | undefined, allowNull = false): Promise<string | null> {
+  const cleaned = typeof rawId === 'string' ? rawId.trim() : '';
+  if (!cleaned) {
+    if (allowNull) return null;
+    const fallback = await prisma.category.findFirst({ where: { slug: 'bangladesh' } })
+      || await prisma.category.findFirst();
+    return fallback ? fallback.id : null;
+  }
+
+  const byId = await prisma.category.findUnique({ where: { id: cleaned }, select: { id: true } });
+  if (byId) return byId.id;
+
+  const strippedSlug = cleaned.replace(/^(cat-|sub-)/i, '');
+  const bySlug = await prisma.category.findFirst({
+    where: { slug: { in: [cleaned, strippedSlug] } },
+    select: { id: true },
+  });
+  if (bySlug) return bySlug.id;
+
+  if (allowNull) return null;
+
+  const fallback = await prisma.category.findFirst({ where: { slug: 'bangladesh' } })
+    || await prisma.category.findFirst();
+  return fallback ? fallback.id : null;
+}
+
 export async function GET(
   req: Request,
   { params }: { params: { id: string } }
@@ -156,7 +182,14 @@ export async function PUT(
       publishedAt = new Date();
     }
 
-    const cleanSubCategoryId = subCategoryId && typeof subCategoryId === 'string' && subCategoryId.trim() !== '' ? subCategoryId.trim() : null;
+    const resolvedCategoryId = await resolveCategoryId(categoryId, false);
+    if (!resolvedCategoryId) {
+      return NextResponse.json(
+        { error: 'সঠিক ক্যাটাগরি পাওয়া যায়নি।' },
+        { status: 400 }
+      );
+    }
+    const cleanSubCategoryId = await resolveCategoryId(subCategoryId, true);
 
     const updated = await prisma.news.update({
       where: { id },
@@ -167,7 +200,7 @@ export async function PUT(
         featuredImage: featuredImage || null,
         imageCaption: imageCaption || null,
         photoCredit: photoCredit || null,
-        categoryId: categoryId.trim(),
+        categoryId: resolvedCategoryId,
         subCategoryId: cleanSubCategoryId,
         reporterName: reporterName || null,
         authorTitle: authorTitle || null,
