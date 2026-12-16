@@ -4,6 +4,7 @@ import path from 'path';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { findNewsLight } from '@/lib/news-image';
 
 export const dynamic = 'force-dynamic';
 
@@ -145,18 +146,12 @@ export async function GET() {
       // Ignore if dir doesn't exist
     }
 
-    // 3. Fetch images from DB News (featuredImage + inline content images)
+    // 3. Fetch images from DB News (zero-Base64 projection via findNewsLight)
     try {
-      const newsImages = await prisma.news.findMany({
-        where: {
-          OR: [
-            { featuredImage: { not: null } },
-            { content: { contains: '<img' } },
-          ],
-        },
-        select: { id: true, featuredImage: true, content: true, title: true, createdAt: true, publishedAt: true },
-        take: 600,
-        orderBy: { createdAt: 'desc' },
+      const newsImages = await findNewsLight({
+        match: { featuredImage: { $nin: [null, ''] } },
+        sort: { createdAt: -1 },
+        limit: 200,
       });
 
       for (const item of newsImages) {
@@ -173,27 +168,6 @@ export async function GET() {
             type: 'image/jpeg',
             timestamp: dt.getTime(),
           });
-        }
-
-        if (item.content && item.content.includes('<img')) {
-          const imgRegex = /<img[^>]+src=["']([^"']+)["']/gi;
-          let m: RegExpExecArray | null;
-          let idx = 0;
-          while ((m = imgRegex.exec(item.content)) !== null) {
-            const url = m[1]?.trim();
-            if (url && !url.startsWith('blob:')) {
-              upsertItem({
-                id: `news-inline-${item.id}-${idx++}`,
-                url,
-                name: safeFileNameFromUrl(url, 'Article Image'),
-                date: formatDate(dt),
-                size: '',
-                dimensions: '',
-                type: 'image/jpeg',
-                timestamp: dt.getTime() - 1,
-              });
-            }
-          }
         }
       }
     } catch {

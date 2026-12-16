@@ -29,6 +29,9 @@ import {
   ArrowRight
 } from 'lucide-react';
 
+import { findNewsLight } from '@/lib/news-image';
+
+export const dynamic = 'force-dynamic';
 export const revalidate = 0; // Disable server cache for admin index to ensure live stats
 
 export default async function AdminDashboard() {
@@ -57,23 +60,16 @@ export default async function AdminDashboard() {
     }),
   ]);
 
-  const [recentNews, topNews, categoriesWithCount] = await Promise.all([
-    prisma.news.findMany({
-      where: newsFilter,
-      take: 6,
-      orderBy: { createdAt: 'desc' },
-      include: {
-        category: true,
-        author: true,
-      },
+  const [recentRaw, topRaw, categoriesWithCount, allCats, allUsers] = await Promise.all([
+    findNewsLight({
+      match: restrictsToOwnNews && userId ? { authorId: userId } : {},
+      sort: { createdAt: -1 },
+      limit: 6,
     }),
-    prisma.news.findMany({
-      where: { status: 'PUBLISHED', ...newsFilter },
-      take: 3,
-      orderBy: { viewCount: 'desc' },
-      include: {
-        category: true,
-      },
+    findNewsLight({
+      match: restrictsToOwnNews && userId ? { status: 'PUBLISHED', authorId: userId } : { status: 'PUBLISHED' },
+      sort: { viewCount: -1 },
+      limit: 3,
     }),
     prisma.category.findMany({
       take: 5,
@@ -88,7 +84,21 @@ export default async function AdminDashboard() {
         },
       },
     }),
+    prisma.category.findMany({ select: { id: true, name: true, slug: true } }),
+    prisma.user.findMany({ select: { id: true, name: true } }),
   ]);
+
+  const catMap = new Map(allCats.map((c) => [c.id, c]));
+  const userMap = new Map(allUsers.map((u) => [u.id, u]));
+  const recentNews = recentRaw.map((n) => ({
+    ...n,
+    category: catMap.get(n.categoryId) || { id: n.categoryId, name: 'সংবাদ', slug: 'bangladesh' },
+    author: userMap.get(n.authorId) || { name: 'NEWSphere ডেস্ক' },
+  }));
+  const topNews = topRaw.map((n) => ({
+    ...n,
+    category: catMap.get(n.categoryId) || { id: n.categoryId, name: 'সংবাদ', slug: 'bangladesh' },
+  }));
 
   const totalViews = viewsAggregate._sum.viewCount || 0;
   const avgViews = totalNews > 0 ? Math.round(totalViews / totalNews) : 0;
