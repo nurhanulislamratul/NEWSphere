@@ -1,5 +1,52 @@
 import { prisma } from '@/lib/prisma';
+import { unstable_cache } from 'next/cache';
 import PublicHeaderClient from './public-header-client';
+
+const getCachedNavbarCategories = unstable_cache(
+  async () => {
+    const navbarMenus = (prisma as any).navbarMenu
+      ? await (prisma as any).navbarMenu.findMany({
+          where: { parentId: null },
+          orderBy: { order: 'asc' },
+          include: {
+            subItems: {
+              orderBy: { order: 'asc' },
+            },
+          },
+        })
+      : null;
+
+    if (navbarMenus && navbarMenus.length > 0) {
+      return navbarMenus.map((m: any) => ({
+        id: m.id,
+        name: m.name,
+        slug: m.url.startsWith('/') ? m.url.replace(/^\//, '') : m.url,
+        url: m.url,
+        order: m.order,
+        subCategories:
+          m.subItems?.map((s: any) => ({
+            id: s.id,
+            name: s.name,
+            slug: s.url.startsWith('/') ? s.url.replace(/^\//, '') : s.url,
+            url: s.url,
+            order: s.order,
+          })) || [],
+      }));
+    }
+
+    return prisma.category.findMany({
+      where: { parentId: null },
+      orderBy: { order: 'asc' },
+      include: {
+        subCategories: {
+          orderBy: { order: 'asc' },
+        },
+      },
+    });
+  },
+  ['public-navbar-categories'],
+  { revalidate: 300 }
+);
 
 function getBengaliFullDate() {
   const date = new Date();
@@ -76,52 +123,9 @@ function getBengaliFullDate() {
 }
 
 export default async function PublicHeader() {
-  // Fetch navbar menu items independently from NavbarMenu collection
   let categories: any[] = [];
   try {
-    const navbarMenus = (prisma as any).navbarMenu 
-      ? await (prisma as any).navbarMenu.findMany({
-          where: {
-            parentId: null,
-          },
-          orderBy: { order: 'asc' },
-          include: {
-            subItems: {
-              orderBy: { order: 'asc' },
-            },
-          },
-        })
-      : null;
-
-    if (navbarMenus && navbarMenus.length > 0) {
-      categories = navbarMenus.map((m: any) => ({
-        id: m.id,
-        name: m.name,
-        slug: m.url.startsWith('/') ? m.url.replace(/^\//, '') : m.url,
-        url: m.url,
-        order: m.order,
-        subCategories: m.subItems?.map((s: any) => ({
-          id: s.id,
-          name: s.name,
-          slug: s.url.startsWith('/') ? s.url.replace(/^\//, '') : s.url,
-          url: s.url,
-          order: s.order,
-        })) || []
-      }));
-    } else {
-      // Fallback to Category model if NavbarMenu collection is empty
-      categories = await prisma.category.findMany({
-        where: {
-          parentId: null,
-        },
-        orderBy: { order: 'asc' },
-        include: {
-          subCategories: {
-            orderBy: { order: 'asc' },
-          },
-        },
-      });
-    }
+    categories = await getCachedNavbarCategories();
   } catch (err) {
     console.error('Error fetching header categories:', err);
   }

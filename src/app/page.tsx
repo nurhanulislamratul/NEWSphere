@@ -15,7 +15,7 @@ import PhotoSection from '@/components/photo-section';
 import Link from 'next/link';
 import { Camera, Video, Play } from 'lucide-react';
 
-export const revalidate = 60; // Fast Vercel Edge ISR (instantly purged via revalidatePath('/', 'layout') on every admin change)
+export const revalidate = 300; // 5-min Vercel Edge ISR (instantly purged via revalidatePath('/', 'layout') on every admin change)
 
 type HomeSnapshot = {
   allPublishedNews: any[];

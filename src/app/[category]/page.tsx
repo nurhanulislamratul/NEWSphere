@@ -11,7 +11,7 @@ import AppPromoBanner from '@/components/app-promo-banner';
 import Link from 'next/link';
 import { getReporterTitle } from '@/lib/reporter-helper';
 
-export const revalidate = 60; // Fast Vercel Edge ISR (instantly purged on admin changes)
+export const revalidate = 300; // 5-min Vercel Edge ISR (instantly purged on admin changes)
 
 interface CategoryPageProps {
   params: {

@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma';
 import PublicHeader from '@/components/public-header';
 import PublicFooter from '@/components/public-footer';
 
-export const revalidate = 60; // 60s (ISR)
+export const revalidate = 600; // 10-min Vercel Edge ISR
 
 const FALLBACK_VIDEOS = [
   {

@@ -9,7 +9,7 @@ import { getReporterTitle } from '@/lib/reporter-helper';
 import SafeImage from '@/components/safe-image';
 import Link from 'next/link';
 
-export const revalidate = 60; // Fast Vercel Edge ISR (instantly purged on admin changes)
+export const revalidate = 600; // 10-min Vercel Edge ISR (instantly purged on admin changes)
 
 interface TopicPageProps {
   params: {

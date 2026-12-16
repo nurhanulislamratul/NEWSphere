@@ -1,13 +1,13 @@
 import { prisma } from '@/lib/prisma';
+import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
 
-export default async function BreakingNewsTicker() {
-  let customTitles: string[] = [];
-  let isCustomActive = false;
-  let breakingList: any[] = [];
+const getCachedBreakingData = unstable_cache(
+  async () => {
+    let customTitles: string[] = [];
+    let isCustomActive = false;
+    let breakingList: any[] = [];
 
-  try {
-    // 1. Check if custom breaking ticker text is enabled in specialTopic
     const customConfig = await prisma.specialTopic.findUnique({
       where: { id: 'custom_breaking_ticker' },
     });
@@ -26,7 +26,6 @@ export default async function BreakingNewsTicker() {
       }
     }
 
-    // 2. Fetch DB news if custom titles are not enabled/empty (flat select + safe category hydration)
     if (!isCustomActive) {
       const [breakingRaw, allCats] = await Promise.all([
         prisma.news.findMany({
@@ -57,6 +56,23 @@ export default async function BreakingNewsTicker() {
         category: catMap.get(n.categoryId) || { id: n.categoryId, name: 'বাংলাদেশ', slug: 'bangladesh' },
       }));
     }
+
+    return { customTitles, isCustomActive, breakingList };
+  },
+  ['breaking-news-ticker-data'],
+  { revalidate: 120 }
+);
+
+export default async function BreakingNewsTicker() {
+  let customTitles: string[] = [];
+  let isCustomActive = false;
+  let breakingList: any[] = [];
+
+  try {
+    const cached = await getCachedBreakingData();
+    customTitles = cached.customTitles;
+    isCustomActive = cached.isCustomActive;
+    breakingList = cached.breakingList;
   } catch (error) {
     console.error('[BreakingNewsTicker] Failed to reach database:', error);
     return null;

@@ -3,7 +3,7 @@ import PublicHeader from '@/components/public-header';
 import PublicFooter from '@/components/public-footer';
 import PhotoGrid from '@/components/photo-grid';
 
-export const revalidate = 60; // 60 seconds (ISR)
+export const revalidate = 600; // 10-min Vercel Edge ISR
 
 const FALLBACK_PHOTOS = [
   {

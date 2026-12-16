@@ -191,7 +191,7 @@ export async function POST(req: Request) {
     let slug = baseSlug;
     let counter = 1;
     while (true) {
-      const existing = await prisma.news.findUnique({ where: { slug } });
+      const existing = await prisma.news.findUnique({ where: { slug }, select: { id: true } });
       if (!existing) break;
       slug = `${baseSlug}-${counter}`;
       counter++;
@@ -206,18 +206,32 @@ export async function POST(req: Request) {
       )
     );
 
-    // Upsert Tag records and create NewsTag join entries
+    // Resolve or create Tag records safely without triggering unique slug collisions or transactions
     const tagConnects: { tagId: string }[] = [];
     for (const name of uniqueTags) {
       let slugName = name.toLowerCase().replace(/\s+/g, '-');
       if (!slugName) slugName = `tag-${Date.now()}`;
-      
-      const tagRecord = await prisma.tag.upsert({
-        where: { name },
-        update: {},
-        create: { name, slug: slugName },
+
+      let tagRecord = await prisma.tag.findFirst({
+        where: { OR: [{ name }, { slug: slugName }] },
+        select: { id: true },
       });
-      tagConnects.push({ tagId: tagRecord.id });
+      if (!tagRecord) {
+        try {
+          tagRecord = await prisma.tag.create({
+            data: { name, slug: slugName },
+            select: { id: true },
+          });
+        } catch {
+          tagRecord = await prisma.tag.findFirst({
+            where: { OR: [{ name }, { slug: slugName }] },
+            select: { id: true },
+          });
+        }
+      }
+      if (tagRecord && !tagConnects.some((tc) => tc.tagId === tagRecord!.id)) {
+        tagConnects.push({ tagId: tagRecord.id });
+      }
     }
 
     const canPublish = ['SUPER_ADMIN', 'ADMIN', 'EDITOR', 'AUTHOR'].includes(userRole);

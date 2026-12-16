@@ -28,7 +28,7 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
     const interval = setInterval(async () => {
       if (typeof document !== 'undefined' && document.hidden) return;
       try {
-        const res = await fetch('/api/public/latest-news', { cache: 'no-store' });
+        const res = await fetch('/api/public/latest-news');
         if (res.ok) {
           const data = await res.json();
           if (data.ok !== false) {
@@ -43,7 +43,7 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
       } catch {
         // Silent catch for smooth reading
       }
-    }, 120000); // Poll every 2 minutes when tab is visible to protect DB performance
+    }, 180000); // Poll every 3 minutes via Vercel Edge CDN cache when tab is visible
 
     return () => clearInterval(interval);
   }, []);

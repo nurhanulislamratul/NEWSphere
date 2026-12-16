@@ -1,5 +1,18 @@
 import { prisma } from '@/lib/prisma';
+import { unstable_cache } from 'next/cache';
 import PrayerWidgetClient from './prayer-widget-client';
+
+const getCachedPrayerTimes = unstable_cache(
+  async (dateKey: string) => {
+    const [y, m, d] = dateKey.split('-').map(Number);
+    const cleanDate = new Date(y, m - 1, d);
+    return prisma.prayerTime.findUnique({
+      where: { date: cleanDate },
+    });
+  },
+  ['prayer-times-by-date'],
+  { revalidate: 3600 }
+);
 
 const toBengaliNumber = (numStr: string) => {
   const bnNums: { [key: string]: string } = {
@@ -27,14 +40,12 @@ const getBengaliDayName = (date: Date) => {
 
 export default async function PrayerWidget() {
   const today = new Date();
-  const cleanDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const dateKey = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
 
-  // Check DB custom overrides first
+  // Check DB custom overrides first (cached for 1 hour to minimize MongoDB load)
   let dbTimes = null;
   try {
-    dbTimes = await prisma.prayerTime.findUnique({
-      where: { date: cleanDate }
-    });
+    dbTimes = await getCachedPrayerTimes(dateKey);
   } catch (err) {
     console.error('Error fetching prayer times from DB:', err);
   }
