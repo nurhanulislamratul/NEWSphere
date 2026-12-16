@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { findNewsLight } from '@/lib/news-image';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 
@@ -61,38 +62,14 @@ export async function GET(req: Request) {
       const savedIds: string[] = parseNewsIds(topNewsConfig?.newsIds);
 
       const [recentPublished, pinnedItemsRaw] = await Promise.all([
-        prisma.news.findMany({
-          where: { status: 'PUBLISHED', NOT: { title: 'Auto Draft' } },
-          orderBy: { publishedAt: 'desc' },
-          take: 100,
-          select: {
-            id: true,
-            title: true,
-            slug: true,
-            featuredImage: true,
-            publishedAt: true,
-            createdAt: true,
-            status: true,
-            categoryId: true,
-            subCategoryId: true,
-            authorId: true,
-          },
+        findNewsLight({
+          match: { status: 'PUBLISHED', title: { $ne: 'Auto Draft' } },
+          sort: { publishedAt: -1 },
+          limit: 100,
         }),
         savedIds.length > 0
-          ? prisma.news.findMany({
-              where: { id: { in: savedIds }, status: 'PUBLISHED' },
-              select: {
-                id: true,
-                title: true,
-                slug: true,
-                featuredImage: true,
-                publishedAt: true,
-                createdAt: true,
-                status: true,
-                categoryId: true,
-                subCategoryId: true,
-                authorId: true,
-              },
+          ? findNewsLight({
+              match: { _id: { $in: savedIds }, status: 'PUBLISHED' },
             })
           : Promise.resolve([]),
       ]);
@@ -154,29 +131,17 @@ export async function GET(req: Request) {
       prisma.specialTopic.findUnique({
         where: { id: `cat_order_${targetCategory.id}` },
       }),
-      prisma.news.findMany({
-        where: {
+      findNewsLight({
+        match: {
           status: 'PUBLISHED',
-          NOT: { title: 'Auto Draft' },
-          OR: [
-            { categoryId: { in: matchingCatIds } },
-            { subCategoryId: { in: matchingCatIds } },
+          title: { $ne: 'Auto Draft' },
+          $or: [
+            { categoryId: { $in: matchingCatIds } },
+            { subCategoryId: { $in: matchingCatIds } },
           ],
         },
-        orderBy: { publishedAt: 'desc' },
-        take: 40,
-        select: {
-          id: true,
-          title: true,
-          slug: true,
-          featuredImage: true,
-          publishedAt: true,
-          createdAt: true,
-          status: true,
-          categoryId: true,
-          subCategoryId: true,
-          authorId: true,
-        },
+        sort: { publishedAt: -1 },
+        limit: 40,
       }),
     ]);
 

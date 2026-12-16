@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { findNewsLight } from '@/lib/news-image';
 import PublicHeader from '@/components/public-header';
 import BreakingNewsTicker from '@/components/breaking-news';
 import PublicFooter from '@/components/public-footer';
@@ -82,27 +83,8 @@ export default async function HomePage() {
     'literature': ['literature', 'sahitto', 'sahitya', 'সাহিত্য'],
   };
 
-  // Flat zero-join select (avoids ~35 extra MongoDB round-trips and never crashes on orphaned refs)
-  const flatNewsSelect = {
-    id: true,
-    title: true,
-    slug: true,
-    subtitle: true,
-    featuredImage: true,
-    categoryId: true,
-    subCategoryId: true,
-    authorId: true,
-    publishedAt: true,
-    createdAt: true,
-    updatedAt: true,
-    viewCount: true,
-    reporterName: true,
-    authorTitle: true,
-  };
-
-  const prev = globalHomeCache.__newsphereHomeSnapshot;
-
   // Execute only 7 lightweight flat queries in parallel using allSettled (one failure never blanks the page)
+  // findNewsLight projects Base64 images to /api/news-image/<id> INSIDE MongoDB (zero MB payload over wire!)
   const [
     newsRes,
     catsRes,
@@ -113,14 +95,13 @@ export default async function HomePage() {
     videosRes,
   ] = await Promise.allSettled([
     queryWithRetry(() =>
-      prisma.news.findMany({
-        where: {
+      findNewsLight({
+        match: {
           status: 'PUBLISHED',
-          NOT: { title: 'Auto Draft' },
+          title: { $ne: 'Auto Draft' },
         },
-        orderBy: { publishedAt: 'desc' },
-        take: 150,
-        select: flatNewsSelect,
+        sort: { publishedAt: -1 },
+        limit: 150,
       })
     ),
     queryWithRetry(() =>
@@ -157,6 +138,8 @@ export default async function HomePage() {
       })
     ),
   ]);
+
+  const prev = globalHomeCache.__newsphereHomeSnapshot;
 
   const rawNewsList = newsRes.status === 'fulfilled' ? newsRes.value : (prev?.allPublishedNews || []);
   const allDbCategories = catsRes.status === 'fulfilled' ? catsRes.value : (prev?.allDbCategories || []);
@@ -226,9 +209,8 @@ export default async function HomePage() {
   let extraHydratedNews: any[] = [];
   if (missingIds.length > 0) {
     try {
-      const extraRaw = await prisma.news.findMany({
-        where: { id: { in: missingIds }, status: 'PUBLISHED' },
-        select: flatNewsSelect,
+      const extraRaw = await findNewsLight({
+        match: { _id: { $in: missingIds }, status: 'PUBLISHED' },
       });
       extraHydratedNews = extraRaw.map(hydrateNews);
     } catch (err) {

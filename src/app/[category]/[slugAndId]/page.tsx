@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { findNewsLight, toNewsImageUrl } from '@/lib/news-image';
 import { notFound, redirect } from 'next/navigation';
 import PublicHeader from '@/components/public-header';
 import PublicFooter from '@/components/public-footer';
@@ -129,10 +130,16 @@ export async function generateMetadata({ params }: RouteProps): Promise<Metadata
     };
   }
 
+  const baseUrl = process.env.NEXTAUTH_URL && !process.env.NEXTAUTH_URL.includes('localhost')
+    ? process.env.NEXTAUTH_URL.replace(/\/$/, '')
+    : 'https://www.newspherebd.com';
   const articleTitle = `${news.title} | NEWSphere`;
   const description = news.metaDescription || news.subtitle || news.title;
-  const imageUrl = news.featuredImage || `${process.env.NEXTAUTH_URL || 'https://newsphere.com'}/logo.png`;
-  const canonicalUrl = `${process.env.NEXTAUTH_URL || 'https://newsphere.com'}/${news.category?.slug || 'news'}/${news.id}`;
+  const resolvedImg = toNewsImageUrl(news.id, news.featuredImage, news.updatedAt);
+  const imageUrl = resolvedImg
+    ? (resolvedImg.startsWith('http') ? resolvedImg : `${baseUrl}${resolvedImg}`)
+    : `${baseUrl}/logo.png`;
+  const canonicalUrl = `${baseUrl}/${news.category?.slug || 'news'}/${news.id}`;
 
   return {
     title: articleTitle,
@@ -260,69 +267,56 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
   }
 
   if (news && news.status === 'PUBLISHED') {
-    // Standard lightweight select for list items (excludes heavy HTML content field)
-    const listSelect = {
-      id: true,
-      title: true,
-      featuredImage: true,
-      publishedAt: true,
-      createdAt: true,
-      updatedAt: true,
-      reporterName: true,
-      authorTitle: true,
-      category: {
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-        },
-      },
+    // Convert inline base64 featuredImage on main article to cached binary URL
+    news = {
+      ...news,
+      featuredImage: toNewsImageUrl(news.id, news.featuredImage, news.updatedAt),
     };
 
-    // Run all supporting queries in PARALLEL via Promise.all for instant speed
-    const [relatedNewsFetched, latestNews, popularNews, exclusiveNews, sidebarAd] = await Promise.all([
-      prisma.news.findMany({
-        where: {
+    // Run all supporting queries in PARALLEL via zero-Base64 MongoDB projection
+    const [relatedRaw, latestRaw, popularRaw, sidebarAd, allCats] = await Promise.all([
+      findNewsLight({
+        match: {
           categoryId: news.categoryId,
           status: 'PUBLISHED',
-          NOT: { id: news.id },
+          _id: { $ne: news.id },
         },
-        take: 12,
-        orderBy: { publishedAt: 'desc' },
-        select: listSelect,
+        sort: { publishedAt: -1 },
+        limit: 12,
       }),
-      prisma.news.findMany({
-        where: { status: 'PUBLISHED' },
-        orderBy: { publishedAt: 'desc' },
-        take: 20,
-        select: listSelect,
+      findNewsLight({
+        match: { status: 'PUBLISHED' },
+        sort: { publishedAt: -1 },
+        limit: 20,
       }),
-      prisma.news.findMany({
-        where: { status: 'PUBLISHED' },
-        orderBy: { viewCount: 'desc' },
-        take: 10,
-        select: listSelect,
-      }),
-      prisma.news.findMany({
-        where: {
-          status: 'PUBLISHED',
-          OR: [
-            { category: { slug: { in: ['gazette-exclusive', 'exclusive', 'gazetteexclusive'] } } },
-            { category: { name: { contains: 'গেজেট এক্সক্লুসিভ' } } },
-            { subCategory: { slug: { in: ['gazette-exclusive', 'exclusive', 'gazetteexclusive'] } } },
-            { subCategory: { name: { contains: 'গেজেট এক্সক্লুসিভ' } } },
-          ],
-        },
-        orderBy: { publishedAt: 'desc' },
-        take: 6,
-        select: listSelect,
+      findNewsLight({
+        match: { status: 'PUBLISHED' },
+        sort: { viewCount: -1 },
+        limit: 10,
       }),
       prisma.advertisement.findFirst({
         where: { position: 'sidebar_banner', status: 'ACTIVE' },
       }),
+      prisma.category.findMany({ select: { id: true, name: true, slug: true } }),
     ]);
 
-    const relatedNews = relatedNewsFetched;
+    const catMap = new Map(allCats.map((c) => [c.id, c]));
+    const attachCat = (n: any) => ({
+      ...n,
+      category: catMap.get(n.categoryId) || { id: n.categoryId, name: 'বাংলাদেশ', slug: 'bangladesh' },
+    });
+
+    const relatedNews = relatedRaw.map(attachCat);
+    const latestNews = latestRaw.map(attachCat);
+    const popularNews = popularRaw.map(attachCat);
+    const exclusiveSlugs = new Set(['gazette-exclusive', 'exclusive', 'gazetteexclusive']);
+    const exclusiveNews = latestNews
+      .filter(
+        (n: any) =>
+          exclusiveSlugs.has(n.category?.slug) ||
+          String(n.category?.name || '').includes('গেজেট এক্সক্লুসিভ')
+      )
+      .slice(0, 6);
 
     const serializeList = (list: any[]) => {
       return list.map((item) => ({

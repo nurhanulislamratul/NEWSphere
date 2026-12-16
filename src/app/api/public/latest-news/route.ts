@@ -1,38 +1,32 @@
 import { prisma } from '@/lib/prisma';
+import { findNewsLight } from '@/lib/news-image';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const flatSelect = {
-      id: true,
-      title: true,
-      slug: true,
-      featuredImage: true,
-      publishedAt: true,
-      categoryId: true,
-    };
-
     const [latestRaw, popularRaw, allCats] = await Promise.all([
-      prisma.news.findMany({
-        where: { status: 'PUBLISHED' },
-        orderBy: { publishedAt: 'desc' },
-        take: 10,
-        select: flatSelect,
+      findNewsLight({
+        match: { status: 'PUBLISHED' },
+        sort: { publishedAt: -1 },
+        limit: 10,
       }),
-      prisma.news.findMany({
-        where: { status: 'PUBLISHED' },
-        orderBy: { viewCount: 'desc' },
-        take: 10,
-        select: flatSelect,
+      findNewsLight({
+        match: { status: 'PUBLISHED' },
+        sort: { viewCount: -1 },
+        limit: 10,
       }),
       prisma.category.findMany({ select: { id: true, name: true, slug: true } }),
     ]);
 
     const catMap = new Map(allCats.map((c) => [c.id, c]));
     const attachCat = (n: any) => ({
-      ...n,
+      id: n.id,
+      title: n.title,
+      slug: n.slug,
+      featuredImage: n.featuredImage,
+      publishedAt: n.publishedAt,
       category: catMap.get(n.categoryId) || { name: 'বাংলাদেশ', slug: 'bangladesh' },
     });
 

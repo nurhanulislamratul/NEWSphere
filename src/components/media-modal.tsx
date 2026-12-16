@@ -105,65 +105,75 @@ export default function MediaModal({
   const [savingEdit, setSavingEdit] = useState(false);
   const editCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Client-side auto watermark canvas function using NEWSphere watermark_logo.png
-  const applyWatermarkToImage = (file: File): Promise<File> => {
+  // Client-side image resize + compression + optional NEWSphere watermark
+  // Keeps every uploaded photo crisp HD (max 1200px wide, ~70-150KB) so MongoDB & Vercel stay ultra fast
+  const optimizeAndWatermarkImage = (file: File, withWatermark: boolean): Promise<File> => {
     return new Promise((resolve) => {
-      if (!file.type.startsWith('image/')) {
+      if (!file.type.startsWith('image/') || file.type === 'image/gif') {
         return resolve(file);
       }
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          const logo = new Image();
-          logo.crossOrigin = 'anonymous';
-          logo.onload = () => {
+          const maxWidth = 1200;
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          const targetW = Math.round(img.width * scale);
+          const targetH = Math.round(img.height * scale);
+
+          const renderAndExport = (logoImg?: HTMLImageElement) => {
             const canvas = document.createElement('canvas');
-            canvas.width = img.width;
-            canvas.height = img.height;
+            canvas.width = targetW;
+            canvas.height = targetH;
             const ctx = canvas.getContext('2d');
             if (!ctx) return resolve(file);
 
-            // 1. Draw main image
-            ctx.drawImage(img, 0, 0);
+            ctx.drawImage(img, 0, 0, targetW, targetH);
 
-            // 2. Calculate logo dimensions (18% of main image width for clean, subtle watermark)
-            const logoW = Math.max(95, Math.min(img.width * 0.18, 320));
-            const aspectRatio = logo.height / logo.width;
-            const logoH = logoW * aspectRatio;
+            if (logoImg) {
+              const logoW = Math.max(95, Math.min(targetW * 0.18, 260));
+              const aspectRatio = logoImg.height / logoImg.width;
+              const logoH = logoW * aspectRatio;
+              const paddingX = Math.max(12, targetW * 0.025);
+              const paddingY = Math.max(12, targetH * 0.025);
+              const x = targetW - logoW - paddingX;
+              const y = targetH - logoH - paddingY;
 
-            // 3. Position bottom-right corner with 2.5% padding
-            const paddingX = Math.max(14, img.width * 0.025);
-            const paddingY = Math.max(14, img.height * 0.025);
-            const x = img.width - logoW - paddingX;
-            const y = img.height - logoH - paddingY;
-
-            // 4. Draw transparent NEWSphere watermark logo
-            ctx.save();
-            ctx.globalAlpha = 0.9;
-            ctx.shadowColor = 'rgba(255, 255, 255, 0.65)';
-            ctx.shadowBlur = 3;
-            ctx.drawImage(logo, x, y, logoW, logoH);
-            ctx.restore();
+              ctx.save();
+              ctx.globalAlpha = 0.9;
+              ctx.shadowColor = 'rgba(255, 255, 255, 0.65)';
+              ctx.shadowBlur = 3;
+              ctx.drawImage(logoImg, x, y, logoW, logoH);
+              ctx.restore();
+            }
 
             canvas.toBlob(
               (blob) => {
                 if (blob) {
-                  const watermarkedFile = new File([blob], file.name, {
-                    type: file.type || 'image/jpeg',
+                  const baseName = file.name.replace(/\.[^/.]+$/, '');
+                  const optimizedFile = new File([blob], `${baseName}.jpg`, {
+                    type: 'image/jpeg',
                     lastModified: Date.now(),
                   });
-                  resolve(watermarkedFile);
+                  resolve(optimizedFile);
                 } else {
                   resolve(file);
                 }
               },
-              file.type === 'image/png' ? 'image/png' : 'image/jpeg',
-              0.92
+              'image/jpeg',
+              0.82
             );
           };
-          logo.onerror = () => resolve(file);
-          logo.src = '/images/watermark_logo.png?v=1';
+
+          if (withWatermark) {
+            const logo = new Image();
+            logo.crossOrigin = 'anonymous';
+            logo.onload = () => renderAndExport(logo);
+            logo.onerror = () => renderAndExport();
+            logo.src = '/images/watermark_logo.png?v=1';
+          } else {
+            renderAndExport();
+          }
         };
         img.onerror = () => resolve(file);
         img.src = e.target?.result as string;
@@ -178,10 +188,7 @@ export default function MediaModal({
     setUploadError('');
 
     try {
-      let finalFile = rawFile;
-      if (autoWatermark) {
-        finalFile = await applyWatermarkToImage(rawFile);
-      }
+      const finalFile = await optimizeAndWatermarkImage(rawFile, autoWatermark);
 
       const formData = new FormData();
       formData.append('file', finalFile);

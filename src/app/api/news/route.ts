@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { findNewsLight } from '@/lib/news-image';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 
@@ -78,21 +79,39 @@ export async function GET(req: Request) {
 
     const authorFilter = ['REPORTER', 'CONTRIBUTOR'].includes(userRole) ? { authorId: (session.user as any).id } : {};
 
+    const mongoMatch: Record<string, any> = {};
+    const andClauses: any[] = [];
+    if (categoryId) {
+      andClauses.push({ $or: [{ categoryId }, { subCategoryId: categoryId }] });
+    }
+    if (status) {
+      mongoMatch.status = status;
+    }
+    if (query) {
+      const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      andClauses.push({
+        $or: [
+          { title: { $regex: escaped, $options: 'i' } },
+          { content: { $regex: escaped, $options: 'i' } },
+        ],
+      });
+    }
+    if (['REPORTER', 'CONTRIBUTOR'].includes(userRole)) {
+      mongoMatch.authorId = (session.user as any).id;
+    }
+    if (andClauses.length > 0) {
+      mongoMatch.$and = andClauses;
+    }
+
     const [total, publishedCount, draftCount, rawItems, allCategories, allUsers] = await Promise.all([
       prisma.news.count({ where }),
       prisma.news.count({ where: { ...authorFilter, status: 'PUBLISHED' } }),
       prisma.news.count({ where: { ...authorFilter, status: 'DRAFT' } }),
-      prisma.news.findMany({
-        where,
-        orderBy: [
-          { createdAt: 'desc' },
-          { publishedAt: 'desc' }
-        ],
+      findNewsLight({
+        match: mongoMatch,
+        sort: { createdAt: -1, publishedAt: -1 },
         skip,
-        take: limit,
-        include: {
-          tags: true,
-        }
+        limit,
       }),
       prisma.category.findMany(),
       prisma.user.findMany({ select: { id: true, name: true, email: true } }),

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { findNewsLight } from '@/lib/news-image';
 import { notFound } from 'next/navigation';
 import PublicHeader from '@/components/public-header';
 import PublicFooter from '@/components/public-footer';
@@ -122,25 +123,15 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
     ],
   };
 
-  const listSelect = {
-    id: true,
-    title: true,
-    featuredImage: true,
-    publishedAt: true,
-    createdAt: true,
-    updatedAt: true,
-    reporterName: true,
-    authorTitle: true,
-    category: {
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-      },
-    },
+  const newsMongoMatch = {
+    status: 'PUBLISHED',
+    $or: [
+      { categoryId: { $in: matchingCatIds } },
+      { subCategoryId: { $in: matchingCatIds } },
+    ],
   };
 
-  // 2. Parallel fetch articles, count, latest news & popular news with safe fallback logic
+  // 2. Parallel fetch articles, count, latest news & popular news (zero-Base64 MongoDB projection)
   let articles: any[] = [];
   let total = 0;
   let latestNews: any[] = [];
@@ -148,64 +139,43 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   let sidebarAd: any = null;
 
   try {
-    const results = await Promise.all([
-      prisma.news.findMany({
-        where: newsWhereCondition,
-        orderBy: { publishedAt: 'desc' },
+    const [articlesRaw, countRes, latestRaw, popularRaw, adRes, allCats] = await Promise.all([
+      findNewsLight({
+        match: newsMongoMatch,
+        sort: { publishedAt: -1 },
         skip,
-        take: limit,
-        select: listSelect,
+        limit,
       }),
       prisma.news.count({
         where: newsWhereCondition,
       }),
-      prisma.news.findMany({
-        where: { status: 'PUBLISHED' },
-        orderBy: { publishedAt: 'desc' },
-        take: 10,
-        select: listSelect,
+      findNewsLight({
+        match: { status: 'PUBLISHED' },
+        sort: { publishedAt: -1 },
+        limit: 10,
       }),
-      prisma.news.findMany({
-        where: { status: 'PUBLISHED' },
-        orderBy: { viewCount: 'desc' },
-        take: 10,
-        select: listSelect,
+      findNewsLight({
+        match: { status: 'PUBLISHED' },
+        sort: { viewCount: -1 },
+        limit: 10,
       }),
       prisma.advertisement.findFirst({
         where: { position: 'sidebar_banner', status: 'ACTIVE' },
       }).catch(() => null),
+      prisma.category.findMany({ select: { id: true, name: true, slug: true } }),
     ]);
-    articles = results[0];
-    total = results[1];
-    latestNews = results[2];
-    popularNews = results[3];
-    sidebarAd = results[4];
+    const catMap = new Map(allCats.map((c) => [c.id, c]));
+    const attachCat = (n: any) => ({
+      ...n,
+      category: catMap.get(n.categoryId) || { id: n.categoryId, name: cat.name, slug: cat.slug },
+    });
+    articles = articlesRaw.map(attachCat);
+    total = countRes;
+    latestNews = latestRaw.map(attachCat);
+    popularNews = popularRaw.map(attachCat);
+    sidebarAd = adRes;
   } catch (dbError) {
-    console.error('Database connection error in CategoryPage, retrying once...', dbError);
-    try {
-      articles = await prisma.news.findMany({
-        where: newsWhereCondition,
-        orderBy: { publishedAt: 'desc' },
-        skip,
-        take: limit,
-        select: listSelect,
-      });
-      total = await prisma.news.count({ where: newsWhereCondition });
-      latestNews = await prisma.news.findMany({
-        where: { status: 'PUBLISHED' },
-        orderBy: { publishedAt: 'desc' },
-        take: 10,
-        select: listSelect,
-      });
-      popularNews = await prisma.news.findMany({
-        where: { status: 'PUBLISHED' },
-        orderBy: { viewCount: 'desc' },
-        take: 10,
-        select: listSelect,
-      });
-    } catch (retryErr) {
-      console.error('Retry database fetch failed in CategoryPage:', retryErr);
-    }
+    console.error('Database connection error in CategoryPage:', dbError);
   }
 
   const totalPages = Math.ceil(total / limit);
