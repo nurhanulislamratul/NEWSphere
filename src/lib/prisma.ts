@@ -17,9 +17,6 @@ function getOptimizedDatabaseUrl(): string | undefined {
     if (!url.searchParams.has('maxPoolSize')) {
       url.searchParams.set('maxPoolSize', '10');
     }
-    if (!url.searchParams.has('readPreference')) {
-      url.searchParams.set('readPreference', 'primaryPreferred');
-    }
     return url.toString();
   } catch {
     return raw;
