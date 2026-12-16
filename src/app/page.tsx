@@ -71,15 +71,18 @@ export default async function HomePage() {
   ];
 
   const slugAliases: Record<string, string[]> = {
-    'bangladesh': ['bangladesh', 'বাংলাদেশ'],
-    'khulnanchal': ['khulna', 'khulnanchal', 'kushtia', 'chuadanga', 'jhenaidah', 'narail', 'bagerhat', 'magura', 'meherpur', 'jessore', 'satkhira', 'jessore-news', 'খুলনাঞ্চল', 'খুলনা'],
-    'politics': ['politics', 'election', 'khulna-city-corporation-election-2023', '12th-national-parliament-election-2023', 'রাজনীতি'],
-    'international': ['international', 'antorjatik', 'আন্তর্জাতিক'],
-    'economy': ['economy', 'economic', 'অর্থনীতি'],
+    'bangladesh': ['bangladesh', 'national', 'desh', 'বাংলাদেশ', 'জাতীয়', 'জাতীয়'],
+    'khulnanchal': [
+      'khulna', 'khulnanchal', 'kushtia', 'chuadanga', 'jhenaidah', 'narail', 'bagerhat', 'magura', 'meherpur', 'jessore', 'satkhira', 'jessore-news',
+      'খুলনাঞ্চল', 'খুলনা', 'কুষ্টিয়া', 'কুষ্টিয়া', 'চুয়াডাঙ্গা', 'চুয়াডাঙ্গা', 'ঝিনাইদহ', 'নড়াইল', 'নড়াইল', 'বাগেরহাট', 'মাগুরা', 'মেহেরপুর', 'যশোর', 'সাতক্ষীরা',
+    ],
+    'politics': ['politics', 'rajniti', 'election', 'khulna-city-corporation-election-2023', '12th-national-parliament-election-2023', 'রাজনীতি'],
+    'international': ['international', 'antorjatik', 'antarjatik', 'world', 'আন্তর্জাতিক'],
+    'economy': ['economy', 'economic', 'orthoniti', 'business', 'অর্থনীতি'],
     'education': ['education', 'shikkha', 'শিক্ষা'],
     'sports': ['sports', 'khela', 'football-world-cup-2026', 'fifa-world-cup-2022', 'biswa-joyer-romanchokar-asor', 'খেলা'],
     'entertainment': ['entertainment', 'binodon', 'বিনোদন'],
-    'motamot': ['mukto-bhabna', 'muktobhabna', 'free-thinking', 'motamot', 'মুক্ত ভাবনা', 'মুক্তভাবনা', 'মতামত'],
+    'motamot': ['mukto-bhabna', 'muktobhabna', 'free-thinking', 'motamot', 'opinion', 'মুক্ত ভাবনা', 'মুক্তভাবনা', 'মতামত'],
     'literature': ['literature', 'sahitto', 'sahitya', 'সাহিত্য'],
   };
 
@@ -106,7 +109,7 @@ export default async function HomePage() {
     ),
     queryWithRetry(() =>
       prisma.category.findMany({
-        select: { id: true, slug: true, name: true },
+        select: { id: true, slug: true, name: true, parentId: true },
       })
     ),
     queryWithRetry(() =>
@@ -269,8 +272,23 @@ export default async function HomePage() {
 
   const initialCategoryResults = categorySlugs.map((slug) => {
     const aliases = new Set(slugAliases[slug] || [slug]);
+    const matchingCatIds = new Set<string>();
+    for (const c of allDbCategories) {
+      if (aliases.has(c.slug) || aliases.has(c.name)) {
+        matchingCatIds.add(c.id);
+      }
+    }
+    // Include any child subcategories whose parent matches this homepage section
+    for (const c of allDbCategories) {
+      if (c.parentId && matchingCatIds.has(c.parentId)) {
+        matchingCatIds.add(c.id);
+      }
+    }
+
     const matching = newsWithImages.filter(
       (item: any) =>
+        matchingCatIds.has(item.categoryId) ||
+        (item.subCategoryId && matchingCatIds.has(item.subCategoryId)) ||
         (item.category?.slug && aliases.has(item.category.slug)) ||
         (item.subCategory?.slug && aliases.has(item.subCategory.slug)) ||
         (item.category?.name && aliases.has(item.category.name)) ||
@@ -353,13 +371,11 @@ export default async function HomePage() {
     }));
   };
 
-  // Category results helper returning actual latest news for each category with DB fallback fill
+  // Category results helper: strictly show ONLY news belonging to each category (no cross-category duplicates)
   const getCategoryNews = (index: number) => {
-    const res = (initialCategoryResults[index] || []).filter((item: any) => item && item.id);
-    if (res.length >= 5) return res.slice(0, 5);
-    const existingIds = new Set(res.map((item: any) => item.id));
-    const fill = heroNewsFallback.filter((item: any) => !existingIds.has(item.id));
-    return [...res, ...fill].slice(0, 5);
+    return (initialCategoryResults[index] || [])
+      .filter((item: any) => item && item.id)
+      .slice(0, 5);
   };
 
   const bangladeshNews = getCategoryNews(0);
@@ -440,10 +456,12 @@ export default async function HomePage() {
             )}
 
             {/* 4. Category Pair 1: বাংলাদেশ & খুলনাঞ্চল */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <CategoryBlock title="বাংলাদেশ" slug="bangladesh" news={bangladeshNews as any} mobileLayout="grid" />
-              <CategoryBlock title="খুলনাঞ্চল" slug="khulnanchal" news={khulnaNews as any} mobileLayout="list" />
-            </div>
+            {(bangladeshNews.length > 0 || khulnaNews.length > 0) && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <CategoryBlock title="বাংলাদেশ" slug="bangladesh" news={bangladeshNews as any} mobileLayout="grid" />
+                <CategoryBlock title="খুলনাঞ্চল" slug="khulnanchal" news={khulnaNews as any} mobileLayout="list" />
+              </div>
+            )}
 
             {/* Middle Ad slot (Kakon Printing default banner, overridable from Admin Ads) */}
             {getAd('middle_banner') || getAd('home_before_politics_economy') ? (
@@ -462,10 +480,12 @@ export default async function HomePage() {
             )}
 
             {/* 5. Category Pair 2: রাজনীতি & আন্তর্জাতিক */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <CategoryBlock title="রাজনীতি" slug="politics" news={politicsNews as any} mobileLayout="grid" />
-              <CategoryBlock title="আন্তর্জাতিক" slug="international" news={internationalNews as any} mobileLayout="list" />
-            </div>
+            {(politicsNews.length > 0 || internationalNews.length > 0) && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <CategoryBlock title="রাজনীতি" slug="politics" news={politicsNews as any} mobileLayout="grid" />
+                <CategoryBlock title="আন্তর্জাতিক" slug="international" news={internationalNews as any} mobileLayout="list" />
+              </div>
+            )}
 
             {/* Ad slot: Before Economy & Education (Car Hunt default banner, overridable from Admin Ads) */}
             {getAd('home_before_education_islam') ? (
@@ -484,10 +504,12 @@ export default async function HomePage() {
             )}
 
             {/* 6. Category Pair 3: অর্থনীতি & শিক্ষা */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <CategoryBlock title="অর্থনীতি" slug="economy" news={economyNews as any} mobileLayout="grid" />
-              <CategoryBlock title="শিক্ষা" slug="education" news={educationNews as any} mobileLayout="list" />
-            </div>
+            {(economyNews.length > 0 || educationNews.length > 0) && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <CategoryBlock title="অর্থনীতি" slug="economy" news={economyNews as any} mobileLayout="grid" />
+                <CategoryBlock title="শিক্ষা" slug="education" news={educationNews as any} mobileLayout="list" />
+              </div>
+            )}
 
             {/* Ad slot: Before Sports */}
             <AdBanner ad={getAd('home_before_sports')} className="h-20 sm:h-24" />
