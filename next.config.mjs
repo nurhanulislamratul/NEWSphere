@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   compress: true,
   swcMinify: true,
   compiler: {
@@ -21,8 +22,6 @@ const nextConfig = {
     serverComponentsExternalPackages: ['@prisma/client'],
     optimizePackageImports: [
       'lucide-react',
-      'date-fns',
-      'framer-motion',
       '@tiptap/react',
       '@tiptap/starter-kit',
       'next-auth',

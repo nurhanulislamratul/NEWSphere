@@ -23,16 +23,12 @@
     "@tiptap/starter-kit": "^3.27.3",
     "@vercel/speed-insights": "^2.0.0",
     "bcryptjs": "^3.0.3",
-    "cloudinary": "^2.10.0",
-    "date-fns": "^4.4.0",
     "html-to-image": "^1.11.13",
     "lucide-react": "^1.24.0",
     "next": "14.2.35",
     "next-auth": "^4.24.14",
-    "oauth": "^0.10.2",
     "react": "^18",
-    "react-dom": "^18",
-    "ts-interface-checker": "^1.0.2"
+    "react-dom": "^18"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
@@ -44,7 +40,6 @@
     "postcss": "^8",
     "prisma": "^6.1.0",
     "tailwindcss": "^3.4.1",
-    "ts-node": "^10.9.2",
     "tsx": "^4.23.1",
     "typescript": "^5"
   },
