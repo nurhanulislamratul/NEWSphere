@@ -14,7 +14,8 @@ import PhotoSection from '@/components/photo-section';
 import Link from 'next/link';
 import { Camera, Video, Play } from 'lucide-react';
 
-export const revalidate = 60; // Cache homepage for 60 seconds for super fast page loads
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 const parseNewsIds = (raw: any): string[] => {
   if (!raw) return [];
@@ -205,6 +206,9 @@ export default async function HomePage() {
   let topNewsConfig: any = null;
   let topCategoryNews: any[] = [];
   let batchCategoryNews: any[] = [];
+  let categoryOrderConfigs: any[] = [];
+  let allDbCategories: any[] = [];
+  let pinnedTopNewsFetched: any[] = [];
   let initialCategoryResults: any[][] = [];
 
   try {
@@ -293,6 +297,12 @@ export default async function HomePage() {
       topNewsConfigQuery,
       topCategoryNewsQuery,
       batchCategoryNewsQuery,
+      prisma.specialTopic.findMany({
+        where: { id: { startsWith: 'cat_order_' } },
+      }),
+      prisma.category.findMany({
+        select: { id: true, slug: true, name: true },
+      }),
     ]);
 
     heroNewsFallback = results[0] || [];
@@ -306,17 +316,61 @@ export default async function HomePage() {
     topNewsConfig = results[8];
     topCategoryNews = results[9] || [];
     batchCategoryNews = results[10] || [];
+    categoryOrderConfigs = results[11] || [];
+    allDbCategories = results[12] || [];
+
+    // Fetch any manually pinned Top News IDs not already in heroNewsFallback (e.g. older articles pinned to Top)
+    const pinnedTopIds = parseNewsIds(topNewsConfig?.newsIds);
+    const missingTopIds = pinnedTopIds.filter(
+      (id) => !heroNewsFallback.some((n: any) => n.id === id) && !topCategoryNews.some((n: any) => n.id === id)
+    );
+    if (missingTopIds.length > 0) {
+      pinnedTopNewsFetched = await prisma.news.findMany({
+        where: { id: { in: missingTopIds }, status: 'PUBLISHED' },
+        select: { ...listSelect, content: true },
+      });
+    }
+
+    // Build map from category slug -> saved manual order newsIds
+    const catOrderBySlug = new Map<string, string[]>();
+    const catIdToSlug = new Map<string, string>(allDbCategories.map((c: any) => [c.id, c.slug]));
+    for (const cfg of categoryOrderConfigs) {
+      const catId = String(cfg.id).replace(/^cat_order_/, '');
+      const slug = catIdToSlug.get(catId);
+      const ids = parseNewsIds(cfg.newsIds);
+      if (slug && ids.length > 0) {
+        catOrderBySlug.set(slug, ids);
+      }
+    }
 
     initialCategoryResults = categorySlugs.map((slug) => {
       const aliases = new Set(slugAliases[slug] || [slug]);
-      return batchCategoryNews
-        .filter((item: any) =>
-          (item.category?.slug && aliases.has(item.category.slug)) ||
-          (item.subCategory?.slug && aliases.has(item.subCategory.slug)) ||
-          (item.category?.name && aliases.has(item.category.name)) ||
-          (item.subCategory?.name && aliases.has(item.subCategory.name))
-        )
-        .slice(0, 5);
+      const matching = batchCategoryNews.filter((item: any) =>
+        (item.category?.slug && aliases.has(item.category.slug)) ||
+        (item.subCategory?.slug && aliases.has(item.subCategory.slug)) ||
+        (item.category?.name && aliases.has(item.category.name)) ||
+        (item.subCategory?.name && aliases.has(item.subCategory.name))
+      );
+
+      const savedCatIds = catOrderBySlug.get(slug) || [];
+      if (savedCatIds.length === 0) {
+        return matching.slice(0, 5);
+      }
+
+      const ordered: any[] = [];
+      for (const id of savedCatIds) {
+        const found = matching.find((m: any) => m.id === id);
+        if (found && !ordered.some((x: any) => x.id === found.id)) {
+          ordered.push(found);
+        }
+      }
+      for (const m of matching) {
+        if (ordered.length >= 5) break;
+        if (!ordered.some((x: any) => x.id === m.id)) {
+          ordered.push(m);
+        }
+      }
+      return ordered.slice(0, 5);
     });
   } catch (err) {
     console.error('Error fetching homepage data:', err);
@@ -326,11 +380,14 @@ export default async function HomePage() {
   const topNewsIds = parseNewsIds(topNewsConfig?.newsIds);
   const topNewsCandidates: any[] = [];
 
-  // 1a. Put manually ordered savedIds first
+  // 1a. Put manually ordered savedIds first (checks recent + top category + directly fetched pinned older articles)
   if (topNewsIds.length > 0) {
     for (const id of topNewsIds) {
       if (topNewsCandidates.length >= 10) break;
-      const found = heroNewsFallback.find((n) => n.id === id) || topCategoryNews.find((n) => n.id === id);
+      const found =
+        heroNewsFallback.find((n) => n.id === id) ||
+        topCategoryNews.find((n) => n.id === id) ||
+        pinnedTopNewsFetched.find((n) => n.id === id);
       if (found && !topNewsCandidates.some((n) => n.id === found.id)) {
         topNewsCandidates.push(found);
       }

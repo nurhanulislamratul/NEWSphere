@@ -1,89 +1,119 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import {
+  ArrowUp,
+  ArrowDown,
+  Star,
+  X,
+  Plus,
+  Save,
+  RotateCcw,
+  GripVertical,
+  Search,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
+import SafeImage from '@/components/safe-image';
 
 interface NewsItem {
   id: string;
   title: string;
   slug: string;
   featuredImage?: string | null;
-  category?: { name: string; slug: string };
+  category?: { id?: string; name: string; slug: string };
   publishedAt?: string | null;
+  isPinned?: boolean;
 }
 
 interface CategoryOption {
   id: string;
   name: string;
   slug: string;
+  parentId?: string | null;
 }
 
+const HOMEPAGE_CATEGORY_SLUGS = [
+  'bangladesh',
+  'khulnanchal',
+  'politics',
+  'international',
+  'economy',
+  'education',
+  'sports',
+  'entertainment',
+  'motamot',
+  'literature',
+];
+
+const toBn = (num: number | string) => {
+  const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+  return String(num).replace(/\d/g, (d) => bn[parseInt(d, 10)]);
+};
+
 export default function AdminReorderPage() {
-  const [selectedCategory, setSelectedCategory] = useState<string>('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('top_news');
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [newsList, setNewsList] = useState<NewsItem[]>([]);
+  const [poolNews, setPoolNews] = useState<NewsItem[]>([]);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
+  const [poolSearch, setPoolSearch] = useState<string>('');
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  // Manual sorting toggle
-  const [manualSorting, setManualSorting] = useState<'yes' | 'no'>('yes');
-  const [overrideOrderby, setOverrideOrderby] = useState<boolean>(false);
-
-  // Range controls
-  const [postRangeStart, setPostRangeStart] = useState<number>(1);
-  const [postRangeEnd, setPostRangeEnd] = useState<number>(20);
-  const [moveToRankInput, setMoveToRankInput] = useState<string>('');
-  const [selectedItems, setSelectedItems] = useState<string[]>([]);
-
-  // Drag state
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
-
-  // Fetch initial category list & initial news
-  useEffect(() => {
-    fetchCategoriesAndNews('');
-  }, []);
-
-  const fetchCategoriesAndNews = async (catSlug: string) => {
+  const fetchReorderData = async (catSlug: string) => {
     setLoading(true);
     setMessage(null);
     try {
-      const res = await fetch(`/api/reorder?category=${catSlug || 'top_news'}`);
+      const res = await fetch(`/api/reorder?category=${encodeURIComponent(catSlug)}`, {
+        cache: 'no-store',
+      });
       const data = await res.json();
-
       if (res.ok) {
         setCategories(data.categories || []);
         setNewsList(data.news || []);
-        if (data.isActive !== undefined) {
-          setManualSorting(data.isActive ? 'yes' : 'no');
-        } else {
-          setManualSorting('yes');
-        }
-        if (!selectedCategory && data.categories && data.categories.length > 0) {
-          // If no category explicitly selected yet, keep selectedCategory as passed or default
-          if (catSlug) {
-            setSelectedCategory(catSlug);
-          }
-        }
+        setPoolNews(data.poolNews || []);
+        setSavedIds(data.savedIds || []);
+        setHasUnsavedChanges(false);
       } else {
-        setMessage({ type: 'error', text: data.error || 'Failed to fetch categories' });
+        setMessage({ type: 'error', text: data.error || 'সংবাদ লোড করতে সমস্যা হয়েছে।' });
       }
-    } catch (err) {
-      setMessage({ type: 'error', text: 'Error connecting to server' });
+    } catch {
+      setMessage({ type: 'error', text: 'সার্ভারের সাথে সংযোগ করতে সমস্যা হয়েছে।' });
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCategoryChange = (catSlug: string) => {
-    setSelectedCategory(catSlug);
-    if (catSlug) {
-      fetchCategoriesAndNews(catSlug);
-    } else {
-      setNewsList([]);
-    }
+  useEffect(() => {
+    fetchReorderData(selectedCategory);
+  }, [selectedCategory]);
+
+  // Move up/down
+  const moveItem = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= newsList.length) return;
+    const updated = [...newsList];
+    const [moved] = updated.splice(index, 1);
+    updated.splice(target, 0, { ...moved, isPinned: true });
+    setNewsList(updated);
+    setHasUnsavedChanges(true);
   };
 
-  // Drag and Drop
+  // Move directly to #1 (Main Lead)
+  const makeLead = (index: number) => {
+    if (index === 0) return;
+    const updated = [...newsList];
+    const [moved] = updated.splice(index, 1);
+    updated.unshift({ ...moved, isPinned: true });
+    setNewsList(updated);
+    setHasUnsavedChanges(true);
+  };
+
+  // Drag & Drop handlers
   const handleDragStart = (e: React.DragEvent, index: number) => {
     setDraggedIndex(index);
     e.dataTransfer.effectAllowed = 'move';
@@ -92,58 +122,48 @@ export default function AdminReorderPage() {
   const handleDragOver = (e: React.DragEvent, index: number) => {
     e.preventDefault();
     if (draggedIndex === null || draggedIndex === index) return;
-
     const updated = [...newsList];
-    const draggedItem = updated[draggedIndex];
-    updated.splice(draggedIndex, 1);
-    updated.splice(index, 0, draggedItem);
-
+    const [moved] = updated.splice(draggedIndex, 1);
+    updated.splice(index, 0, { ...moved, isPinned: true });
     setDraggedIndex(index);
     setNewsList(updated);
+    setHasUnsavedChanges(true);
   };
 
   const handleDragEnd = () => {
     setDraggedIndex(null);
   };
 
-  // Item Selection
-  const toggleSelectItem = (id: string) => {
-    setSelectedItems((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+  // Top / Untop instant actions (for Top News mode)
+  const handleQuickTopAction = async (newsId: string, action: 'top' | 'untop' | 'make_lead') => {
+    setSaving(true);
+    setMessage(null);
+    try {
+      const res = await fetch('/api/reorder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category: 'top_news',
+          action,
+          newsId,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setMessage({ type: 'success', text: data.message });
+        await fetchReorderData('top_news');
+      } else {
+        setMessage({ type: 'error', text: data.error || 'অ্যাকশন ব্যর্থ হয়েছে।' });
+      }
+    } catch {
+      setMessage({ type: 'error', text: 'সার্ভারে সমস্যা হয়েছে।' });
+    } finally {
+      setSaving(false);
+    }
   };
 
-  // Move items to a specific rank
-  const handleMoveToRank = () => {
-    const targetRank = parseInt(moveToRankInput, 10);
-    if (isNaN(targetRank) || targetRank < 1 || targetRank > newsList.length) {
-      alert(`Please enter a valid rank between 1 and ${newsList.length}`);
-      return;
-    }
-
-    if (selectedItems.length === 0) {
-      alert('Please select one or multiple items to move by clicking on them.');
-      return;
-    }
-
-    const itemsToMove = newsList.filter((item) => selectedItems.includes(item.id));
-    const remainingItems = newsList.filter((item) => !selectedItems.includes(item.id));
-
-    const insertIndex = targetRank - 1;
-    const newOrder = [
-      ...remainingItems.slice(0, insertIndex),
-      ...itemsToMove,
-      ...remainingItems.slice(insertIndex),
-    ];
-
-    setNewsList(newOrder);
-    setMoveToRankInput('');
-    setSelectedItems([]);
-  };
-
-  // Save Order
+  // Save full manual order
   const handleSaveOrder = async () => {
-    if (!selectedCategory) return;
     setSaving(true);
     setMessage(null);
     try {
@@ -154,275 +174,396 @@ export default function AdminReorderPage() {
         body: JSON.stringify({
           category: selectedCategory,
           newsIds,
-          isActive: manualSorting === 'yes',
         }),
       });
-
       const data = await res.json();
       if (res.ok) {
-        setMessage({ type: 'success', text: data.message || 'News reordered successfully!' });
+        setMessage({ type: 'success', text: data.message || 'নতুন ক্রম সফলভাবে সেভ হয়েছে!' });
+        setHasUnsavedChanges(false);
+        await fetchReorderData(selectedCategory);
       } else {
-        setMessage({ type: 'error', text: data.error || 'Failed to save order' });
+        setMessage({ type: 'error', text: data.error || 'সেভ করতে সমস্যা হয়েছে।' });
       }
-    } catch (err) {
-      setMessage({ type: 'error', text: 'An error occurred while saving order.' });
+    } catch {
+      setMessage({ type: 'error', text: 'সার্ভারে সংযোগ করতে সমস্যা হয়েছে।' });
     } finally {
       setSaving(false);
     }
   };
 
-  // Reset Order
-  const handleResetOrder = () => {
-    if (confirm('Are you sure you want to reset order for this category? This cannot be undone!')) {
-      if (selectedCategory) {
-        fetchCategoriesAndNews(selectedCategory);
+  // Reset to chronological order
+  const handleResetOrder = async () => {
+    if (!confirm('এই সেকশনের ম্যানুয়াল ক্রম রিসেট করে সর্বশেষ সময় অনুযায়ী সাজাতে চান?')) return;
+    setSaving(true);
+    setMessage(null);
+    try {
+      const res = await fetch('/api/reorder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category: selectedCategory,
+          action: 'reset',
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setMessage({ type: 'success', text: data.message });
+        await fetchReorderData(selectedCategory);
+      } else {
+        setMessage({ type: 'error', text: data.error || 'রিসেট ব্যর্থ হয়েছে।' });
       }
+    } catch {
+      setMessage({ type: 'error', text: 'সার্ভারে সমস্যা হয়েছে।' });
+    } finally {
+      setSaving(false);
     }
   };
 
-  // Get name of selected category
-  const selectedCatObj = categories.find((c) => c.slug === selectedCategory);
-  const selectedCategoryName = selectedCatObj ? selectedCatObj.name : selectedCategory === 'top_news' ? 'টপ নিউজ (Top News)' : '';
+  const mainCategories = HOMEPAGE_CATEGORY_SLUGS
+    .map((slug) => categories.find((c) => c.slug === slug))
+    .filter(Boolean) as CategoryOption[];
+
+  const otherCategories = categories.filter(
+    (c) => !c.parentId && !HOMEPAGE_CATEGORY_SLUGS.includes(c.slug)
+  );
+
+  const isTopMode = selectedCategory === 'top_news';
+  const pinnedIdSet = new Set(savedIds);
+
+  const filteredPool = poolNews.filter((item) => {
+    if (!poolSearch.trim()) return true;
+    const q = poolSearch.toLowerCase().trim();
+    return (
+      item.title.toLowerCase().includes(q) ||
+      (item.category?.name || '').toLowerCase().includes(q)
+    );
+  });
 
   return (
-    <div className="min-h-screen bg-[#f1f1f1] text-[#2c3338] font-sans -m-4 sm:-m-6 lg:-m-8 p-6 sm:p-8">
-      <div className="max-w-6xl mx-auto space-y-6">
-        
-        {/* Page Title Header matching WordPress UI */}
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-normal text-[#1d2327] tracking-tight mb-2">
-            Manually rank your &quot;Posts&quot;
-          </h1>
-          <p className="text-sm text-[#50575e]">
-            Select a taxonomy to sort Posts.
-          </p>
-        </div>
+    <div className="min-h-screen bg-[#f4f6f9] text-[#1e293b] font-sans -m-4 sm:-m-6 lg:-m-8 p-4 sm:p-6 lg:p-8">
+      <div className="max-w-7xl mx-auto space-y-5">
+        {/* Header Bar */}
+        <div className="bg-white border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-2xs">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold text-[#031662] m-0">
+              নিউজ রিঅর্ডার ও Top / Untop ম্যানেজার
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1 m-0">
+              ড্র্যাগ করে অথবা ↑ / ↓ / লিড বাটন দিয়ে হোমপেজ ও ক্যাটাগরির নিউজ সাজান এবং সেভ করুন।
+            </p>
+          </div>
 
-        {/* Taxonomy / Category Dropdown Select */}
-        <div className="space-y-1 max-w-md">
-          <select
-            value={selectedCategory}
-            onChange={(e) => handleCategoryChange(e.target.value)}
-            className="w-full bg-white border border-[#8c8f94] rounded px-3 py-2 text-sm font-normal text-[#2c3338] focus:outline-none focus:border-[#2271b1] focus:ring-1 focus:ring-[#2271b1] shadow-inner"
-          >
-            <option value="">Select</option>
-            <option value="top_news">টপ নিউজ / Top News (Homepage Lead Grid)</option>
-            <option value="featured">ফিচার / Featured Section</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.slug}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
-          <p className="text-xs text-[#646970]">
-            Greyed-out categories contain too few posts and aren&apos;t available for sorting.
-          </p>
-        </div>
-
-        {/* Dynamic Controls area when a category is selected */}
-        {selectedCategory && (
-          <div className="space-y-6 pt-2">
-            
-            {/* Manual Sorting Toggle Options */}
-            <div className="bg-white border border-[#c3c4c7] p-5 rounded shadow-sm space-y-4">
-              <div>
-                <h3 className="text-sm font-semibold text-[#1d2327] mb-1">
-                  Use the manual sorting for this category?
-                </h3>
-                <p className="text-xs text-[#50575e]">
-                  This switches the manual sorting on the front-end on or off. You can switch it off and manually sort your posts below until the new order is ready and you can then proceed to switch this on to showcase the new order on the front-end.
-                </p>
-              </div>
-
-              <div className="space-y-2 text-xs text-[#2c3338]">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="manualSorting"
-                    value="yes"
-                    checked={manualSorting === 'yes'}
-                    onChange={() => setManualSorting('yes')}
-                    className="text-[#2271b1] focus:ring-[#2271b1]"
-                  />
-                  <span>Yes</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="manualSorting"
-                    value="no"
-                    checked={manualSorting === 'no'}
-                    onChange={() => setManualSorting('no')}
-                    className="text-[#2271b1] focus:ring-[#2271b1]"
-                  />
-                  <span>No</span>
-                </label>
-              </div>
-
-              <div className="pt-1">
-                <label className="flex items-center gap-2 text-xs text-[#50575e] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={overrideOrderby}
-                    onChange={(e) => setOverrideOrderby(e.target.checked)}
-                    className="rounded border-[#8c8f94] text-[#2271b1] focus:ring-[#2271b1]"
-                  />
-                  <span>Override &apos;orderby&apos; query attribute</span>
-                </label>
-              </div>
-
-              <p className="text-xs text-[#646970]">
-                Caution: Overriding &apos;orderby&apos; query attribute can have important consequences on WooCommerce listings where themes can display products ranked on various parameters such as price. This option overrides all other sortings, read <a href="#" className="text-[#2271b1] underline">FAQ #10</a> to see how to gain a finer control over this.
-              </p>
-            </div>
-
-            {/* Reset Order Box */}
-            <div className="bg-white border border-[#c3c4c7] p-5 rounded shadow-sm space-y-3">
-              <h3 className="text-sm font-semibold text-[#1d2327]">Reset the order!</h3>
-              <label className="flex items-center gap-2 text-xs text-[#50575e] cursor-pointer">
-                <input type="checkbox" className="rounded border-[#8c8f94]" />
-                <span>reset order for all posts, <strong>careful</strong>, this cannot be undone!</span>
-              </label>
-              <div>
-                <button
-                  type="button"
-                  onClick={handleResetOrder}
-                  className="px-3 py-1.5 bg-[#f6f7f7] text-[#2271b1] border border-[#2271b1] hover:bg-[#f0f0f1] text-xs font-normal rounded transition"
-                >
-                  Reset order
-                </button>
-              </div>
-            </div>
-
-            {/* Toast Notifications */}
-            {message && (
-              <div
-                className={`p-3 rounded border text-xs font-semibold ${
-                  message.type === 'success'
-                    ? 'bg-[#d1e7dd] text-[#0f5132] border-[#badbcc]'
-                    : 'bg-[#f8d7da] text-[#842029] border-[#f5c2c7]'
-                }`}
-              >
-                {message.text}
-              </div>
-            )}
-
-            {/* Grid of Posts Section */}
-            <div className="space-y-3">
-              <h2 className="text-base font-semibold text-[#1d2327]">
-                Grid of Posts, classified as <span className="font-bold">{selectedCategoryName}</span>:
-              </h2>
-
-              {/* Toolbar Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[#50575e] bg-white p-3 border border-[#c3c4c7] rounded">
-                <div className="flex items-center gap-2">
-                  <span>Post range:</span>
-                  <input
-                    type="number"
-                    value={postRangeStart}
-                    onChange={(e) => setPostRangeStart(Number(e.target.value))}
-                    className="w-12 border border-[#8c8f94] rounded px-2 py-1 text-center text-xs"
-                  />
-                  <span>—</span>
-                  <input
-                    type="number"
-                    value={postRangeEnd}
-                    onChange={(e) => setPostRangeEnd(Number(e.target.value))}
-                    className="w-12 border border-[#8c8f94] rounded px-2 py-1 text-center text-xs"
-                  />
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span>Move items to rank:</span>
-                  <input
-                    type="text"
-                    value={moveToRankInput}
-                    onChange={(e) => setMoveToRankInput(e.target.value)}
-                    placeholder="e.g. 1"
-                    className="w-16 border border-[#8c8f94] rounded px-2 py-1 text-center text-xs"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleMoveToRank}
-                    className="px-3 py-1 bg-[#2271b1] hover:bg-[#135e96] text-white font-medium rounded text-xs transition"
-                  >
-                    Apply Rank
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleSaveOrder}
-                  disabled={saving}
-                  className="px-4 py-1.5 bg-[#2271b1] hover:bg-[#135e96] text-white font-bold rounded text-xs transition ml-auto disabled:opacity-50"
-                >
-                  {saving ? 'Saving...' : 'Save Reorder'}
-                </button>
-              </div>
-
-              <p className="text-xs italic text-[#646970]">
-                Select single/multiple items to move out of the current displayed range and insert towards the beginning or end of your list by selecting a suitable rank. Drag items to reposition manually.
-              </p>
-
-              {/* Grid Layout Container (7 Columns on large screens matching WP plugin image 2) */}
-              {loading ? (
-                <div className="bg-white border border-[#c3c4c7] p-12 text-center text-sm text-[#50575e]">
-                  Loading category posts...
-                </div>
-              ) : newsList.length === 0 ? (
-                <div className="bg-white border border-[#c3c4c7] p-12 text-center text-sm text-[#50575e]">
-                  No published posts found in this category.
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2.5 pt-2">
-                  {newsList.map((item, index) => {
-                    const isSelected = selectedItems.includes(item.id);
-                    return (
-                      <div
-                        key={item.id}
-                        draggable
-                        onDragStart={(e) => handleDragStart(e, index)}
-                        onDragOver={(e) => handleDragOver(e, index)}
-                        onDragEnd={handleDragEnd}
-                        onClick={() => toggleSelectItem(item.id)}
-                        className={`group relative bg-[#3b4b6b] border border-[#2c3852] cursor-grab active:cursor-grabbing select-none transition-all flex flex-col justify-between aspect-[3/4] overflow-hidden ${
-                          isSelected ? 'ring-4 ring-[#2271b1] scale-[1.02]' : 'hover:border-blue-400'
-                        }`}
-                      >
-                        {/* Thumbnail Image Container */}
-                        <div className="w-full h-full relative bg-[#2a364f]">
-                          {item.featuredImage ? (
-                            <img
-                              src={item.featuredImage}
-                              alt={item.title}
-                              className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-slate-400 text-xs">
-                              No Image
-                            </div>
-                          )}
-                          <div className="absolute top-1 left-1 bg-black/60 text-white font-mono text-[9px] px-1.5 py-0.5 rounded">
-                            #{index + 1}
-                          </div>
-                        </div>
-
-                        {/* Title Overlay Banner (Dark Blue Bottom Block matching image 2) */}
-                        <div className="bg-[#2d3a54] text-white p-1.5 w-full border-t border-[#3b4b6b]">
-                          <p className="text-[10px] leading-tight line-clamp-3 font-semibold text-center text-slate-100">
-                            {item.title}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="bg-white border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#0693FF] min-w-[240px]"
+            >
+              <option value="top_news">★ টপ নিউজ (হোমপেজ লিড + ৯টি)</option>
+              <optgroup label="হোমপেজ ক্যাটাগরি">
+                {mainCategories.map((cat) => (
+                  <option key={cat.id} value={cat.slug}>
+                    {cat.name}
+                  </option>
+                ))}
+              </optgroup>
+              {otherCategories.length > 0 && (
+                <optgroup label="অন্যান্য ক্যাটাগরি">
+                  {otherCategories.map((cat) => (
+                    <option key={cat.id} value={cat.slug}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </optgroup>
               )}
-            </div>
+            </select>
 
+            <button
+              type="button"
+              onClick={handleResetOrder}
+              disabled={saving || loading}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition disabled:opacity-50"
+            >
+              <RotateCcw size={15} />
+              <span>রিসেট</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSaveOrder}
+              disabled={saving || loading || newsList.length === 0}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 text-white text-xs sm:text-sm font-bold transition disabled:opacity-50 ${
+                hasUnsavedChanges
+                  ? 'bg-[#e60023] hover:bg-red-700 animate-pulse'
+                  : 'bg-[#031662] hover:bg-[#0565d6]'
+              }`}
+            >
+              <Save size={15} />
+              <span>{saving ? 'সেভ হচ্ছে...' : hasUnsavedChanges ? 'পরিবর্তন সেভ করুন' : 'সেভ করুন'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Status Toast */}
+        {message && (
+          <div
+            className={`px-4 py-3 border text-sm font-semibold flex items-center gap-2 ${
+              message.type === 'success'
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                : 'bg-red-50 text-red-800 border-red-200'
+            }`}
+          >
+            {message.type === 'success' ? <CheckCircle2 size={17} /> : <AlertCircle size={17} />}
+            <span>{message.text}</span>
           </div>
         )}
 
+        {/* Active Ordered List */}
+        <div className="bg-white border border-slate-200 shadow-2xs">
+          <div className="bg-gradient-to-r from-[#031662] via-[#043096] to-[#0565d6] text-white px-4 py-2.5 flex items-center justify-between">
+            <span className="font-bold text-sm sm:text-base">
+              {isTopMode
+                ? `বর্তমান টপ ১০ নিউজ (পিন করা: ${toBn(savedIds.length)}টি)`
+                : `ক্যাটাগরি ক্রম (মোট ${toBn(newsList.length)}টি — প্রথম ৫টি হোমপেজে দেখায়)`}
+            </span>
+            {hasUnsavedChanges && (
+              <span className="text-xs bg-amber-400 text-slate-950 font-bold px-2 py-0.5">
+                সেভ করা হয়নি
+              </span>
+            )}
+          </div>
+
+          {loading ? (
+            <div className="p-10 text-center text-sm text-slate-500">লোড হচ্ছে...</div>
+          ) : newsList.length === 0 ? (
+            <div className="p-10 text-center text-sm text-slate-500">
+              এই ক্যাটাগরিতে কোনো প্রকাশিত সংবাদ পাওয়া যায়নি।
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-200">
+              {newsList.map((item, index) => {
+                const isLead = index === 0;
+                const isPinned = isTopMode ? pinnedIdSet.has(item.id) || item.isPinned : item.isPinned;
+                return (
+                  <div
+                    key={item.id}
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, index)}
+                    onDragOver={(e) => handleDragOver(e, index)}
+                    onDragEnd={handleDragEnd}
+                    className={`p-3 flex flex-col sm:flex-row sm:items-center gap-3 transition cursor-grab active:cursor-grabbing ${
+                      draggedIndex === index
+                        ? 'bg-blue-50 ring-2 ring-[#0693FF]'
+                        : isLead
+                          ? 'bg-red-50/40'
+                          : 'hover:bg-slate-50'
+                    }`}
+                  >
+                    {/* Left: Drag Handle + Rank + Thumbnail + Title */}
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <GripVertical size={18} className="text-slate-400 shrink-0 hidden sm:block" />
+
+                      <div
+                        className={`w-10 h-10 shrink-0 flex flex-col items-center justify-center font-bold text-xs ${
+                          isLead
+                            ? 'bg-[#e60023] text-white'
+                            : index < 5 || isTopMode
+                              ? 'bg-[#031662] text-white'
+                              : 'bg-slate-200 text-slate-700'
+                        }`}
+                      >
+                        <span>#{toBn(index + 1)}</span>
+                        {isLead && <span className="text-[9px] leading-none">লিড</span>}
+                      </div>
+
+                      <div className="w-20 h-12 shrink-0 bg-slate-100 overflow-hidden border border-slate-200">
+                        <SafeImage
+                          src={item.featuredImage}
+                          alt={item.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                          {item.category?.name && (
+                            <span className="text-[11px] bg-slate-100 text-slate-700 border border-slate-200 px-1.5 py-0.5 font-semibold">
+                              {item.category.name}
+                            </span>
+                          )}
+                          {isTopMode && (
+                            <span
+                              className={`text-[10px] font-bold px-1.5 py-0.5 ${
+                                isPinned
+                                  ? 'bg-blue-100 text-[#031662] border border-blue-200'
+                                  : 'bg-slate-100 text-slate-500'
+                              }`}
+                            >
+                              {isPinned ? 'TOP (পিন করা)' : 'AUTO (সর্বশেষ)'}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm sm:text-[15px] font-semibold text-slate-900 leading-snug m-0 break-words">
+                          {item.title}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Right: Controls (Up / Down / Make Lead / Untop) */}
+                    <div className="flex items-center justify-end gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => moveItem(index, -1)}
+                        disabled={index === 0}
+                        title="উপরে তুলুন"
+                        className="p-1.5 border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-30 text-slate-700 transition"
+                      >
+                        <ArrowUp size={15} />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => moveItem(index, 1)}
+                        disabled={index === newsList.length - 1}
+                        title="নিচে নামান"
+                        className="p-1.5 border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-30 text-slate-700 transition"
+                      >
+                        <ArrowDown size={15} />
+                      </button>
+
+                      {!isLead && (
+                        <button
+                          type="button"
+                          onClick={() => makeLead(index)}
+                          title="১ নম্বর লিড করুন"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition"
+                        >
+                          <Star size={13} />
+                          <span>লিড</span>
+                        </button>
+                      )}
+
+                      {isTopMode && pinnedIdSet.has(item.id) && (
+                        <button
+                          type="button"
+                          onClick={() => handleQuickTopAction(item.id, 'untop')}
+                          disabled={saving}
+                          title="টপ নিউজ থেকে সরান (Untop)"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-red-300 bg-red-50 hover:bg-red-600 hover:text-white text-red-700 text-xs font-bold transition"
+                        >
+                          <X size={13} />
+                          <span>Untop</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* All Published News Pool — Instant Top / Untop / Make Lead (Top News Mode) */}
+        {isTopMode && (
+          <div className="bg-white border border-slate-200 shadow-2xs">
+            <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-[#031662] m-0">
+                  সব প্রকাশিত সংবাদ থেকে Top / Untop করুন
+                </h2>
+                <p className="text-xs text-slate-500 m-0 mt-0.5">
+                  যেকোনো সংবাদ খুঁজে ১ ক্লিকে টপ নিউজে যোগ (Top), প্রধান লিড অথবা টপ থেকে সরিয়ে (Untop) দিন।
+                </p>
+              </div>
+              <div className="relative w-full sm:w-72">
+                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={poolSearch}
+                  onChange={(e) => setPoolSearch(e.target.value)}
+                  placeholder="শিরোনাম বা ক্যাটাগরি খুঁজুন..."
+                  className="w-full pl-9 pr-3 py-2 border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#0693FF]"
+                />
+              </div>
+            </div>
+
+            <div className="max-h-[460px] overflow-y-auto divide-y divide-slate-100">
+              {filteredPool.map((item) => {
+                const isAlreadyTop = pinnedIdSet.has(item.id);
+                const rankIndex = savedIds.indexOf(item.id);
+                return (
+                  <div
+                    key={`pool-${item.id}`}
+                    className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-slate-50"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-16 h-10 shrink-0 bg-slate-100 overflow-hidden border border-slate-200">
+                        <SafeImage
+                          src={item.featuredImage}
+                          alt={item.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          {item.category?.name && (
+                            <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5">
+                              {item.category.name}
+                            </span>
+                          )}
+                          {isAlreadyTop && (
+                            <span className="text-[10px] font-bold bg-[#031662] text-white px-1.5 py-0.5">
+                              TOP #{toBn(rankIndex + 1)}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm font-medium text-slate-800 m-0 mt-0.5 break-words">
+                          {item.title}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0 justify-end">
+                      {rankIndex !== 0 && (
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => handleQuickTopAction(item.id, 'make_lead')}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition"
+                        >
+                          <Star size={12} />
+                          <span>লিড (#১)</span>
+                        </button>
+                      )}
+
+                      {isAlreadyTop ? (
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => handleQuickTopAction(item.id, 'untop')}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 border border-red-300 bg-red-50 hover:bg-red-600 hover:text-white text-red-700 text-xs font-bold transition"
+                        >
+                          <X size={12} />
+                          <span>Untop</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => handleQuickTopAction(item.id, 'top')}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#0565d6] bg-[#031662] hover:bg-[#0565d6] text-white text-xs font-bold transition"
+                        >
+                          <Plus size={12} />
+                          <span>Top করুন</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

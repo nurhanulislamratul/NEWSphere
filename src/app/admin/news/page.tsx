@@ -74,6 +74,8 @@ export default function NewsManagementList() {
   const [bulkAction, setBulkAction] = useState('');
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
+  const [topNewsIds, setTopNewsIds] = useState<string[]>([]);
+  const [topActionId, setTopActionId] = useState<string | null>(null);
 
   // Quick Edit Modal State
   const [quickEditItem, setQuickEditItem] = useState<NewsItem | null>(null);
@@ -88,6 +90,18 @@ export default function NewsManagementList() {
 
   const limit = 15;
 
+  const fetchTopNewsIds = async () => {
+    try {
+      const res = await fetch('/api/reorder?category=top_news', { cache: 'no-store' });
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.savedIds)) {
+        setTopNewsIds(data.savedIds);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   useEffect(() => {
     fetch('/api/categories')
       .then((res) => res.json())
@@ -95,6 +109,7 @@ export default function NewsManagementList() {
         if (Array.isArray(data)) setCategories(data);
       })
       .catch((err) => console.error(err));
+    fetchTopNewsIds();
   }, []);
 
   const fetchNewsList = async () => {
@@ -139,32 +154,41 @@ export default function NewsManagementList() {
     setPage(1);
   };
 
-  const handleSetMainLead = async (newsItem: NewsItem) => {
-    if (!confirm(`"${newsItem.title}" কে হোমপেজের প্রধান সংবাদ (MAIN LEAD) করতে চান?`)) return;
+  const handleTopAction = async (
+    newsItem: NewsItem,
+    action: 'top' | 'untop' | 'make_lead'
+  ) => {
+    if (action !== 'untop' && newsItem.status !== 'PUBLISHED') {
+      alert('শুধুমাত্র প্রকাশিত (Published) সংবাদই Top বা Lead করা যাবে।');
+      return;
+    }
+
+    setTopActionId(newsItem.id);
     try {
-      const resFetch = await fetch('/api/reorder?category=top_news');
-      const dataFetch = await resFetch.json();
-      const currentList: NewsItem[] = dataFetch.news || [];
-
-      const filtered = currentList.filter((n) => n.id !== newsItem.id);
-      const updatedNewsIds = [newsItem.id, ...filtered.map((n) => n.id)];
-
-      const resSave = await fetch('/api/reorder', {
+      const res = await fetch('/api/reorder', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           category: 'top_news',
-          newsIds: updatedNewsIds,
+          action,
+          newsId: newsItem.id,
         }),
       });
+      const data = await res.json();
 
-      if (resSave.ok) {
-        alert(`"${newsItem.title}" সফলভাবে হোমপেজের প্রধান সংবাদ হিসেব সেট করা হয়েছে!`);
+      if (res.ok) {
+        if (Array.isArray(data.savedIds)) {
+          setTopNewsIds(data.savedIds);
+        } else {
+          await fetchTopNewsIds();
+        }
       } else {
-        alert('মেন লিড সেট করতে সমস্যা হয়েছে');
+        alert(data.error || 'অপারেশন সম্পন্ন করতে সমস্যা হয়েছে।');
       }
-    } catch (err) {
+    } catch {
       alert('সার্ভারে সমস্যা হয়েছে');
+    } finally {
+      setTopActionId(null);
     }
   };
 
@@ -632,58 +656,108 @@ export default function NewsManagementList() {
 
                       {/* Title & Row Actions */}
                       <td className="p-2 align-top space-y-1">
-                        <Link
-                          href={`/admin/news/${item.id}/edit`}
-                          className="font-bold text-[#2271b1] hover:text-[#135e96] text-[13px] block leading-snug"
-                        >
-                          {item.title}
-                        </Link>
+                        {(() => {
+                          const topIdx = topNewsIds.indexOf(item.id);
+                          const isTop = topIdx !== -1;
+                          const isLead = topIdx === 0;
+                          const isBusy = topActionId === item.id;
+                          return (
+                            <>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {isLead ? (
+                                  <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold bg-amber-500 text-white rounded-[2px]">
+                                    ★ লিড (#১)
+                                  </span>
+                                ) : isTop ? (
+                                  <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold bg-[#031662] text-white rounded-[2px]">
+                                    TOP #{toBn(topIdx + 1)}
+                                  </span>
+                                ) : null}
+                                <Link
+                                  href={`/admin/news/${item.id}/edit`}
+                                  className="font-bold text-[#2271b1] hover:text-[#135e96] text-[13px] leading-snug"
+                                >
+                                  {item.title}
+                                </Link>
+                              </div>
 
-                        {/* WordPress Row Action Links on Hover / Always visible on mobile */}
-                        <div
-                          className={`flex flex-wrap items-center gap-1.5 text-[11px] text-[#a7aaad] transition-opacity ${
-                            isHovered ? 'opacity-100' : 'opacity-100 md:opacity-0 group-hover:opacity-100'
-                          }`}
-                        >
-                          <Link
-                            href={`/admin/news/${item.id}/edit`}
-                            className="text-[#2271b1] hover:text-[#135e96]"
-                          >
-                            Edit
-                          </Link>
-                          <span>|</span>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenQuickEdit(item)}
-                            className="text-[#2271b1] hover:text-[#135e96]"
-                          >
-                            Quick Edit
-                          </button>
-                          <span>|</span>
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(item.id)}
-                            className="text-[#b32d2e] hover:text-[#8a2424]"
-                          >
-                            Trash
-                          </button>
-                          <span>|</span>
-                          <Link
-                            href={`/${item.category?.slug || 'news'}/${item.id}`}
-                            target="_blank"
-                            className="text-[#2271b1] hover:text-[#135e96]"
-                          >
-                            View
-                          </Link>
-                          <span>|</span>
-                          <button
-                            type="button"
-                            onClick={() => handleSetMainLead(item)}
-                            className="text-[#d69e2e] font-bold hover:underline flex items-center gap-0.5"
-                          >
-                            ⭐ Main Lead
-                          </button>
-                        </div>
+                              {/* WordPress Row Action Links on Hover / Always visible on mobile */}
+                              <div
+                                className={`flex flex-wrap items-center gap-1.5 text-[11px] text-[#a7aaad] transition-opacity ${
+                                  isHovered || isTop ? 'opacity-100' : 'opacity-100 md:opacity-0 group-hover:opacity-100'
+                                }`}
+                              >
+                                <Link
+                                  href={`/admin/news/${item.id}/edit`}
+                                  className="text-[#2271b1] hover:text-[#135e96]"
+                                >
+                                  Edit
+                                </Link>
+                                <span>|</span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenQuickEdit(item)}
+                                  className="text-[#2271b1] hover:text-[#135e96]"
+                                >
+                                  Quick Edit
+                                </button>
+                                <span>|</span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(item.id)}
+                                  className="text-[#b32d2e] hover:text-[#8a2424]"
+                                >
+                                  Trash
+                                </button>
+                                <span>|</span>
+                                <Link
+                                  href={`/${item.category?.slug || 'news'}/${item.id}`}
+                                  target="_blank"
+                                  className="text-[#2271b1] hover:text-[#135e96]"
+                                >
+                                  View
+                                </Link>
+                                {item.status === 'PUBLISHED' && (
+                                  <>
+                                    <span>|</span>
+                                    {isTop ? (
+                                      <button
+                                        type="button"
+                                        disabled={isBusy}
+                                        onClick={() => handleTopAction(item, 'untop')}
+                                        className="text-red-600 font-bold hover:underline disabled:opacity-50"
+                                      >
+                                        {isBusy ? '...' : '✕ Untop'}
+                                      </button>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        disabled={isBusy}
+                                        onClick={() => handleTopAction(item, 'top')}
+                                        className="text-[#031662] font-bold hover:underline disabled:opacity-50"
+                                      >
+                                        {isBusy ? '...' : '📌 Top করুন'}
+                                      </button>
+                                    )}
+                                    {!isLead && (
+                                      <>
+                                        <span>|</span>
+                                        <button
+                                          type="button"
+                                          disabled={isBusy}
+                                          onClick={() => handleTopAction(item, 'make_lead')}
+                                          className="text-[#d69e2e] font-bold hover:underline disabled:opacity-50"
+                                        >
+                                          ⭐ লিড (#১)
+                                        </button>
+                                      </>
+                                    )}
+                                  </>
+                                )}
+                              </div>
+                            </>
+                          );
+                        })()}
                       </td>
 
                       {/* Secondary Title */}

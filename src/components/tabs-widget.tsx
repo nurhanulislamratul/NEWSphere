@@ -30,11 +30,13 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
         const res = await fetch('/api/public/latest-news', { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          if (data.latest && data.latest.length > 0) {
-            setLatestList(data.latest);
-          }
-          if (data.popular && data.popular.length > 0) {
-            setPopularList(data.popular);
+          if (data.ok !== false) {
+            if (Array.isArray(data.latest)) {
+              setLatestList(data.latest);
+            }
+            if (Array.isArray(data.popular)) {
+              setPopularList(data.popular);
+            }
           }
         }
       } catch {

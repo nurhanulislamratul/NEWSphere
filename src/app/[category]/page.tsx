@@ -10,7 +10,8 @@ import AppPromoBanner from '@/components/app-promo-banner';
 import Link from 'next/link';
 import { getReporterTitle } from '@/lib/reporter-helper';
 
-export const revalidate = 60; // Cache for 60 seconds (ISR)
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 interface CategoryPageProps {
   params: {

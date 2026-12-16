@@ -32,9 +32,12 @@ export async function GET() {
       select: listSelect,
     });
 
-    return NextResponse.json({ latest, popular });
+    return NextResponse.json(
+      { ok: true, latest, popular },
+      { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+    );
   } catch (error) {
     console.error('Error in public latest news endpoint:', error);
-    return NextResponse.json({ latest: [], popular: [] }, { status: 200 });
+    return NextResponse.json({ ok: false, latest: [], popular: [] }, { status: 200 });
   }
 }

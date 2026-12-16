@@ -226,7 +226,8 @@ export async function PUT(
 
     // Revalidate paths on edit
     try {
-      const cat = await prisma.category.findUnique({ where: { id: categoryId } });
+      revalidatePath('/', 'layout');
+      const cat = await prisma.category.findUnique({ where: { id: resolvedCategoryId } });
       revalidatePath('/');
       if (cat) {
         revalidatePath(`/${cat.slug}`);
@@ -289,16 +290,45 @@ export async function DELETE(
       }
     }
 
+    await prisma.newsTag.deleteMany({ where: { newsId: id } });
+    await prisma.comment.deleteMany({ where: { newsId: id } });
     await prisma.news.delete({
       where: { id },
     });
 
-    // Revalidate paths on delete
+    // Clean deleted news ID from Top News / Category Reorder / Special Topics
     try {
-      const cat = await prisma.category.findUnique({ where: { id: existingNews.categoryId } });
+      const topics = await prisma.specialTopic.findMany({
+        select: { id: true, newsIds: true },
+      });
+      for (const topic of topics) {
+        if (!topic.newsIds || topic.id === 'custom_breaking_ticker') continue;
+        try {
+          const parsed = JSON.parse(topic.newsIds);
+          if (Array.isArray(parsed) && parsed.includes(id)) {
+            const cleaned = parsed.filter((nid: string) => nid !== id);
+            await prisma.specialTopic.update({
+              where: { id: topic.id },
+              data: { newsIds: JSON.stringify(cleaned) },
+            });
+          }
+        } catch {
+          // Ignore non-JSON topic data
+        }
+      }
+    } catch (err) {
+      console.error('Cleanup specialTopic refs on delete error:', err);
+    }
+
+    // Revalidate entire site layout + specific paths immediately
+    try {
+      revalidatePath('/', 'layout');
       revalidatePath('/');
+      const cat = await prisma.category.findUnique({ where: { id: existingNews.categoryId } });
       if (cat) {
         revalidatePath(`/${cat.slug}`);
+        revalidatePath(`/${cat.slug}/${existingNews.id}`);
+        revalidatePath(`/${cat.slug}/${existingNews.slug}-${existingNews.id}`);
         if (existingNews.subCategoryId) {
           const sub = await prisma.category.findUnique({ where: { id: existingNews.subCategoryId } });
           if (sub) {
@@ -362,6 +392,7 @@ export async function PATCH(
     });
 
     try {
+      revalidatePath('/', 'layout');
       revalidatePath('/');
       if (existingNews.categoryId) {
         const cat = await prisma.category.findUnique({ where: { id: existingNews.categoryId } });

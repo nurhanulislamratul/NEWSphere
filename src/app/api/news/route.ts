@@ -269,7 +269,8 @@ export async function POST(req: Request) {
     // Revalidate on-demand if published
     if (finalStatus === 'PUBLISHED') {
       try {
-        const cat = await prisma.category.findUnique({ where: { id: categoryId } });
+        revalidatePath('/', 'layout');
+        const cat = await prisma.category.findUnique({ where: { id: resolvedCategoryId } });
         revalidatePath('/');
         if (cat && cat.slug) {
           const catPath = cat.slug.startsWith('/') ? cat.slug : `/${cat.slug}`;
@@ -363,6 +364,32 @@ export async function DELETE(req: Request) {
     await prisma.comment.deleteMany({ where: { newsId: { in: targetIds } } });
     const result = await prisma.news.deleteMany({ where: { id: { in: targetIds } } });
 
+    // Clean deleted news IDs from Top News / Category Reorder / Special Topics
+    try {
+      const deletedSet = new Set(targetIds);
+      const topics = await prisma.specialTopic.findMany({
+        select: { id: true, newsIds: true },
+      });
+      for (const topic of topics) {
+        if (!topic.newsIds || topic.id === 'custom_breaking_ticker') continue;
+        try {
+          const parsed = JSON.parse(topic.newsIds);
+          if (Array.isArray(parsed) && parsed.some((nid: string) => deletedSet.has(nid))) {
+            const cleaned = parsed.filter((nid: string) => !deletedSet.has(nid));
+            await prisma.specialTopic.update({
+              where: { id: topic.id },
+              data: { newsIds: JSON.stringify(cleaned) },
+            });
+          }
+        } catch {
+          // Ignore non-JSON topic data
+        }
+      }
+    } catch (err) {
+      console.error('Cleanup specialTopic refs on bulk delete error:', err);
+    }
+
+    revalidatePath('/', 'layout');
     revalidatePath('/');
     return NextResponse.json({ deletedCount: result.count });
   } catch (error) {

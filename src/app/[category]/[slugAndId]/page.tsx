@@ -17,7 +17,8 @@ import { Metadata } from 'next';
 import { getReporterTitle } from '@/lib/reporter-helper';
 import CategoryPage from '../page';
 
-export const revalidate = 300; // Cache news details for 5 minutes for super fast loading
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 interface RouteProps {
   params: {

@@ -8,7 +8,8 @@ import { getReporterTitle } from '@/lib/reporter-helper';
 import SafeImage from '@/components/safe-image';
 import Link from 'next/link';
 
-export const revalidate = 60; // 60 seconds (ISR)
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 interface TopicPageProps {
   params: {
