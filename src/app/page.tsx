@@ -29,10 +29,12 @@ type HomeSnapshot = {
 const globalHomeCache = globalThis as unknown as { __newsphereHomeSnapshot?: HomeSnapshot };
 
 async function queryWithRetry<T>(fn: () => Promise<T>): Promise<T> {
+  const start = Date.now();
   try {
     return await fn();
   } catch (err) {
-    // One quick retry for transient MongoDB Atlas cold-start / socket blips
+    // Only retry quick transient blips; don't double-wait after a full timeout
+    if (Date.now() - start > 3000) throw err;
     await new Promise((r) => setTimeout(r, 250));
     return await fn();
   }
