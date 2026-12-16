@@ -73,6 +73,30 @@ export default function MediaModal({
   // Insert from URL state
   const [customUrlInput, setCustomUrlInput] = useState('');
 
+  // Fetch all media items whenever the modal opens
+  const fetchMediaLibrary = async () => {
+    setLoadingMediaList(true);
+    try {
+      const res = await fetch('/api/media', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setMediaList(data);
+        }
+      }
+    } catch (e) {
+      console.error('Failed to load Media Library:', e);
+    } finally {
+      setLoadingMediaList(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchMediaLibrary();
+    }
+  }, [isOpen]);
+
   // Image Editor State
   const [isEditingImage, setIsEditingImage] = useState(false);
   const [rotation, setRotation] = useState(0); // 0, 90, 180, 270
@@ -330,10 +354,16 @@ export default function MediaModal({
   const filteredList = mediaList.filter((item) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase().trim();
+    let decodedUrl = item.url;
+    try {
+      decodedUrl = decodeURIComponent(item.url);
+    } catch {
+      decodedUrl = item.url;
+    }
     return (
-      item.name.toLowerCase().includes(q) ||
+      (item.name || '').toLowerCase().includes(q) ||
       item.url.toLowerCase().includes(q) ||
-      decodeURIComponent(item.url).toLowerCase().includes(q)
+      decodedUrl.toLowerCase().includes(q)
     );
   });
 

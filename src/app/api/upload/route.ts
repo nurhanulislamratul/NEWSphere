@@ -4,6 +4,7 @@ import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
 
 // Configure ImageKit if private key exists
 const isImageKitConfigured = !!process.env.IMAGEKIT_PRIVATE_KEY;
@@ -14,6 +15,40 @@ if (isImageKitConfigured) {
   imagekit = new ImageKit({
     privateKey: process.env.IMAGEKIT_PRIVATE_KEY!,
   });
+}
+
+async function saveToMediaLibrary(record: {
+  url: string;
+  name: string;
+  mimeType: string;
+  size: number;
+}) {
+  try {
+    // Avoid storing overly large data URLs (> 4 MB) that could bloat MongoDB responses
+    if (record.url.startsWith('data:') && record.url.length > 4 * 1024 * 1024) {
+      return;
+    }
+    await prisma.$runCommandRaw({
+      update: 'MediaLibrary',
+      updates: [
+        {
+          q: { url: record.url },
+          u: {
+            $set: {
+              url: record.url,
+              name: record.name,
+              mimeType: record.mimeType,
+              size: record.size,
+              createdAt: { $date: new Date().toISOString() },
+            },
+          },
+          upsert: true,
+        },
+      ],
+    });
+  } catch (err) {
+    console.error('Failed to record uploaded media in MediaLibrary:', err);
+  }
 }
 
 export async function POST(req: Request) {
@@ -36,6 +71,7 @@ export async function POST(req: Request) {
     const ext = path.extname(file.name) || '.jpg';
     const cleanName = path.basename(file.name, ext).replace(/[^a-zA-Z0-9]/g, '_');
     const filename = `${Date.now()}-${cleanName || 'upload'}${ext.toLowerCase()}`;
+    const mimeType = file.type || 'image/jpeg';
 
     // 1. If ImageKit is configured, upload to ImageKit.io
     if (isImageKitConfigured && imagekit) {
@@ -48,6 +84,12 @@ export async function POST(req: Request) {
         });
 
         if (uploadResult && uploadResult.url) {
+          await saveToMediaLibrary({
+            url: uploadResult.url,
+            name: file.name || filename,
+            mimeType,
+            size: buffer.length,
+          });
           return NextResponse.json({ url: uploadResult.url });
         }
       } catch (err) {
@@ -62,14 +104,28 @@ export async function POST(req: Request) {
       const filePath = path.join(uploadDir, filename);
       await writeFile(filePath, buffer);
 
-      return NextResponse.json({ url: `/uploads/${filename}` });
+      const localUrl = `/uploads/${filename}`;
+      await saveToMediaLibrary({
+        url: localUrl,
+        name: file.name || filename,
+        mimeType,
+        size: buffer.length,
+      });
+
+      return NextResponse.json({ url: localUrl });
     } catch (localErr) {
       console.error('Local file write error, falling back to Base64 Data URL:', localErr);
-      
+
       // 3. Fallback to Data URL if local file system is read-only (e.g. Vercel) or fails
-      const mimeType = file.type || 'image/jpeg';
       const base64Data = buffer.toString('base64');
       const dataUrl = `data:${mimeType};base64,${base64Data}`;
+
+      await saveToMediaLibrary({
+        url: dataUrl,
+        name: file.name || filename,
+        mimeType,
+        size: buffer.length,
+      });
 
       return NextResponse.json({ url: dataUrl });
     }
@@ -78,4 +134,3 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'ফাইল আপলোড করতে সমস্যা হয়েছে।' }, { status: 500 });
   }
 }
-
