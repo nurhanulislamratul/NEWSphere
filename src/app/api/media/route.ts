@@ -84,20 +84,45 @@ export async function GET() {
       }
     };
 
-    // 1. Fetch all persistently tracked uploads from MongoDB MediaLibrary collection
+    // 1. Fetch all persistently tracked uploads from MongoDB MediaLibrary (zero-Base64 projection)
     try {
       const rawRes: any = await prisma.$runCommandRaw({
-        find: 'MediaLibrary',
-        sort: { createdAt: -1 },
-        limit: 500,
+        aggregate: 'MediaLibrary',
+        pipeline: [
+          { $sort: { createdAt: -1 } },
+          { $limit: 500 },
+          {
+            $project: {
+              _id: 1,
+              name: 1,
+              mimeType: 1,
+              size: 1,
+              createdAt: 1,
+              url: {
+                $cond: {
+                  if: {
+                    $eq: [
+                      { $substrCP: [{ $ifNull: ['$url', ''] }, 0, 5] },
+                      'data:',
+                    ],
+                  },
+                  then: { $concat: ['/api/media-file/', { $toString: '$_id' }] },
+                  else: '$url',
+                },
+              },
+            },
+          },
+        ],
+        cursor: {},
       });
       const docs = rawRes?.cursor?.firstBatch;
       if (Array.isArray(docs)) {
         for (const doc of docs) {
           if (doc?.url && typeof doc.url === 'string') {
             const dt = parseMongoDate(doc.createdAt);
+            const docId = doc._id?.$oid || String(doc._id || doc.name || dt.getTime());
             upsertItem({
-              id: `ml-${doc._id?.$oid || doc._id || doc.name || dt.getTime()}`,
+              id: `ml-${docId}`,
               url: doc.url,
               name: doc.name || safeFileNameFromUrl(doc.url, 'Uploaded Image'),
               date: dt.getTime() > 0 ? formatDate(dt) : 'সম্প্রতি',
@@ -109,7 +134,7 @@ export async function GET() {
           }
         }
       }
-    } catch (e) {
+    } catch {
       // Ignore if MediaLibrary collection doesn't exist yet
     }
 

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { findNewsLight, toNewsImageUrl } from '@/lib/news-image';
 import { notFound } from 'next/navigation';
 import PublicHeader from '@/components/public-header';
 import PublicFooter from '@/components/public-footer';
@@ -36,7 +37,7 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
   const limit = 12;
   const skip = (page - 1) * limit;
 
-  const [articles, total] = await Promise.all([
+  const [articlesRaw, total, latestRaw, popularRaw, allCats] = await Promise.all([
     prisma.news.findMany({
       where: {
         tags: { some: { tag: { slug } } },
@@ -45,7 +46,20 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
       orderBy: { publishedAt: 'desc' },
       skip,
       take: limit,
-      include: { category: true, author: true },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        subtitle: true,
+        featuredImage: true,
+        publishedAt: true,
+        createdAt: true,
+        updatedAt: true,
+        reporterName: true,
+        authorTitle: true,
+        categoryId: true,
+        author: { select: { name: true } },
+      },
     }),
     prisma.news.count({
       where: {
@@ -53,24 +67,30 @@ export default async function TopicPage({ params, searchParams }: TopicPageProps
         status: 'PUBLISHED',
       },
     }),
+    findNewsLight({
+      match: { status: 'PUBLISHED' },
+      sort: { publishedAt: -1 },
+      limit: 10,
+    }),
+    findNewsLight({
+      match: { status: 'PUBLISHED' },
+      sort: { viewCount: -1 },
+      limit: 10,
+    }),
+    prisma.category.findMany({ select: { id: true, name: true, slug: true } }),
   ]);
 
+  const catMap = new Map(allCats.map((c) => [c.id, c]));
+  const attachCat = (n: any) => ({
+    ...n,
+    featuredImage: toNewsImageUrl(n.id, n.featuredImage, n.updatedAt),
+    category: catMap.get(n.categoryId) || { id: n.categoryId, name: 'বাংলাদেশ', slug: 'bangladesh' },
+  });
+
+  const articles = articlesRaw.map(attachCat);
   const totalPages = Math.ceil(total / limit);
-
-  // 3. Fetch Sidebar Details
-  const latestNews = await prisma.news.findMany({
-    where: { status: 'PUBLISHED' },
-    orderBy: { publishedAt: 'desc' },
-    take: 10,
-    include: { category: true },
-  });
-
-  const popularNews = await prisma.news.findMany({
-    where: { status: 'PUBLISHED' },
-    orderBy: { viewCount: 'desc' },
-    take: 10,
-    include: { category: true },
-  });
+  const latestNews = latestRaw.map(attachCat);
+  const popularNews = popularRaw.map(attachCat);
 
   const serializeList = (list: any[]) => {
     return list.map((item) => ({

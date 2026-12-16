@@ -327,12 +327,21 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
       }));
     };
 
+    const siteBaseUrl =
+      process.env.NEXTAUTH_URL && !process.env.NEXTAUTH_URL.includes('localhost')
+        ? process.env.NEXTAUTH_URL.replace(/\/$/, '')
+        : 'https://www.newspherebd.com';
+
+    const absoluteImg = news.featuredImage
+      ? (news.featuredImage.startsWith('http') ? news.featuredImage : `${siteBaseUrl}${news.featuredImage}`)
+      : null;
+
     const jsonLd = {
       '@context': 'https://schema.org',
       '@type': 'NewsArticle',
       'headline': news.title,
       'description': news.metaDescription || news.subtitle || news.title,
-      'image': news.featuredImage ? [news.featuredImage] : [],
+      'image': absoluteImg ? [absoluteImg] : [],
       'datePublished': news.publishedAt?.toISOString(),
       'dateModified': news.updatedAt.toISOString(),
       'author': [{
@@ -344,12 +353,12 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
         'name': 'NEWSphere',
         'logo': {
           '@type': 'ImageObject',
-          'url': `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/logo.png`,
+          'url': `${siteBaseUrl}/logo.png`,
         }
       }
     };
 
-    const articleUrl = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/${news.category?.slug || 'news'}/${news.id}`;
+    const articleUrl = `${siteBaseUrl}/${news.category?.slug || 'news'}/${news.id}`;
 
     const { dateStr, timeStr } = formatBengaliDateTime(news.publishedAt || news.createdAt);
 
@@ -573,16 +582,15 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
   const limit = 12;
   const skip = (page - 1) * limit;
 
-  const [articles, total] = await Promise.all([
-    prisma.news.findMany({
-      where: {
+  const [articlesRaw, total, latestRaw, popularRaw, allCats] = await Promise.all([
+    findNewsLight({
+      match: {
         subCategoryId: subCat.id,
         status: 'PUBLISHED',
       },
-      orderBy: { publishedAt: 'desc' },
+      sort: { publishedAt: -1 },
       skip,
-      take: limit,
-      include: { category: true },
+      limit,
     }),
     prisma.news.count({
       where: {
@@ -590,24 +598,29 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
         status: 'PUBLISHED',
       },
     }),
+    findNewsLight({
+      match: { status: 'PUBLISHED' },
+      sort: { publishedAt: -1 },
+      limit: 10,
+    }),
+    findNewsLight({
+      match: { status: 'PUBLISHED' },
+      sort: { viewCount: -1 },
+      limit: 10,
+    }),
+    prisma.category.findMany({ select: { id: true, name: true, slug: true } }),
   ]);
 
+  const catMapSub = new Map(allCats.map((c) => [c.id, c]));
+  const attachCatSub = (n: any) => ({
+    ...n,
+    category: catMapSub.get(n.categoryId) || { id: n.categoryId, name: parentCat.name, slug: parentCat.slug },
+  });
+
+  const articles = articlesRaw.map(attachCatSub);
   const totalPages = Math.ceil(total / limit);
-
-  // Sidebar widget details load helper
-  const latestNews = await prisma.news.findMany({
-    where: { status: 'PUBLISHED' },
-    orderBy: { publishedAt: 'desc' },
-    take: 10,
-    include: { category: true },
-  });
-
-  const popularNews = await prisma.news.findMany({
-    where: { status: 'PUBLISHED' },
-    orderBy: { viewCount: 'desc' },
-    take: 10,
-    include: { category: true },
-  });
+  const latestNews = latestRaw.map(attachCatSub);
+  const popularNews = popularRaw.map(attachCatSub);
 
   const serializeList = (list: any[]) => {
     return list.map((item) => ({

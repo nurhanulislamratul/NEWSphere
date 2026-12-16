@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import ImageKit, { toFile } from '@imagekit/nodejs';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
+import crypto from 'crypto';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
@@ -116,18 +117,30 @@ export async function POST(req: Request) {
     } catch (localErr) {
       console.error('Local file write error, falling back to Base64 Data URL:', localErr);
 
-      // 3. Fallback to Data URL if local file system is read-only (e.g. Vercel) or fails
+      // 3. Fallback to MongoDB MediaLibrary + cached binary route if local FS is read-only (Vercel)
       const base64Data = buffer.toString('base64');
       const dataUrl = `data:${mimeType};base64,${base64Data}`;
+      const mediaId = crypto.randomUUID();
 
-      await saveToMediaLibrary({
-        url: dataUrl,
-        name: file.name || filename,
-        mimeType,
-        size: buffer.length,
-      });
-
-      return NextResponse.json({ url: dataUrl });
+      try {
+        await prisma.$runCommandRaw({
+          insert: 'MediaLibrary',
+          documents: [
+            {
+              _id: mediaId,
+              url: dataUrl,
+              name: file.name || filename,
+              mimeType,
+              size: buffer.length,
+              createdAt: { $date: new Date().toISOString() },
+            },
+          ],
+        });
+        return NextResponse.json({ url: `/api/media-file/${mediaId}` });
+      } catch (dbErr) {
+        console.error('Failed to store uploaded media in MediaLibrary:', dbErr);
+        return NextResponse.json({ url: dataUrl });
+      }
     }
   } catch (error) {
     console.error('File upload general exception:', error);

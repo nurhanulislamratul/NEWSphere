@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { findNewsLight } from '@/lib/news-image';
 import PublicHeader from '@/components/public-header';
 import PublicFooter from '@/components/public-footer';
 import TabsWidget from '@/components/tabs-widget';
@@ -7,6 +8,7 @@ import Link from 'next/link';
 import { getReporterTitle } from '@/lib/reporter-helper';
 import SafeImage from '@/components/safe-image';
 
+export const dynamic = 'force-dynamic';
 export const revalidate = 0; // Live queries for search
 
 interface SearchPageProps {
@@ -32,33 +34,51 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     ],
   };
 
-  const [articles, total] = await Promise.all([
-    prisma.news.findMany({
-      where,
-      orderBy: { publishedAt: 'desc' },
+  const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const mongoSearchMatch: Record<string, any> = {
+    status: 'PUBLISHED',
+    ...(escapedQuery
+      ? {
+          $or: [
+            { title: { $regex: escapedQuery, $options: 'i' } },
+            { subtitle: { $regex: escapedQuery, $options: 'i' } },
+            { content: { $regex: escapedQuery, $options: 'i' } },
+          ],
+        }
+      : {}),
+  };
+
+  const [articlesRaw, total, latestRaw, popularRaw, allCats] = await Promise.all([
+    findNewsLight({
+      match: mongoSearchMatch,
+      sort: { publishedAt: -1 },
       skip,
-      take: limit,
-      include: { category: true },
+      limit,
     }),
     prisma.news.count({ where }),
+    findNewsLight({
+      match: { status: 'PUBLISHED' },
+      sort: { publishedAt: -1 },
+      limit: 10,
+    }),
+    findNewsLight({
+      match: { status: 'PUBLISHED' },
+      sort: { viewCount: -1 },
+      limit: 10,
+    }),
+    prisma.category.findMany({ select: { id: true, name: true, slug: true } }),
   ]);
 
+  const catMap = new Map(allCats.map((c) => [c.id, c]));
+  const attachCat = (n: any) => ({
+    ...n,
+    category: catMap.get(n.categoryId) || { id: n.categoryId, name: 'বাংলাদেশ', slug: 'bangladesh' },
+  });
+
+  const articles = articlesRaw.map(attachCat);
   const totalPages = Math.ceil(total / limit);
-
-  // Sidebar widget details load
-  const latestNews = await prisma.news.findMany({
-    where: { status: 'PUBLISHED' },
-    orderBy: { publishedAt: 'desc' },
-    take: 10,
-    include: { category: true },
-  });
-
-  const popularNews = await prisma.news.findMany({
-    where: { status: 'PUBLISHED' },
-    orderBy: { viewCount: 'desc' },
-    take: 10,
-    include: { category: true },
-  });
+  const latestNews = latestRaw.map(attachCat);
+  const popularNews = popularRaw.map(attachCat);
 
   const serializeList = (list: any[]) => {
     return list.map((item) => ({

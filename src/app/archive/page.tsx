@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { findNewsLight } from '@/lib/news-image';
 import PublicHeader from '@/components/public-header';
 import PublicFooter from '@/components/public-footer';
 import SidebarWidgets from '@/components/sidebar-widgets';
@@ -43,49 +44,57 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
   const startDate = new Date(`${dateStr}T00:00:00.000Z`);
   const endDate = new Date(`${dateStr}T23:59:59.999Z`);
 
-  // Queries for archive articles & sidebar widgets
-  const [articles, latestNews, popularNews, exclusiveNews, advertisements] =
+  // Queries for archive articles & sidebar widgets (zero-Base64 MongoDB projection)
+  const [articlesRaw, latestRaw, popularRaw, advertisements, allCats, allUsers] =
     await Promise.all([
-      prisma.news.findMany({
-        where: {
+      findNewsLight({
+        match: {
+          status: 'PUBLISHED',
           publishedAt: {
-            gte: startDate,
-            lte: endDate,
+            $gte: { $date: startDate.toISOString() },
+            $lte: { $date: endDate.toISOString() },
           },
         },
-        orderBy: { publishedAt: 'desc' },
-        include: { category: true, subCategory: true, author: true },
+        sort: { publishedAt: -1 },
+        limit: 100,
       }),
-      prisma.news.findMany({
-        where: { status: 'PUBLISHED' },
-        orderBy: { publishedAt: 'desc' },
-        take: 10,
-        include: { category: true },
+      findNewsLight({
+        match: { status: 'PUBLISHED' },
+        sort: { publishedAt: -1 },
+        limit: 10,
       }),
-      prisma.news.findMany({
-        where: { status: 'PUBLISHED' },
-        orderBy: { viewCount: 'desc' },
-        take: 10,
-        include: { category: true },
-      }),
-      prisma.news.findMany({
-        where: {
-          status: 'PUBLISHED',
-          OR: [
-            { category: { slug: { in: ['gazette-exclusive', 'exclusive', 'gazetteexclusive'] } } },
-            { category: { name: { contains: 'গেজেট এক্সক্লুসিভ' } } },
-            { subCategory: { slug: { in: ['gazette-exclusive', 'exclusive', 'gazetteexclusive'] } } },
-            { subCategory: { name: { contains: 'গেজেট এক্সক্লুসিভ' } } },
-          ],
-        },
-        orderBy: { publishedAt: 'desc' },
-        take: 5,
-        include: { category: true },
+      findNewsLight({
+        match: { status: 'PUBLISHED' },
+        sort: { viewCount: -1 },
+        limit: 10,
       }),
       prisma.advertisement.findMany({
         where: { status: 'ACTIVE' },
       }),
+      prisma.category.findMany({ select: { id: true, name: true, slug: true } }),
+      prisma.user.findMany({ select: { id: true, name: true } }),
     ]);
+
+  const catMap = new Map(allCats.map((c) => [c.id, c]));
+  const userMap = new Map(allUsers.map((u) => [u.id, u]));
+  const hydrate = (n: any) => ({
+    ...n,
+    category: catMap.get(n.categoryId) || { id: n.categoryId, name: 'অন্যান্য', slug: 'bangladesh' },
+    subCategory: n.subCategoryId ? (catMap.get(n.subCategoryId) || null) : null,
+    author: userMap.get(n.authorId) || { name: 'NEWSphere ডেস্ক' },
+  });
+
+  const articles = articlesRaw.map(hydrate);
+  const latestNews = latestRaw.map(hydrate);
+  const popularNews = popularRaw.map(hydrate);
+  const exclusiveSlugs = new Set(['gazette-exclusive', 'exclusive', 'gazetteexclusive']);
+  const exclusiveNews = latestNews
+    .filter(
+      (n: any) =>
+        exclusiveSlugs.has(n.category?.slug) ||
+        String(n.category?.name || '').includes('গেজেট এক্সক্লুসিভ')
+    )
+    .slice(0, 5);
 
   // Group articles by category
   const categoryGroupsMap: { [catId: string]: { category: any; articles: any[] } } = {};
