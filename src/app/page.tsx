@@ -14,8 +14,29 @@ import PhotoSection from '@/components/photo-section';
 import Link from 'next/link';
 import { Camera, Video, Play } from 'lucide-react';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 60; // Fast Vercel Edge ISR (instantly purged via revalidatePath('/', 'layout') on every admin change)
+
+type HomeSnapshot = {
+  allPublishedNews: any[];
+  allDbCategories: any[];
+  allUsers: any[];
+  allSpecialTopics: any[];
+  advertisements: any[];
+  photos: any[];
+  videos: any[];
+};
+
+const globalHomeCache = globalThis as unknown as { __newsphereHomeSnapshot?: HomeSnapshot };
+
+async function queryWithRetry<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    // One quick retry for transient MongoDB Atlas cold-start / socket blips
+    await new Promise((r) => setTimeout(r, 250));
+    return await fn();
+  }
+}
 
 const parseNewsIds = (raw: any): string[] => {
   if (!raw) return [];
@@ -32,26 +53,6 @@ const parseNewsIds = (raw: any): string[] => {
 };
 
 export default async function HomePage() {
-  // 1. Fetch Active Special Topic Configuration
-  let activeSpecialTopic: any = null;
-  try {
-    activeSpecialTopic = await prisma.specialTopic.findFirst({
-      orderBy: [{ updatedAt: 'desc' }, { order: 'asc' }],
-    });
-
-    if (!activeSpecialTopic) {
-      activeSpecialTopic = {
-        title: 'গেজেট প্রতিবেদন',
-        bannerSubtitle: 'বিস্তারিত দেখতে কভার খবরের যেকোনো একটিতে ক্লিক করুন',
-        isActive: true,
-        newsIds: JSON.stringify([]),
-        order: 0,
-      };
-    }
-  } catch (err) {
-    console.error('Error fetching special topic:', err);
-  }
-
   // Define categories to fetch for homepage blocks matching the exact Navbar categories
   const categorySlugs = [
     'bangladesh',       // 0: বাংলাদেশ
@@ -79,322 +80,253 @@ export default async function HomePage() {
     'literature': ['literature', 'sahitto', 'sahitya', 'সাহিত্য'],
   };
 
-  // Standard lightweight select for homepage lists (excludes heavy content body)
-  const listSelect = {
+  // Flat zero-join select (avoids ~35 extra MongoDB round-trips and never crashes on orphaned refs)
+  const flatNewsSelect = {
     id: true,
     title: true,
     slug: true,
     subtitle: true,
     featuredImage: true,
+    categoryId: true,
+    subCategoryId: true,
+    authorId: true,
     publishedAt: true,
     createdAt: true,
     updatedAt: true,
     viewCount: true,
     reporterName: true,
     authorTitle: true,
-    category: {
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-      },
-    },
-    subCategory: {
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-      },
-    },
-    author: {
-      select: {
-        name: true,
-        avatar: true,
-      },
-    },
   };
 
-  // Define category keywords for fallback search when a category has fewer than 5 direct matches
-  const categoryKeywords: Record<string, string[]> = {
-    'bangladesh': ['বাংলাদেশ', 'দেশ'],
-    'politics': ['রাজনীতি', 'বিএনপি', 'আওয়ামী লীগ', 'নির্বাচন', 'উপদেষ্টা', 'সরকার'],
-    'sports': ['খেলা', 'ক্রিকেট', 'ফুটবল', 'মেসি', 'বিশ্বকাপ', 'ম্যাচ'],
-    'entertainment': ['বিনোদন', 'নাটক', 'সিনামা', 'চলচ্চিত্র', 'অভিনেতা', 'গান'],
-    'khulna': ['খুলনা', 'যশোর', 'সাতক্ষীরা', 'বাগেরহাট', 'কুষ্টিয়া', 'চুয়াডাঙ্গা', 'ঝিনাইদহ', 'নড়াইল', 'মাগুরা', 'মেহেরপুর'],
-    'economy': ['অর্থনীতি', 'ব্যাংক', 'টাকা', 'বাজেট', 'বাণিজ্য', 'রপ্তানি'],
-    'international': ['আন্তর্জাতিক', 'ইউক্রেন', 'রাশিয়া', 'আমেরিকা', 'ভারত', 'চীন', 'ইসরায়েল', 'গাজা'],
-    'education': ['শিক্ষা', 'পরীক্ষা', 'বিশ্ববিদ্যালয়', 'স্কুল', 'কলেজ', 'শিক্ষার্থী', 'শিক্ষক'],
-    'islam': ['ইসলাম', 'নামাজ', 'রমজান', 'মক্কা', 'মসজিদ', 'হজ', 'কোরআন'],
-    'technology': ['আইটি', 'প্রযুক্তি', 'স্মার্টফোন', 'ইন্টারনেট', 'ফেসবুক', 'এআই', 'রোবট'],
-    'health': ['চিকিৎসা', 'হাসপাতাল', 'স্বাস্থ্য', 'রোগী', 'ডাক্তার', 'করোনা', 'ডেঙ্গু'],
-    'literature': ['সাহিত্য', 'কবিতা', 'গল্প', 'উপন্যাস', 'বই', 'লেখক'],
-    'mukto-bhabna': ['মুক্ত ভাবনা', 'মতামত', 'কলাম', 'ভাবনা', 'চিন্তা'],
-    'chitro-bichitro': ['চিত্র বিচিত্র', 'বিচিত্র', 'অদ্ভুত', 'ঘটনা'],
-    'social-media': ['সোশ্যাল মিডিয়া', 'ফেসবুক', 'ভাইরাল', 'ইউটিউব', 'ইনস্টাগ্রাম'],
-    'lifestyle': ['লাইফ স্টাইল', 'জীবনযাপন', 'রুপচর্চা', 'ফ্যাশন', 'খাবার'],
-  };
+  const prev = globalHomeCache.__newsphereHomeSnapshot;
 
-  const allCategoryAliases = Array.from(new Set(Object.values(slugAliases).flat()));
-
-  const batchCategoryNewsQuery = prisma.news.findMany({
-    where: {
-      status: 'PUBLISHED',
-      AND: [
-        { featuredImage: { not: null } },
-        { featuredImage: { not: '' } },
-        {
-          OR: [
-            { category: { slug: { in: allCategoryAliases } } },
-            { subCategory: { slug: { in: allCategoryAliases } } },
-            { category: { name: { in: allCategoryAliases } } },
-            { subCategory: { name: { in: allCategoryAliases } } },
-          ],
+  // Execute only 7 lightweight flat queries in parallel using allSettled (one failure never blanks the page)
+  const [
+    newsRes,
+    catsRes,
+    usersRes,
+    topicsRes,
+    adsRes,
+    photosRes,
+    videosRes,
+  ] = await Promise.allSettled([
+    queryWithRetry(() =>
+      prisma.news.findMany({
+        where: {
+          status: 'PUBLISHED',
+          NOT: { title: 'Auto Draft' },
         },
-      ],
-    },
-    orderBy: { publishedAt: 'desc' },
-    take: 120,
-    select: listSelect,
-  });
-
-  const activeSpecialTopicIds = parseNewsIds(activeSpecialTopic?.newsIds);
-
-  // Setup special topic banner news query (if there are IDs)
-  const specialTopicBannerNewsQuery = (activeSpecialTopicIds.length > 0)
-    ? prisma.news.findMany({
-        where: { id: { in: activeSpecialTopicIds }, status: 'PUBLISHED' },
-        select: {
-          ...listSelect,
-          content: true,
-        },
+        orderBy: { publishedAt: 'desc' },
+        take: 150,
+        select: flatNewsSelect,
       })
-    : Promise.resolve([]);
-
-  // Setup Top News Hero order query
-  const topNewsConfigQuery = prisma.specialTopic.findUnique({
-    where: { id: 'top_news_hero_order' },
-  });
-
-  const topCategoryNewsQuery = prisma.news.findMany({
-    where: {
-      status: 'PUBLISHED',
-      AND: [
-        { featuredImage: { not: null } },
-        { featuredImage: { not: '' } },
-      ],
-      OR: [
-        { category: { slug: { in: ['top-news', 'top_news', 'topnews'] } } },
-        { category: { name: { contains: 'টপ নিউজ' } } },
-        { subCategory: { slug: { in: ['top-news', 'top_news', 'topnews'] } } },
-        { subCategory: { name: { contains: 'টপ নিউজ' } } },
-      ],
-    },
-    orderBy: { publishedAt: 'desc' },
-    take: 30,
-    select: { ...listSelect, content: true },
-  });
-
-  // 2. Fetch all other news, ads, media, and category listings in PARALLEL
-  let heroNewsFallback: any[] = [];
-  let latestNews: any[] = [];
-  let popularNews: any[] = [];
-  let photos: any[] = [];
-  let videos: any[] = [];
-  let advertisements: any[] = [];
-  let exclusiveNews: any[] = [];
-  let specialTopicBannerNewsFetched: any[] = [];
-  let topNewsConfig: any = null;
-  let topCategoryNews: any[] = [];
-  let batchCategoryNews: any[] = [];
-  let categoryOrderConfigs: any[] = [];
-  let allDbCategories: any[] = [];
-  let pinnedTopNewsFetched: any[] = [];
-  let initialCategoryResults: any[][] = [];
-
-  try {
-    const results = await Promise.all([
-      // Hero news fallback ordered strictly by latest published date with valid images
-      prisma.news.findMany({
-        where: {
-          status: 'PUBLISHED',
-          NOT: { title: 'Auto Draft' },
-          AND: [
-            { featuredImage: { not: null } },
-            { featuredImage: { not: '' } },
-          ],
-        },
-        orderBy: { publishedAt: 'desc' },
-        take: 20,
-        select: {
-          ...listSelect,
-          content: true,
-        },
-      }),
-      // Latest news for sidebar tabs
-      prisma.news.findMany({
-        where: {
-          status: 'PUBLISHED',
-          NOT: { title: 'Auto Draft' },
-          AND: [
-            { featuredImage: { not: null } },
-            { featuredImage: { not: '' } },
-          ],
-        },
-        orderBy: { publishedAt: 'desc' },
-        take: 20,
-        select: listSelect,
-      }),
-      // Popular news for sidebar tabs
-      prisma.news.findMany({
-        where: {
-          status: 'PUBLISHED',
-          AND: [
-            { featuredImage: { not: null } },
-            { featuredImage: { not: '' } },
-          ],
-        },
-        orderBy: { viewCount: 'desc' },
-        take: 10,
-        select: listSelect,
-      }),
-      // Photos
-      prisma.galleryPhoto.findMany({
-        orderBy: { createdAt: 'desc' },
-        take: 50,
-      }),
-      // Videos
-      prisma.galleryVideo.findMany({
-        orderBy: { createdAt: 'desc' },
-        take: 10,
-      }),
-      // Advertisements
+    ),
+    queryWithRetry(() =>
+      prisma.category.findMany({
+        select: { id: true, slug: true, name: true },
+      })
+    ),
+    queryWithRetry(() =>
+      prisma.user.findMany({
+        select: { id: true, name: true, avatar: true },
+      })
+    ),
+    queryWithRetry(() =>
+      prisma.specialTopic.findMany({
+        orderBy: [{ updatedAt: 'desc' }, { order: 'asc' }],
+      })
+    ),
+    queryWithRetry(() =>
       prisma.advertisement.findMany({
         where: { status: 'ACTIVE' },
         orderBy: { createdAt: 'desc' },
-      }),
-      // Exclusive news: fetch strictly from 'গেজেট এক্সক্লুসিভ' category
-      prisma.news.findMany({
-        where: {
-          status: 'PUBLISHED',
-          featuredImage: { not: null },
-          AND: [
-            { featuredImage: { not: '' } },
-            {
-              OR: [
-                { category: { slug: { in: ['gazette-exclusive', 'exclusive', 'gazetteexclusive'] } } },
-                { category: { name: { contains: 'গেজেট এক্সক্লুসিভ' } } },
-                { subCategory: { slug: { in: ['gazette-exclusive', 'exclusive', 'gazetteexclusive'] } } },
-                { subCategory: { name: { contains: 'গেজেট এক্সক্লুসিভ' } } },
-              ],
-            }
-          ]
-        },
-        orderBy: { publishedAt: 'desc' },
-        take: 30,
-        select: listSelect,
-      }),
-      specialTopicBannerNewsQuery,
-      topNewsConfigQuery,
-      topCategoryNewsQuery,
-      batchCategoryNewsQuery,
-      prisma.specialTopic.findMany({
-        where: { id: { startsWith: 'cat_order_' } },
-      }),
-      prisma.category.findMany({
-        select: { id: true, slug: true, name: true },
-      }),
-    ]);
+      })
+    ),
+    queryWithRetry(() =>
+      prisma.galleryPhoto.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 24,
+      })
+    ),
+    queryWithRetry(() =>
+      prisma.galleryVideo.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+      })
+    ),
+  ]);
 
-    heroNewsFallback = results[0] || [];
-    latestNews = results[1] || [];
-    popularNews = results[2] || [];
-    photos = results[3] || [];
-    videos = results[4] || [];
-    advertisements = results[5] || [];
-    exclusiveNews = results[6] || [];
-    specialTopicBannerNewsFetched = results[7] || [];
-    topNewsConfig = results[8];
-    topCategoryNews = results[9] || [];
-    batchCategoryNews = results[10] || [];
-    categoryOrderConfigs = results[11] || [];
-    allDbCategories = results[12] || [];
+  const rawNewsList = newsRes.status === 'fulfilled' ? newsRes.value : (prev?.allPublishedNews || []);
+  const allDbCategories = catsRes.status === 'fulfilled' ? catsRes.value : (prev?.allDbCategories || []);
+  const allUsers = usersRes.status === 'fulfilled' ? usersRes.value : (prev?.allUsers || []);
+  const allSpecialTopics = topicsRes.status === 'fulfilled' ? topicsRes.value : (prev?.allSpecialTopics || []);
+  const advertisements = adsRes.status === 'fulfilled' ? adsRes.value : (prev?.advertisements || []);
+  const photos = photosRes.status === 'fulfilled' ? photosRes.value : (prev?.photos || []);
+  const videos = videosRes.status === 'fulfilled' ? videosRes.value : (prev?.videos || []);
 
-    // Fetch any manually pinned Top News IDs not already in heroNewsFallback (e.g. older articles pinned to Top)
-    const pinnedTopIds = parseNewsIds(topNewsConfig?.newsIds);
-    const missingTopIds = pinnedTopIds.filter(
-      (id) => !heroNewsFallback.some((n: any) => n.id === id) && !topCategoryNews.some((n: any) => n.id === id)
-    );
-    if (missingTopIds.length > 0) {
-      pinnedTopNewsFetched = await prisma.news.findMany({
-        where: { id: { in: missingTopIds }, status: 'PUBLISHED' },
-        select: { ...listSelect, content: true },
+  // Update in-memory fallback snapshot whenever DB succeeded
+  if (newsRes.status === 'fulfilled') {
+    globalHomeCache.__newsphereHomeSnapshot = {
+      allPublishedNews: rawNewsList,
+      allDbCategories,
+      allUsers,
+      allSpecialTopics,
+      advertisements,
+      photos,
+      videos,
+    };
+  }
+
+  const categoryMap = new Map<string, { id: string; slug: string; name: string }>(
+    allDbCategories.map((c: any) => [c.id, c])
+  );
+  const userMap = new Map<string, { id: string; name: string; avatar: string | null }>(
+    allUsers.map((u: any) => [u.id, u])
+  );
+
+  const hydrateNews = (item: any) => ({
+    ...item,
+    category: categoryMap.get(item.categoryId) || { id: item.categoryId, name: 'বাংলাদেশ', slug: 'bangladesh' },
+    subCategory: item.subCategoryId ? (categoryMap.get(item.subCategoryId) || null) : null,
+    author: userMap.get(item.authorId) || { name: 'NEWSphere ডেস্ক', avatar: null },
+  });
+
+  const allHydratedNews = rawNewsList.map(hydrateNews);
+  const newsWithImages = allHydratedNews.filter(
+    (n: any) => typeof n.featuredImage === 'string' && n.featuredImage.trim().length > 0
+  );
+
+  // Extract SpecialTopic configs from single fetched array
+  const topNewsConfig = allSpecialTopics.find((t: any) => t.id === 'top_news_hero_order') || null;
+  const categoryOrderConfigs = allSpecialTopics.filter((t: any) => String(t.id).startsWith('cat_order_'));
+  const activeSpecialTopic: any =
+    allSpecialTopics.find(
+      (t: any) =>
+        t.id !== 'top_news_hero_order' &&
+        t.id !== 'custom_breaking_ticker' &&
+        !String(t.id).startsWith('cat_order_')
+    ) || {
+      title: 'গেজেট প্রতিবেদন',
+      bannerSubtitle: 'বিস্তারিত দেখতে কভার খবরের যেকোনো একটিতে ক্লিক করুন',
+      isActive: true,
+      newsIds: JSON.stringify([]),
+      order: 0,
+    };
+
+  const activeSpecialTopicIds = parseNewsIds(activeSpecialTopic?.newsIds);
+  const topNewsIds = parseNewsIds(topNewsConfig?.newsIds);
+
+  // Fetch any pinned Top News or Special Topic IDs not already in the latest 150
+  const loadedIdSet = new Set(allHydratedNews.map((n: any) => n.id));
+  const missingIds = Array.from(new Set([...topNewsIds, ...activeSpecialTopicIds])).filter(
+    (id) => id && !loadedIdSet.has(id)
+  );
+  let extraHydratedNews: any[] = [];
+  if (missingIds.length > 0) {
+    try {
+      const extraRaw = await prisma.news.findMany({
+        where: { id: { in: missingIds }, status: 'PUBLISHED' },
+        select: flatNewsSelect,
       });
+      extraHydratedNews = extraRaw.map(hydrateNews);
+    } catch (err) {
+      console.error('Error fetching extra pinned news:', err);
     }
+  }
 
-    // Build map from category slug -> saved manual order newsIds
-    const catOrderBySlug = new Map<string, string[]>();
-    const catIdToSlug = new Map<string, string>(allDbCategories.map((c: any) => [c.id, c.slug]));
-    for (const cfg of categoryOrderConfigs) {
-      const catId = String(cfg.id).replace(/^cat_order_/, '');
-      const slug = catIdToSlug.get(catId);
-      const ids = parseNewsIds(cfg.newsIds);
-      if (slug && ids.length > 0) {
-        catOrderBySlug.set(slug, ids);
-      }
+  const allNewsById = new Map<string, any>([
+    ...allHydratedNews.map((n: any) => [n.id, n] as [string, any]),
+    ...extraHydratedNews.map((n: any) => [n.id, n] as [string, any]),
+  ]);
+
+  const heroNewsFallback = newsWithImages.slice(0, 20);
+  const latestNews = newsWithImages.slice(0, 20);
+  const popularNews = [...newsWithImages]
+    .sort((a: any, b: any) => (b.viewCount || 0) - (a.viewCount || 0))
+    .slice(0, 10);
+
+  const topCategorySlugs = new Set(['top-news', 'top_news', 'topnews']);
+  const topCategoryNews = newsWithImages
+    .filter(
+      (n: any) =>
+        topCategorySlugs.has(n.category?.slug) ||
+        topCategorySlugs.has(n.subCategory?.slug) ||
+        String(n.category?.name || '').includes('টপ নিউজ') ||
+        String(n.subCategory?.name || '').includes('টপ নিউজ')
+    )
+    .slice(0, 30);
+
+  const exclusiveSlugs = new Set(['gazette-exclusive', 'exclusive', 'gazetteexclusive']);
+  const exclusiveNews = newsWithImages
+    .filter(
+      (n: any) =>
+        exclusiveSlugs.has(n.category?.slug) ||
+        exclusiveSlugs.has(n.subCategory?.slug) ||
+        String(n.category?.name || '').includes('গেজেট এক্সক্লুসিভ') ||
+        String(n.subCategory?.name || '').includes('গেজেট এক্সক্লুসিভ')
+    )
+    .slice(0, 30);
+
+  const specialTopicBannerNewsFetched = activeSpecialTopicIds
+    .map((id: string) => allNewsById.get(id))
+    .filter(Boolean);
+
+  // Build map from category slug -> saved manual order newsIds
+  const catOrderBySlug = new Map<string, string[]>();
+  const catIdToSlug = new Map<string, string>(allDbCategories.map((c: any) => [c.id, c.slug]));
+  for (const cfg of categoryOrderConfigs) {
+    const catId = String(cfg.id).replace(/^cat_order_/, '');
+    const slug = catIdToSlug.get(catId);
+    const ids = parseNewsIds(cfg.newsIds);
+    if (slug && ids.length > 0) {
+      catOrderBySlug.set(slug, ids);
     }
+  }
 
-    initialCategoryResults = categorySlugs.map((slug) => {
-      const aliases = new Set(slugAliases[slug] || [slug]);
-      const matching = batchCategoryNews.filter((item: any) =>
+  const initialCategoryResults = categorySlugs.map((slug) => {
+    const aliases = new Set(slugAliases[slug] || [slug]);
+    const matching = newsWithImages.filter(
+      (item: any) =>
         (item.category?.slug && aliases.has(item.category.slug)) ||
         (item.subCategory?.slug && aliases.has(item.subCategory.slug)) ||
         (item.category?.name && aliases.has(item.category.name)) ||
         (item.subCategory?.name && aliases.has(item.subCategory.name))
-      );
+    );
 
-      const savedCatIds = catOrderBySlug.get(slug) || [];
-      if (savedCatIds.length === 0) {
-        return matching.slice(0, 5);
-      }
+    const savedCatIds = catOrderBySlug.get(slug) || [];
+    if (savedCatIds.length === 0) {
+      return matching.slice(0, 5);
+    }
 
-      const ordered: any[] = [];
-      for (const id of savedCatIds) {
-        const found = matching.find((m: any) => m.id === id);
-        if (found && !ordered.some((x: any) => x.id === found.id)) {
-          ordered.push(found);
-        }
+    const ordered: any[] = [];
+    for (const id of savedCatIds) {
+      const found = matching.find((m: any) => m.id === id);
+      if (found && !ordered.some((x: any) => x.id === found.id)) {
+        ordered.push(found);
       }
-      for (const m of matching) {
-        if (ordered.length >= 5) break;
-        if (!ordered.some((x: any) => x.id === m.id)) {
-          ordered.push(m);
-        }
+    }
+    for (const m of matching) {
+      if (ordered.length >= 5) break;
+      if (!ordered.some((x: any) => x.id === m.id)) {
+        ordered.push(m);
       }
-      return ordered.slice(0, 5);
-    });
-  } catch (err) {
-    console.error('Error fetching homepage data:', err);
-  }
+    }
+    return ordered.slice(0, 5);
+  });
 
-  // 1. Determine Top 10 News for Homepage (Position 1 = Lead News, Positions 2..10 = 9 Grid News to fill 3 rows of 3 cols)
-  const topNewsIds = parseNewsIds(topNewsConfig?.newsIds);
+  // 1. Determine Top 10 News for Homepage (Position 1 = Lead News, Positions 2..10 = 9 Grid News)
   const topNewsCandidates: any[] = [];
 
-  // 1a. Put manually ordered savedIds first (checks recent + top category + directly fetched pinned older articles)
   if (topNewsIds.length > 0) {
     for (const id of topNewsIds) {
       if (topNewsCandidates.length >= 10) break;
-      const found =
-        heroNewsFallback.find((n) => n.id === id) ||
-        topCategoryNews.find((n) => n.id === id) ||
-        pinnedTopNewsFetched.find((n) => n.id === id);
+      const found = allNewsById.get(id);
       if (found && !topNewsCandidates.some((n) => n.id === found.id)) {
         topNewsCandidates.push(found);
       }
     }
   }
 
-  // 1b. Add posts categorized under "টপ নিউজ"
   for (const item of topCategoryNews) {
     if (topNewsCandidates.length >= 10) break;
     if (!topNewsCandidates.some((n) => n.id === item.id)) {
@@ -402,7 +334,6 @@ export default async function HomePage() {
     }
   }
 
-  // 1c. Automatic Fillup from heroNewsFallback (latest published news) until 10 items are reached
   for (const item of heroNewsFallback) {
     if (topNewsCandidates.length >= 10) break;
     if (!topNewsCandidates.some((n) => n.id === item.id)) {
@@ -411,6 +342,21 @@ export default async function HomePage() {
   }
 
   const heroNews = topNewsCandidates.slice(0, 10);
+
+  // Fetch body content ONLY for the single #1 Lead article (for the 6-line excerpt)
+  if (heroNews.length > 0 && !heroNews[0].content) {
+    try {
+      const leadBody = await prisma.news.findUnique({
+        where: { id: heroNews[0].id },
+        select: { content: true },
+      });
+      if (leadBody?.content) {
+        heroNews[0] = { ...heroNews[0], content: leadBody.content };
+      }
+    } catch {
+      // Subtitle will be shown cleanly if content lookup fails
+    }
+  }
 
 
   // Helper to serialize Date objects for client components

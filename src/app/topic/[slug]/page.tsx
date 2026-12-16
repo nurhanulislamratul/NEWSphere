@@ -8,8 +8,7 @@ import { getReporterTitle } from '@/lib/reporter-helper';
 import SafeImage from '@/components/safe-image';
 import Link from 'next/link';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 60; // Fast Vercel Edge ISR (instantly purged on admin changes)
 
 interface TopicPageProps {
   params: {

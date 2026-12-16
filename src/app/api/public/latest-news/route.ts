@@ -5,32 +5,39 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const listSelect = {
+    const flatSelect = {
       id: true,
       title: true,
+      slug: true,
       featuredImage: true,
       publishedAt: true,
-      category: {
-        select: {
-          name: true,
-          slug: true,
-        },
-      },
+      categoryId: true,
     };
 
-    const latest = await prisma.news.findMany({
-      where: { status: 'PUBLISHED' },
-      orderBy: { publishedAt: 'desc' },
-      take: 10,
-      select: listSelect,
+    const [latestRaw, popularRaw, allCats] = await Promise.all([
+      prisma.news.findMany({
+        where: { status: 'PUBLISHED' },
+        orderBy: { publishedAt: 'desc' },
+        take: 10,
+        select: flatSelect,
+      }),
+      prisma.news.findMany({
+        where: { status: 'PUBLISHED' },
+        orderBy: { viewCount: 'desc' },
+        take: 10,
+        select: flatSelect,
+      }),
+      prisma.category.findMany({ select: { id: true, name: true, slug: true } }),
+    ]);
+
+    const catMap = new Map(allCats.map((c) => [c.id, c]));
+    const attachCat = (n: any) => ({
+      ...n,
+      category: catMap.get(n.categoryId) || { name: 'বাংলাদেশ', slug: 'bangladesh' },
     });
 
-    const popular = await prisma.news.findMany({
-      where: { status: 'PUBLISHED' },
-      orderBy: { viewCount: 'desc' },
-      take: 10,
-      select: listSelect,
-    });
+    const latest = latestRaw.map(attachCat);
+    const popular = popularRaw.map(attachCat);
 
     return NextResponse.json(
       { ok: true, latest, popular },

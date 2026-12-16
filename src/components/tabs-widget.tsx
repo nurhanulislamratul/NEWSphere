@@ -26,6 +26,7 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
 
   useEffect(() => {
     const interval = setInterval(async () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       try {
         const res = await fetch('/api/public/latest-news', { cache: 'no-store' });
         if (res.ok) {
@@ -42,7 +43,7 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
       } catch {
         // Silent catch for smooth reading
       }
-    }, 5000);
+    }, 120000); // Poll every 2 minutes when tab is visible to protect DB performance
 
     return () => clearInterval(interval);
   }, []);

@@ -26,33 +26,36 @@ export default async function BreakingNewsTicker() {
       }
     }
 
-    // 2. Fetch DB news if custom titles are not enabled/empty
+    // 2. Fetch DB news if custom titles are not enabled/empty (flat select + safe category hydration)
     if (!isCustomActive) {
-      breakingList = await prisma.news.findMany({
-        where: {
-          status: 'PUBLISHED',
-          isBreaking: true,
-        },
-        orderBy: { publishedAt: 'desc' },
-        take: 8,
-        include: {
-          category: true,
-        },
-      });
-
-      // Fallback to latest published news
-      if (breakingList.length === 0) {
-        breakingList = await prisma.news.findMany({
+      const [breakingRaw, allCats] = await Promise.all([
+        prisma.news.findMany({
           where: {
             status: 'PUBLISHED',
+            isBreaking: true,
           },
           orderBy: { publishedAt: 'desc' },
           take: 8,
-          include: {
-            category: true,
-          },
+          select: { id: true, title: true, slug: true, categoryId: true },
+        }),
+        prisma.category.findMany({ select: { id: true, name: true, slug: true } }),
+      ]);
+
+      let listRaw = breakingRaw;
+      if (listRaw.length === 0) {
+        listRaw = await prisma.news.findMany({
+          where: { status: 'PUBLISHED' },
+          orderBy: { publishedAt: 'desc' },
+          take: 8,
+          select: { id: true, title: true, slug: true, categoryId: true },
         });
       }
+
+      const catMap = new Map(allCats.map((c) => [c.id, c]));
+      breakingList = listRaw.map((n) => ({
+        ...n,
+        category: catMap.get(n.categoryId) || { id: n.categoryId, name: 'বাংলাদেশ', slug: 'bangladesh' },
+      }));
     }
   } catch (error) {
     console.error('[BreakingNewsTicker] Failed to reach database:', error);

@@ -17,8 +17,7 @@ import { Metadata } from 'next';
 import { getReporterTitle } from '@/lib/reporter-helper';
 import CategoryPage from '../page';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 60; // Fast Vercel Edge ISR (instantly purged on admin changes)
 
 interface RouteProps {
   params: {
