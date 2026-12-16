@@ -9,6 +9,7 @@ export default function AdminLogin() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -30,15 +31,17 @@ export default function AdminLogin() {
 
     try {
       const res = await signIn('credentials', {
-        email,
+        email: email.trim(),
         password,
         redirect: false,
       });
 
       if (res?.error) {
         setError(res.error);
-      } else {
+      } else if (res?.ok) {
         window.location.href = '/admin';
+      } else {
+        setError('Login failed. Please check NEXTAUTH_URL & NEXTAUTH_SECRET on Vercel.');
       }
     } catch (err) {
       setError('An error occurred during login. Please try again.');
@@ -87,14 +90,23 @@ export default function AdminLogin() {
 
           <div>
             <label className="block text-slate-300 text-sm font-medium mb-2">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-600 transition"
-              placeholder="••••••••"
-              required
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 text-white rounded-lg px-4 py-3 pr-14 focus:outline-none focus:ring-2 focus:ring-red-600 transition"
+                placeholder="••••••••"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white px-1.5 py-1"
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
           </div>
 
           <button

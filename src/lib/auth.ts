@@ -16,8 +16,11 @@ export const authOptions: NextAuthOptions = {
           throw new Error('দয়া করে ইমেইল ও পাসওয়ার্ড প্রদান করুন');
         }
 
+        const email = credentials.email.trim();
+        const password = credentials.password;
+
         const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
+          where: { email },
         });
 
         if (!user) {
@@ -25,7 +28,7 @@ export const authOptions: NextAuthOptions = {
         }
 
         const isValidPassword = await bcrypt.compare(
-          credentials.password,
+          password,
           user.password
         );
 
@@ -68,5 +71,5 @@ export const authOptions: NextAuthOptions = {
     strategy: 'jwt',
     maxAge: 24 * 60 * 60, // 24 hours
   },
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
 };
