@@ -70,7 +70,9 @@ export default function NewsManagementList() {
   const [statusFilter, setStatusFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectAllMatching, setSelectAllMatching] = useState(false);
   const [bulkAction, setBulkAction] = useState('');
+  const [bulkDeleting, setBulkDeleting] = useState(false);
   const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
 
   // Quick Edit Modal State
@@ -126,6 +128,8 @@ export default function NewsManagementList() {
   };
 
   useEffect(() => {
+    setSelectedIds([]);
+    setSelectAllMatching(false);
     fetchNewsList();
   }, [page, statusFilter, categoryFilter, query]);
 
@@ -179,8 +183,57 @@ export default function NewsManagementList() {
     }
   };
 
+  const handleBulkDelete = async (deleteAllAcrossPages = false) => {
+    const countToDelete = deleteAllAcrossPages ? total : selectedIds.length;
+    if (countToDelete === 0) {
+      alert('অনুগ্রহ করে অন্তত একটি পোস্ট নির্বাচন করুন।');
+      return;
+    }
+
+    const confirmMsg = deleteAllAcrossPages
+      ? `সতর্কতা! আপনি কি নিশ্চিত যে সব ${toBn(countToDelete)} টি পোস্ট স্থায়ীভাবে মুছে ফেলতে চান? এটি আর ফিরিয়ে আনা যাবে না!`
+      : `নির্বাচিত ${toBn(countToDelete)} টি পোস্ট স্থায়ীভাবে মুছে ফেলতে চান?`;
+
+    if (!confirm(confirmMsg)) return;
+
+    setBulkDeleting(true);
+    try {
+      const res = await fetch('/api/news', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(
+          deleteAllAcrossPages
+            ? {
+                deleteAll: true,
+                categoryId: categoryFilter || undefined,
+                status: statusFilter || undefined,
+                query: query || undefined,
+              }
+            : { ids: selectedIds }
+        ),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSelectedIds([]);
+        setSelectAllMatching(false);
+        setBulkAction('');
+        if (deleteAllAcrossPages || selectedIds.length === news.length) {
+          setPage(1);
+        }
+        await fetchNewsList();
+        alert(`সফলভাবে ${toBn(data.deletedCount ?? countToDelete)} টি পোস্ট মুছে ফেলা হয়েছে।`);
+      } else {
+        alert(data.error || 'পোস্টগুলো মুছে ফেলতে ব্যর্থ হয়েছে।');
+      }
+    } catch {
+      alert('পোস্টগুলো মুছে ফেলার সময় সমস্যা হয়েছে।');
+    } finally {
+      setBulkDeleting(false);
+    }
+  };
+
   const handleBulkApply = async () => {
-    if (selectedIds.length === 0) {
+    if (!selectAllMatching && selectedIds.length === 0) {
       alert('অনুগ্রহ করে অন্তত একটি পোস্ট নির্বাচন করুন।');
       return;
     }
@@ -190,23 +243,24 @@ export default function NewsManagementList() {
     }
 
     if (bulkAction === 'trash') {
-      if (!confirm(`নির্বাচিত ${selectedIds.length} টি পোস্ট স্থায়ীভাবে মুছে ফেলতে চান?`)) return;
-      for (const id of selectedIds) {
-        await fetch(`/api/news/${id}`, { method: 'DELETE' });
-      }
-      setSelectedIds([]);
-      fetchNewsList();
+      await handleBulkDelete(selectAllMatching);
     } else if (bulkAction === 'publish' || bulkAction === 'draft') {
       const newStatus = bulkAction === 'publish' ? 'PUBLISHED' : 'DRAFT';
-      for (const id of selectedIds) {
-        await fetch(`/api/news/${id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: newStatus }),
-        });
+      setBulkDeleting(true);
+      try {
+        for (const id of selectedIds) {
+          await fetch(`/api/news/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus }),
+          });
+        }
+        setSelectedIds([]);
+        setSelectAllMatching(false);
+        fetchNewsList();
+      } finally {
+        setBulkDeleting(false);
       }
-      setSelectedIds([]);
-      fetchNewsList();
     }
   };
 
@@ -255,14 +309,17 @@ export default function NewsManagementList() {
   };
 
   const toggleSelectAll = () => {
-    if (selectedIds.length === news.length) {
+    if (selectedIds.length === news.length && news.length > 0) {
       setSelectedIds([]);
+      setSelectAllMatching(false);
     } else {
       setSelectedIds(news.map((n) => n.id));
+      setSelectAllMatching(false);
     }
   };
 
   const toggleSelectOne = (id: string) => {
+    setSelectAllMatching(false);
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
     );
@@ -449,6 +506,60 @@ export default function NewsManagementList() {
           </div>
         </div>
       </div>
+
+      {/* Smart Bulk Selection & Delete All Banner */}
+      {(selectedIds.length > 0 || selectAllMatching) && (
+        <div className="mb-2 mr-1 sm:mr-2 bg-red-50 border border-red-200 px-3 py-2 rounded-[3px] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-[#1d2327]">
+            {selectAllMatching ? (
+              <span className="font-bold text-red-700">
+                সব {toBn(total)} টি পোস্ট একসাথে নির্বাচিত হয়েছে।
+              </span>
+            ) : (
+              <>
+                <span className="font-semibold">
+                  এই পেজের {toBn(selectedIds.length)} টি পোস্ট নির্বাচিত হয়েছে।
+                </span>
+                {selectedIds.length === news.length && total > news.length && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectAllMatching(true)}
+                    className="text-[#2271b1] hover:underline font-bold cursor-pointer"
+                  >
+                    সব {toBn(total)} টি পোস্ট একসাথে সিলেক্ট করুন
+                  </button>
+                )}
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedIds([]);
+                setSelectAllMatching(false);
+              }}
+              className="text-[#50575e] hover:text-black underline cursor-pointer"
+            >
+              বাতিল করুন
+            </button>
+          </div>
+
+          <button
+            type="button"
+            disabled={bulkDeleting}
+            onClick={() => handleBulkDelete(selectAllMatching)}
+            className="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold px-3 py-1 rounded-[3px] transition cursor-pointer"
+          >
+            <Trash2 size={13} />
+            <span>
+              {bulkDeleting
+                ? 'ডিলিট হচ্ছে...'
+                : selectAllMatching
+                  ? `সব ${toBn(total)} টি পোস্ট ডিলিট করুন`
+                  : `নির্বাচিত ${toBn(selectedIds.length)} টি ডিলিট করুন`}
+            </span>
+          </button>
+        </div>
+      )}
 
       {/* WordPress Main Table */}
       <div className="bg-white border border-[#c3c4c7] shadow-2xs rounded-[2px] overflow-hidden w-full border-r-0 rounded-r-none">

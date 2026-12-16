@@ -296,3 +296,80 @@ export async function POST(req: Request) {
     );
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json({ error: 'অননুমোদিত অ্যাক্সেস' }, { status: 401 });
+    }
+
+    const userRole = (session.user as any).role || 'REPORTER';
+    if (['SUBSCRIBER', 'ADVERTISEMENT_MANAGER', 'CONTRIBUTOR'].includes(userRole)) {
+      return NextResponse.json({ error: 'পোস্ট মুছার অনুমতি নেই।' }, { status: 403 });
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const { ids, deleteAll, categoryId, status, query } = body as {
+      ids?: string[];
+      deleteAll?: boolean;
+      categoryId?: string;
+      status?: string;
+      query?: string;
+    };
+
+    const where: any = {};
+
+    if (deleteAll) {
+      if (categoryId) {
+        where.OR = [{ categoryId }, { subCategoryId: categoryId }];
+      }
+      if (status) {
+        where.status = status;
+      }
+      if (query) {
+        where.AND = [
+          {
+            OR: [
+              { title: { contains: query } },
+              { content: { contains: query } },
+            ],
+          },
+        ];
+      }
+      if (userRole === 'REPORTER') {
+        where.authorId = (session.user as any).id;
+      }
+    } else if (Array.isArray(ids) && ids.length > 0) {
+      where.id = { in: ids };
+      if (userRole === 'REPORTER') {
+        where.authorId = (session.user as any).id;
+      }
+    } else {
+      return NextResponse.json({ error: 'কোনো পোস্ট নির্বাচন করা হয়নি।' }, { status: 400 });
+    }
+
+    const targets = await prisma.news.findMany({
+      where,
+      select: { id: true },
+    });
+
+    const targetIds = targets.map((t) => t.id);
+    if (targetIds.length === 0) {
+      return NextResponse.json({ deletedCount: 0 });
+    }
+
+    await prisma.newsTag.deleteMany({ where: { newsId: { in: targetIds } } });
+    await prisma.comment.deleteMany({ where: { newsId: { in: targetIds } } });
+    const result = await prisma.news.deleteMany({ where: { id: { in: targetIds } } });
+
+    revalidatePath('/');
+    return NextResponse.json({ deletedCount: result.count });
+  } catch (error) {
+    console.error('Bulk delete news API error:', error);
+    return NextResponse.json(
+      { error: 'পোস্টগুলো মুছে ফেলতে সমস্যা হয়েছে।' },
+      { status: 500 }
+    );
+  }
+}
