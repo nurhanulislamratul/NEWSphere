@@ -81,7 +81,7 @@ export default function MediaModal({
   const [savingEdit, setSavingEdit] = useState(false);
   const editCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Client-side auto watermark canvas function using logo.png
+  // Client-side auto watermark canvas function using NEWSphere watermark_logo.png
   const applyWatermarkToImage = (file: File): Promise<File> => {
     return new Promise((resolve) => {
       if (!file.type.startsWith('image/')) {
@@ -114,10 +114,13 @@ export default function MediaModal({
             const x = img.width - logoW - paddingX;
             const y = img.height - logoH - paddingY;
 
-            // 4. Draw logo watermark
-            ctx.globalAlpha = 0.88;
+            // 4. Draw transparent NEWSphere watermark logo
+            ctx.save();
+            ctx.globalAlpha = 0.9;
+            ctx.shadowColor = 'rgba(255, 255, 255, 0.65)';
+            ctx.shadowBlur = 3;
             ctx.drawImage(logo, x, y, logoW, logoH);
-            ctx.globalAlpha = 1.0;
+            ctx.restore();
 
             canvas.toBlob(
               (blob) => {
@@ -136,7 +139,7 @@ export default function MediaModal({
             );
           };
           logo.onerror = () => resolve(file);
-          logo.src = '/logo.png';
+          logo.src = '/images/watermark_logo.png?v=1';
         };
         img.onerror = () => resolve(file);
         img.src = e.target?.result as string;
