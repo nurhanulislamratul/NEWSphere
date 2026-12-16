@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { findNewsLight } from '@/lib/news-image';
+import { findNewsLight, toNewsImageUrl } from '@/lib/news-image';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 
@@ -307,7 +307,10 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json(news);
+    return NextResponse.json({
+      ...news,
+      featuredImage: toNewsImageUrl(news.id, news.featuredImage, news.updatedAt),
+    });
   } catch (error: any) {
     console.error('Create news API error:', error);
     return NextResponse.json(

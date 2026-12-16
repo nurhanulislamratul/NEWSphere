@@ -124,7 +124,9 @@ export default function NewsForm({ initialData, newsId }: NewsFormProps) {
   const [isFeatured, setIsFeatured] = useState(initialData?.isFeatured || false);
   const [format, setFormat] = useState('Standard');
   const [tagsInput, setTagsInput] = useState(
-    initialData?.tags ? initialData.tags.map((t: any) => t.name).join(', ') : ''
+    initialData?.tags
+      ? initialData.tags.map((t: any) => t?.tag?.name || t?.name || '').filter(Boolean).join(', ')
+      : ''
   );
   const [tagAddInput, setTagAddInput] = useState('');
   const [scheduledAt, setScheduledAt] = useState(
@@ -323,18 +325,26 @@ export default function NewsForm({ initialData, newsId }: NewsFormProps) {
         body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: any = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = { error: `সার্ভার রেসপন্স এরর (${res.status})` };
+      }
 
       if (res.ok) {
         if (typeof window !== 'undefined') {
           localStorage.removeItem('kg_news_draft');
         }
         setSuccess(newsId ? 'Post updated successfully.' : 'New post created successfully.');
+        router.refresh();
         setTimeout(() => {
           router.push('/admin/news');
-        }, 1200);
+          router.refresh();
+        }, 700);
       } else {
-        setError(data.error || 'Failed to save post.');
+        setError(data.error || `Failed to save post (${res.status}).`);
       }
     } catch (err) {
       setError('Network request failed.');

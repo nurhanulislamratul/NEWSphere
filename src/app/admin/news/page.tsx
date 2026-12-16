@@ -123,7 +123,7 @@ export default function NewsManagementList() {
         categoryId: categoryFilter,
       });
 
-      const res = await fetch(`/api/news?${params}`);
+      const res = await fetch(`/api/news?${params}`, { cache: 'no-store' });
       const data = await res.json();
       if (res.ok) {
         setNews(data.items || []);
@@ -305,27 +305,25 @@ export default function NewsManagementList() {
     setQuickEditSaving(true);
     try {
       const res = await fetch(`/api/news/${quickEditItem.id}`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...quickEditItem,
           title: quickForm.title,
           subtitle: quickForm.subtitle,
           categoryId: quickForm.categoryId,
           status: quickForm.status,
           authorTitle: quickForm.authorTitle,
-          content: (quickEditItem as any).content || quickForm.title, // retain or fallback
         }),
       });
 
       if (res.ok) {
         setQuickEditItem(null);
-        fetchNewsList();
+        await fetchNewsList();
       } else {
-        const err = await res.json();
+        const err = await res.json().catch(() => ({}));
         alert(err.error || 'Quick edit আপডেট করতে ব্যর্থ হয়েছে।');
       }
-    } catch (err) {
+    } catch {
       alert('সংবাদ আপডেট করতে সমস্যা হয়েছে।');
     } finally {
       setQuickEditSaving(false);
@@ -681,12 +679,8 @@ export default function NewsManagementList() {
                                 </Link>
                               </div>
 
-                              {/* WordPress Row Action Links on Hover / Always visible on mobile */}
-                              <div
-                                className={`flex flex-wrap items-center gap-1.5 text-[11px] text-[#a7aaad] transition-opacity ${
-                                  isHovered || isTop ? 'opacity-100' : 'opacity-100 md:opacity-0 group-hover:opacity-100'
-                                }`}
-                              >
+                              {/* WordPress Row Action Links (always visible and clickable) */}
+                              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#a7aaad] pt-0.5">
                                 <Link
                                   href={`/admin/news/${item.id}/edit`}
                                   className="text-[#2271b1] hover:text-[#135e96]"

@@ -1,8 +1,11 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { toNewsImageUrl } from '@/lib/news-image';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
+
+export const dynamic = 'force-dynamic';
 
 async function resolveCategoryId(rawId: string | null | undefined, allowNull = false): Promise<string | null> {
   const cleaned = typeof rawId === 'string' ? rawId.trim() : '';
@@ -75,10 +78,17 @@ export async function PUT(
 
     const { id } = params;
     
-    // Check if news exists
+    // Check if news exists (lightweight select — never fetches 3MB Base64 featuredImage unnecessarily)
     const existingNews = await prisma.news.findUnique({
       where: { id },
-      include: { tags: true }
+      select: {
+        id: true,
+        authorId: true,
+        status: true,
+        isBreaking: true,
+        isFeatured: true,
+        publishedAt: true,
+      },
     });
 
     if (!existingNews) {
@@ -191,13 +201,18 @@ export async function PUT(
     }
     const cleanSubCategoryId = await resolveCategoryId(subCategoryId, true);
 
+    // If client kept the existing proxy URL unchanged, omit featuredImage from update so DB preserves original without transferring MBs
+    const keepExistingImage =
+      typeof featuredImage === 'string' &&
+      featuredImage.startsWith(`/api/news-image/${id}`);
+
     const updated = await prisma.news.update({
       where: { id },
       data: {
         title: title.trim(),
         subtitle: subtitle ? subtitle.trim() : null,
         content,
-        featuredImage: featuredImage || null,
+        ...(!keepExistingImage ? { featuredImage: featuredImage || null } : {}),
         imageCaption: imageCaption || null,
         photoCredit: photoCredit || null,
         categoryId: resolvedCategoryId,
@@ -215,7 +230,16 @@ export async function PUT(
           create: tagConnects,
         },
       } as any,
-      include: {
+      select: {
+        id: true,
+        title: true,
+        subtitle: true,
+        slug: true,
+        categoryId: true,
+        subCategoryId: true,
+        status: true,
+        publishedAt: true,
+        updatedAt: true,
         tags: {
           include: {
             tag: true,
@@ -243,7 +267,12 @@ export async function PUT(
       console.error('Revalidation error on update:', err);
     }
 
-    return NextResponse.json(updated);
+    return NextResponse.json({
+      ...updated,
+      featuredImage: keepExistingImage
+        ? `/api/news-image/${updated.id}?v=${updated.updatedAt.getTime()}`
+        : toNewsImageUrl(updated.id, featuredImage || null, updated.updatedAt),
+    });
   } catch (error: any) {
     console.error('Update news error:', error);
     return NextResponse.json(
@@ -265,9 +294,17 @@ export async function DELETE(
 
     const { id } = params;
 
-    // Check if news exists
+    // Check if news exists (lightweight select for instant delete)
     const existingNews = await prisma.news.findUnique({
-      where: { id }
+      where: { id },
+      select: {
+        id: true,
+        slug: true,
+        authorId: true,
+        status: true,
+        categoryId: true,
+        subCategoryId: true,
+      },
     });
 
     if (!existingNews) {
@@ -367,35 +404,65 @@ export async function PATCH(
 
     const { id } = params;
     const body = await req.json();
-    const { status } = body;
+    const { status, title, subtitle, categoryId, authorTitle } = body;
 
-    if (!['PUBLISHED', 'DRAFT', 'SCHEDULED', 'TRASHED'].includes(status)) {
+    if (status !== undefined && !['PUBLISHED', 'DRAFT', 'SCHEDULED', 'TRASHED'].includes(status)) {
       return NextResponse.json({ error: 'অকার্যকর স্ট্যাটাস।' }, { status: 400 });
     }
 
-    const existingNews = await prisma.news.findUnique({ where: { id } });
+    const existingNews = await prisma.news.findUnique({
+      where: { id },
+      select: { id: true, status: true, publishedAt: true, categoryId: true },
+    });
     if (!existingNews) {
       return NextResponse.json({ error: 'সংবাদটি পাওয়া যায়নি।' }, { status: 404 });
     }
 
-    let publishedAt = existingNews.publishedAt;
-    if (status === 'PUBLISHED' && existingNews.status !== 'PUBLISHED') {
-      publishedAt = new Date();
+    const updateData: Record<string, any> = {};
+
+    if (typeof title === 'string' && title.trim()) {
+      updateData.title = title.trim();
+    }
+    if (subtitle !== undefined) {
+      updateData.subtitle = typeof subtitle === 'string' && subtitle.trim() ? subtitle.trim() : null;
+    }
+    if (authorTitle !== undefined) {
+      updateData.authorTitle = typeof authorTitle === 'string' && authorTitle.trim() ? authorTitle.trim() : null;
+    }
+    if (categoryId) {
+      const resolvedCatId = await resolveCategoryId(categoryId, false);
+      if (resolvedCatId) {
+        updateData.categoryId = resolvedCatId;
+      }
+    }
+    if (status) {
+      updateData.status = status;
+      if (status === 'PUBLISHED' && existingNews.status !== 'PUBLISHED' && !existingNews.publishedAt) {
+        updateData.publishedAt = new Date();
+      }
     }
 
     const updated = await prisma.news.update({
       where: { id },
-      data: {
-        status,
-        publishedAt,
+      data: updateData,
+      select: {
+        id: true,
+        title: true,
+        subtitle: true,
+        categoryId: true,
+        status: true,
+        authorTitle: true,
+        publishedAt: true,
+        updatedAt: true,
       },
     });
 
     try {
       revalidatePath('/', 'layout');
       revalidatePath('/');
-      if (existingNews.categoryId) {
-        const cat = await prisma.category.findUnique({ where: { id: existingNews.categoryId } });
+      const catIds = Array.from(new Set([existingNews.categoryId, updateData.categoryId].filter(Boolean)));
+      for (const cid of catIds) {
+        const cat = await prisma.category.findUnique({ where: { id: cid } });
         if (cat) revalidatePath(`/${cat.slug}`);
       }
     } catch (err) {
