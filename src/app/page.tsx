@@ -490,7 +490,7 @@ export default async function HomePage() {
               />
             ) : (
               <ZoomableAdImage
-                src="/images/car_hunt_banner.jpg"
+                src="/images/car_hunt_banner.jpg?v=2"
                 alt="Car Hunt Showroom বিজ্ঞাপন"
                 wrapperClassName="w-full overflow-hidden rounded-none border border-slate-200/80 bg-white"
               />
