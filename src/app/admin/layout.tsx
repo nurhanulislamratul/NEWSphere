@@ -192,22 +192,28 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* Sidebar Container */}
       <aside 
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-white flex flex-col justify-between border-r border-slate-800 shadow-xl transform transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-white flex flex-col justify-between border-r border-slate-800 shadow-xl overflow-y-auto overflow-x-hidden transform transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div>
           {/* Brand Logo Header */}
-          <div className="h-16 flex items-center justify-between px-6 border-b border-slate-800 bg-slate-900">
-            <Link href="/admin" className="flex items-center gap-3 group min-w-0">
-              <div className="w-9.5 h-9.5 rounded-xl bg-white p-1 flex items-center justify-center shadow-md shadow-blue-600/30 shrink-0">
-                <img src="/favicon.png" alt="NEWSphere" className="w-full h-full object-contain" />
+          <div className="h-16 flex items-center justify-between px-4 border-b border-slate-800 bg-slate-900 overflow-hidden">
+            <Link href="/admin" className="flex items-center gap-2.5 group min-w-0 flex-1">
+              <div className="w-9 h-9 bg-white p-1 flex items-center justify-center shadow-md shadow-blue-600/30 shrink-0 overflow-hidden">
+                <img
+                  src="/favicon.png"
+                  alt="NEWSphere"
+                  width={28}
+                  height={28}
+                  className="w-7 h-7 object-contain block"
+                />
               </div>
-              <div className="flex flex-col min-w-0">
-                <span className="text-base font-extrabold text-white tracking-tight leading-tight group-hover:text-blue-400 transition-colors truncate">
+              <div className="flex flex-col min-w-0 overflow-hidden">
+                <span className="text-[15px] font-extrabold text-white tracking-tight leading-tight group-hover:text-blue-400 transition-colors truncate">
                   NEWSphere
                 </span>
-                <span className="text-xs text-blue-400 font-mono tracking-wider font-bold uppercase">
+                <span className="text-[11px] text-blue-400 font-mono tracking-wider font-bold uppercase truncate">
                   Admin Panel
                 </span>
               </div>

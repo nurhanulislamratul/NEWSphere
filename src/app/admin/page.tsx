@@ -330,7 +330,7 @@ export default async function AdminDashboard() {
         <div className="lg:col-span-7 bg-white rounded-3xl p-6 shadow-2xs border border-slate-300 flex flex-col justify-between space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-9.5 h-9.5 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <BarChart3 size={20} />
               </div>
               <div>
@@ -401,7 +401,7 @@ export default async function AdminDashboard() {
         <div className="lg:col-span-5 bg-white rounded-3xl p-6 shadow-2xs border border-slate-300 flex flex-col justify-between space-y-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-9.5 h-9.5 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <PieChart size={20} />
               </div>
               <div>

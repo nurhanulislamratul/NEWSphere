@@ -316,7 +316,8 @@ export default async function HomePage() {
     return ordered.slice(0, 5);
   });
 
-  // 1. Determine Top 10 News for Homepage (Position 1 = Lead News, Positions 2..10 = 9 Grid News)
+  // 1. Determine Top News for Homepage (Position 1 = Lead News, Positions 2..10 = Grid News)
+  // Strictly show ONLY the news selected as Top News in Admin Reorder when any are selected.
   const topNewsCandidates: any[] = [];
 
   if (topNewsIds.length > 0) {
@@ -327,19 +328,19 @@ export default async function HomePage() {
         topNewsCandidates.push(found);
       }
     }
-  }
-
-  for (const item of topCategoryNews) {
-    if (topNewsCandidates.length >= 10) break;
-    if (!topNewsCandidates.some((n) => n.id === item.id)) {
-      topNewsCandidates.push(item);
+  } else {
+    // Fallback only when admin hasn't selected any Top News at all
+    for (const item of topCategoryNews) {
+      if (topNewsCandidates.length >= 10) break;
+      if (!topNewsCandidates.some((n) => n.id === item.id)) {
+        topNewsCandidates.push(item);
+      }
     }
-  }
-
-  for (const item of heroNewsFallback) {
-    if (topNewsCandidates.length >= 10) break;
-    if (!topNewsCandidates.some((n) => n.id === item.id)) {
-      topNewsCandidates.push(item);
+    for (const item of heroNewsFallback) {
+      if (topNewsCandidates.length >= 10) break;
+      if (!topNewsCandidates.some((n) => n.id === item.id)) {
+        topNewsCandidates.push(item);
+      }
     }
   }
 

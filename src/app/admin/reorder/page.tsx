@@ -323,7 +323,7 @@ export default function AdminReorderPage() {
           <div className="bg-gradient-to-r from-[#031662] via-[#043096] to-[#0565d6] text-white px-4 py-2.5 flex items-center justify-between">
             <span className="font-bold text-sm sm:text-base">
               {isTopMode
-                ? `বর্তমান টপ ১০ নিউজ (পিন করা: ${toBn(savedIds.length)}টি)`
+                ? `সিলেক্ট করা টপ নিউজ (${toBn(newsList.length)}/১০টি) — শুধু এগুলোই হোমপেজের টপে দেখাবে`
                 : `ক্যাটাগরি ক্রম (মোট ${toBn(newsList.length)}টি — প্রথম ৫টি হোমপেজে দেখায়)`}
             </span>
             {hasUnsavedChanges && (
@@ -337,7 +337,9 @@ export default function AdminReorderPage() {
             <div className="p-10 text-center text-sm text-slate-500">লোড হচ্ছে...</div>
           ) : newsList.length === 0 ? (
             <div className="p-10 text-center text-sm text-slate-500">
-              এই ক্যাটাগরিতে কোনো প্রকাশিত সংবাদ পাওয়া যায়নি।
+              {isTopMode
+                ? 'এখন কোনো Top News সিলেক্ট করা নেই। নিচের "সব প্রকাশিত সংবাদ" তালিকা থেকে "Top করুন" বা "লিড (#১)" বাটনে ক্লিক করে নিউজ সিলেক্ট করুন।'
+                : 'এই ক্যাটাগরিতে কোনো প্রকাশিত সংবাদ পাওয়া যায়নি।'}
             </div>
           ) : (
             <div className="divide-y divide-slate-200">

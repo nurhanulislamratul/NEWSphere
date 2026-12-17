@@ -81,20 +81,13 @@ export async function GET(req: Request) {
       const pinnedSet = new Set<string>();
       const orderedNews: any[] = [];
 
-      // 1. Explicitly pinned / ordered Top News first
+      // Strictly include ONLY explicitly selected / pinned Top News (no unselected auto-fill)
       for (const id of savedIds) {
+        if (orderedNews.length >= 10) break;
         const item = allById.get(id);
         if (item && !pinnedSet.has(item.id)) {
           pinnedSet.add(item.id);
           orderedNews.push({ ...item, isPinned: true });
-        }
-      }
-
-      // 2. Auto-fill remaining slots up to 10 from latest published news so admin sees exact homepage preview
-      for (const raw of recentPublished) {
-        if (orderedNews.length >= 10) break;
-        if (!pinnedSet.has(raw.id) && !orderedNews.some((x) => x.id === raw.id)) {
-          orderedNews.push({ ...allById.get(raw.id), isPinned: false });
         }
       }
 
