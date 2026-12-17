@@ -27,40 +27,30 @@ const getCachedBreakingData = unstable_cache(
     }
 
     if (!isCustomActive) {
-      const [breakingRaw, allCats] = await Promise.all([
-        prisma.news.findMany({
-          where: {
-            status: 'PUBLISHED',
-            isBreaking: true,
-          },
-          orderBy: { publishedAt: 'desc' },
-          take: 8,
-          select: { id: true, title: true, slug: true, categoryId: true },
-        }),
-        prisma.category.findMany({ select: { id: true, name: true, slug: true } }),
-      ]);
+      const breakingRaw = await prisma.news.findMany({
+        where: {
+          status: 'PUBLISHED',
+          isBreaking: true,
+        },
+        orderBy: { publishedAt: 'desc' },
+        take: 8,
+        select: { id: true, title: true, slug: true, categoryId: true },
+      });
 
-      let listRaw = breakingRaw;
-      if (listRaw.length === 0) {
-        listRaw = await prisma.news.findMany({
-          where: { status: 'PUBLISHED' },
-          orderBy: { publishedAt: 'desc' },
-          take: 8,
-          select: { id: true, title: true, slug: true, categoryId: true },
-        });
+      if (breakingRaw.length > 0) {
+        const allCats = await prisma.category.findMany({ select: { id: true, name: true, slug: true } });
+        const catMap = new Map(allCats.map((c) => [c.id, c]));
+        breakingList = breakingRaw.map((n) => ({
+          ...n,
+          category: catMap.get(n.categoryId) || { id: n.categoryId, name: 'বাংলাদেশ', slug: 'bangladesh' },
+        }));
       }
-
-      const catMap = new Map(allCats.map((c) => [c.id, c]));
-      breakingList = listRaw.map((n) => ({
-        ...n,
-        category: catMap.get(n.categoryId) || { id: n.categoryId, name: 'বাংলাদেশ', slug: 'bangladesh' },
-      }));
     }
 
     return { customTitles, isCustomActive, breakingList };
   },
   ['breaking-news-ticker-data'],
-  { revalidate: 120 }
+  { revalidate: 120, tags: ['breaking-news'] }
 );
 
 export default async function BreakingNewsTicker() {

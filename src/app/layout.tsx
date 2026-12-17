@@ -11,8 +11,17 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "NEWSphere - খবরের অন্তরালে খবর",
-  description: "দেশ ও আন্তর্জাতিক সর্বশেষ সংবাদ নিয়ে NEWSphere।",
+  title: "NEWSphere - শিরোনামের বাইরে, সীমানার ঊর্ধ্বে।",
+  description: "শিরোনামের বাইরে, সীমানার ঊর্ধ্বে। দেশ ও আন্তর্জাতিক সর্বশেষ সংবাদ নিয়ে NEWSphere।",
+  openGraph: {
+    title: "NEWSphere - শিরোনামের বাইরে, সীমানার ঊর্ধ্বে।",
+    description: "শিরোনামের বাইরে, সীমানার ঊর্ধ্বে। দেশ ও আন্তর্জাতিক সর্বশেষ সংবাদ নিয়ে NEWSphere।",
+    siteName: "NEWSphere",
+  },
+  twitter: {
+    title: "NEWSphere - শিরোনামের বাইরে, সীমানার ঊর্ধ্বে।",
+    description: "শিরোনামের বাইরে, সীমানার ঊর্ধ্বে। দেশ ও আন্তর্জাতিক সর্বশেষ সংবাদ নিয়ে NEWSphere।",
+  },
   icons: {
     icon: [
       { url: '/favicon.png?v=2', type: 'image/png', sizes: '192x192' },

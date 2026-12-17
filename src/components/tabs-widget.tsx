@@ -24,6 +24,15 @@ export default function TabsWidget({ latest: initialLatest, popular: initialPopu
   const [latestList, setLatestList] = useState<TabNewsItem[]>(initialLatest);
   const [popularList, setPopularList] = useState<TabNewsItem[]>(initialPopular);
 
+  // Sync automatically whenever SilentAutoRefresh triggers router.refresh()
+  useEffect(() => {
+    setLatestList(initialLatest);
+  }, [initialLatest]);
+
+  useEffect(() => {
+    setPopularList(initialPopular);
+  }, [initialPopular]);
+
   useEffect(() => {
     const interval = setInterval(async () => {
       if (typeof document !== 'undefined' && document.hidden) return;

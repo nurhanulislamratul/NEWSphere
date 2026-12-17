@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { findNewsLight, toNewsImageUrl } from '@/lib/news-image';
 import { isTopNewsCategoryMeta, hasTopNewsTag, syncPostWithTopNews } from '@/lib/top-news-sync';
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -319,6 +319,8 @@ export async function POST(req: Request) {
           await syncPostWithTopNews(news.id, 'add');
         }
 
+        revalidateTag('breaking-news');
+        revalidateTag('site-version');
         revalidatePath('/', 'layout');
         revalidatePath('/');
         if (cat && cat.slug) {
@@ -438,7 +440,9 @@ export async function DELETE(req: Request) {
       console.error('Cleanup specialTopic refs on bulk delete error:', err);
     }
 
-    revalidatePath('/', 'layout');
+    revalidateTag('breaking-news');
+        revalidateTag('site-version');
+        revalidatePath('/', 'layout');
     revalidatePath('/');
     return NextResponse.json({ deletedCount: result.count });
   } catch (error) {

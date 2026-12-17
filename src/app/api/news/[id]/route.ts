@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { toNewsImageUrl } from '@/lib/news-image';
 import { isTopNewsCategoryMeta, hasTopNewsTag, syncPostWithTopNews } from '@/lib/top-news-sync';
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -286,6 +286,8 @@ export async function PUT(
         await syncPostWithTopNews(id, 'remove');
       }
 
+      revalidateTag('breaking-news');
+      revalidateTag('site-version');
       revalidatePath('/', 'layout');
       revalidatePath('/');
       if (newCat) {
@@ -391,6 +393,8 @@ export async function DELETE(
 
     // Revalidate entire site layout + specific paths immediately
     try {
+      revalidateTag('breaking-news');
+      revalidateTag('site-version');
       revalidatePath('/', 'layout');
       revalidatePath('/');
       const cat = await prisma.category.findUnique({ where: { id: existingNews.categoryId } });
@@ -490,6 +494,8 @@ export async function PATCH(
     });
 
     try {
+      revalidateTag('breaking-news');
+      revalidateTag('site-version');
       revalidatePath('/', 'layout');
       revalidatePath('/');
       const catIds = Array.from(new Set([existingNews.categoryId, updateData.categoryId].filter(Boolean)));

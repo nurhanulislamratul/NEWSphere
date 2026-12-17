@@ -119,7 +119,7 @@ export default async function PublicFooter() {
 
         <div className="flex-1 w-full flex justify-center">
           <div className="space-y-1.5 w-fit max-w-full text-center md:text-left">
-            <div className="w-fit max-w-full mx-auto md:mx-0 space-y-1.5 text-center md:text-left">
+            <div className="w-fit max-w-full mx-auto md:mx-0 flex flex-col gap-2 text-center md:text-left">
               <h3 className="text-[16px] sm:text-[17px] md:text-[19px] font-bold leading-snug text-center md:text-left" style={{ margin: 0 }}>
                 Editor : Sheikh Didarul Alam
               </h3>

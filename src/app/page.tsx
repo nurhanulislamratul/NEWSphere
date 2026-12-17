@@ -3,6 +3,7 @@ import { findNewsLight } from '@/lib/news-image';
 import PublicHeader from '@/components/public-header';
 import BreakingNewsTicker from '@/components/breaking-news';
 import PublicFooter from '@/components/public-footer';
+import SilentAutoRefresh from '@/components/silent-auto-refresh';
 import HomeHero from '@/components/home-hero';
 import SidebarWidgets from '@/components/sidebar-widgets';
 import CategoryBlock from '@/components/category-block';
@@ -425,6 +426,7 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-white font-sans">
+      <SilentAutoRefresh intervalMs={10000} />
       <PublicHeader />
       <BreakingNewsTicker />
 

@@ -3,6 +3,7 @@ import { findNewsLight } from '@/lib/news-image';
 import { notFound } from 'next/navigation';
 import PublicHeader from '@/components/public-header';
 import PublicFooter from '@/components/public-footer';
+import SilentAutoRefresh from '@/components/silent-auto-refresh';
 import SidebarWidgets from '@/components/sidebar-widgets';
 import SafeImage from '@/components/safe-image';
 import TabsWidget from '@/components/tabs-widget';
@@ -191,6 +192,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
   return (
     <div className="flex flex-col min-h-screen bg-white font-sans text-gray-900">
+      <SilentAutoRefresh intervalMs={10000} />
       <PublicHeader />
 
       <main className="flex-grow w-full max-w-[1400px] mx-auto px-2.5 sm:px-6 lg:px-8 py-6">

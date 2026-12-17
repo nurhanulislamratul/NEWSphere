@@ -1,6 +1,7 @@
 {
-  "name": "NEWSphere",
+  "name": "NEWSphere - শিরোনামের বাইরে, সীমানার ঊর্ধ্বে।",
   "short_name": "NEWSphere",
+  "description": "শিরোনামের বাইরে, সীমানার ঊর্ধ্বে।",
   "icons": [
     {
       "src": "/favicon-96x96.png",

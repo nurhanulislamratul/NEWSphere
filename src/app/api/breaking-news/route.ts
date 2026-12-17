@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -79,6 +79,9 @@ export async function POST(req: Request) {
       },
     });
 
+    revalidateTag('breaking-news');
+    revalidateTag('site-version');
+    revalidatePath('/', 'layout');
     revalidatePath('/');
     revalidatePath('/admin/breaking-news');
 

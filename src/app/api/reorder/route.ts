@@ -3,7 +3,7 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { findNewsLight } from '@/lib/news-image';
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -229,6 +229,7 @@ export async function POST(req: Request) {
         },
       });
 
+      revalidateTag('site-version');
       revalidatePath('/', 'layout');
       revalidatePath('/');
       revalidatePath('/admin/reorder');
@@ -265,6 +266,7 @@ export async function POST(req: Request) {
           revalidatePath(`/${cat.slug}`);
         }
       }
+      revalidateTag('site-version');
       revalidatePath('/', 'layout');
       revalidatePath('/');
       revalidatePath('/admin/reorder');
@@ -298,6 +300,7 @@ export async function POST(req: Request) {
         },
       });
 
+      revalidateTag('site-version');
       revalidatePath('/', 'layout');
       revalidatePath('/');
       revalidatePath('/admin/reorder');
