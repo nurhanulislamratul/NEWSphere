@@ -161,11 +161,22 @@ h5 {
 .prose p,
 .ProseMirror p {
   font-family: Bangla, sans-serif !important;
-  font-size: 21px !important;
+  font-size: 20px !important;
   font-weight: 400 !important;
-  line-height: 1.65 !important;
+  line-height: 1.42 !important;
   margin-top: 0 !important;
-  margin-bottom: 1rem !important;
+  margin-bottom: 0.7rem !important;
+}
+
+.prose p:empty {
+  display: none !important;
+  margin: 0 !important;
+}
+
+.prose p + h2,
+.prose p + h3,
+.prose p + h4 {
+  margin-top: 1rem !important;
 }
 
 .prose p,
@@ -187,21 +198,21 @@ h5 {
 
 .prose h2,
 .ProseMirror h2 {
-  font-size: 28px !important;
+  font-size: 26px !important;
   font-weight: 700 !important;
   line-height: 1.3 !important;
-  margin-top: 1.25rem !important;
-  margin-bottom: 0.5rem !important;
+  margin-top: 1rem !important;
+  margin-bottom: 0.4rem !important;
   color: #1e293b !important;
 }
 
 .prose h3,
 .ProseMirror h3 {
-  font-size: 24px !important;
+  font-size: 22px !important;
   font-weight: 700 !important;
-  line-height: 1.35 !important;
-  margin-top: 1.1rem !important;
-  margin-bottom: 0.5rem !important;
+  line-height: 1.32 !important;
+  margin-top: 0.9rem !important;
+  margin-bottom: 0.35rem !important;
   color: #334155 !important;
 }
 
@@ -489,8 +500,9 @@ h5 {
 @media (max-width: 639px) {
   .prose p,
   .ProseMirror p {
-    font-size: 19px !important;
-    line-height: 1.65 !important;
+    font-size: 18px !important;
+    line-height: 1.45 !important;
+    margin-bottom: 0.65rem !important;
     text-align: justify !important;
     text-justify: inter-word;
     overflow-wrap: break-word;

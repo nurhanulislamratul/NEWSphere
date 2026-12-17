@@ -32,12 +32,23 @@ interface RouteProps {
 
 function formatContent(html?: string): string {
   if (!html) return '';
-  return html
-    .replace(/rnrn/g, '<br/><br/>')
-    .replace(/\\r\\n\\r\\n/g, '<br/><br/>')
+  let cleaned = html
+    // Remove newlines sitting between HTML block tags so they don't turn into extra <br/> gaps
+    .replace(/>\s*(?:\r?\n)+\s*</g, '><')
+    .replace(/rnrn/g, '<br/>')
+    .replace(/\\r\\n\\r\\n/g, '<br/>')
     .replace(/\\r\\n/g, '<br/>')
-    .replace(/\r\n\r\n/g, '<br/><br/>')
-    .replace(/\r\n/g, '<br/>');
+    .replace(/\r?\n\r?\n+/g, '<br/>')
+    .replace(/\r?\n/g, '<br/>')
+    // Strip empty paragraphs (e.g. <p></p>, <p><br></p>, <p>&nbsp;</p>) that create oversized vertical gaps
+    .replace(/<p[^>]*>\s*(?:<br\s*\/?>|&nbsp;|\u00a0|\s)*\s*<\/p>/gi, '')
+    // Collapse consecutive <br/> tags into a single clean break
+    .replace(/(?:<br\s*\/?>\s*){2,}/gi, '<br/>')
+    // Remove stray <br/> directly before or after closing/opening paragraph tags
+    .replace(/(?:<br\s*\/?>\s*)+<\/p>/gi, '</p>')
+    .replace(/<p([^>]*)>(?:\s*<br\s*\/?>)+/gi, '<p$1>');
+
+  return cleaned;
 }
 
 function formatBengaliDateTime(dateInput?: Date | string | null) {
