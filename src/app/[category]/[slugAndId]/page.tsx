@@ -274,7 +274,7 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
     };
 
     // Run all supporting queries in PARALLEL via zero-Base64 MongoDB projection
-    const [relatedRaw, latestRaw, popularRaw, sidebarAd, allCats] = await Promise.all([
+    const [relatedRaw, latestRaw, popularRaw, sidebarAd, allCats, topNewsConfig] = await Promise.all([
       findNewsLight({
         match: {
           categoryId: news.categoryId,
@@ -298,7 +298,53 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
         where: { position: 'sidebar_banner', status: 'ACTIVE' },
       }),
       prisma.category.findMany({ select: { id: true, name: true, slug: true } }),
+      prisma.specialTopic.findUnique({ where: { id: 'top_news_hero_order' } }).catch(() => null),
     ]);
+
+    // Check if this news is selected as Top News from Admin Dashboard (Reorder / Top News category / tag)
+    let savedTopIds: string[] = [];
+    if (topNewsConfig?.newsIds) {
+      try {
+        const parsed = JSON.parse(topNewsConfig.newsIds);
+        if (Array.isArray(parsed)) savedTopIds = parsed;
+      } catch {
+        savedTopIds = String(topNewsConfig.newsIds).split(',').filter(Boolean);
+      }
+    }
+    const newsTagNames: string[] = (news.tags || [])
+      .map((t: any) => String(t?.tag?.name || t?.name || '').trim().toLowerCase())
+      .filter(Boolean);
+    const isTopNewsSelected =
+      savedTopIds.includes(news.id) ||
+      ['top-news', 'top_news', 'topnews'].includes(String(news.category?.slug || '').toLowerCase()) ||
+      String(news.category?.name || '').includes('টপ নিউজ') ||
+      newsTagNames.some((n) => n === 'টপ নিউজ' || n === 'top news' || n === 'top-news');
+
+    // Build clean, deduplicated breadcrumb items (e.g. টপ নিউজ, বাংলাদেশ)
+    const breadcrumbItems: { name: string; href: string }[] = [];
+    const seenNames = new Set<string>();
+    const pushCrumb = (name: string | undefined | null, href: string) => {
+      const clean = String(name || '').trim();
+      if (!clean || seenNames.has(clean.toLowerCase())) return;
+      seenNames.add(clean.toLowerCase());
+      breadcrumbItems.push({ name: clean, href });
+    };
+
+    if (isTopNewsSelected) {
+      pushCrumb('টপ নিউজ', '/');
+    }
+    if (news.category?.name) {
+      pushCrumb(news.category.name, `/${news.category.slug || 'news'}`);
+    }
+    if (news.subCategory?.name) {
+      pushCrumb(
+        news.subCategory.name,
+        `/${news.category?.slug || 'news'}/${news.subCategory.slug || ''}`
+      );
+    }
+    if (breadcrumbItems.length === 0) {
+      pushCrumb('সংবাদ', '/');
+    }
 
     const catMap = new Map(allCats.map((c) => [c.id, c]));
     const attachCat = (n: any) => ({
@@ -375,21 +421,28 @@ export default async function DynamicRouteResolver({ params, searchParams }: Rou
           {/* Top Double Line Divider */}
           <div className="w-full h-1.5 border-y border-gray-200/80 bg-gray-50/50 mb-2"></div>
 
-          {/* Breadcrumb Bar */}
-          <div className="bg-[#eef2f7] px-3 sm:px-4 py-1.5 sm:py-2 rounded text-[14px] sm:text-[16px] text-gray-800 flex flex-wrap items-center gap-1.5 select-none mb-3 font-semibold border border-gray-200">
-            <Link href="/" className="hover:text-red-600 flex items-center gap-1 text-gray-700">
-              <Home size={16} className="text-gray-700" />
+          {/* Breadcrumb Bar: Home » টপ নিউজ, বাংলাদেশ */}
+          <div className="bg-[#eef0ff] px-3.5 sm:px-4 py-2 text-[16px] sm:text-[18px] text-[#1e293b] flex flex-wrap items-center gap-1.5 select-none mb-3 border border-[#e3e6fb]">
+            <Link href="/" className="hover:text-[#0693FF] inline-flex items-center text-[#374151] transition" aria-label="হোম">
+              <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] fill-current" aria-hidden="true">
+                <path d="M12 3.172 2.293 12.879a1 1 0 1 0 1.414 1.414L5 13v7a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1v-7l1.293 1.293a1 1 0 0 0 1.414-1.414L12 3.172Z" />
+              </svg>
             </Link>
-            <span className="text-gray-400 font-bold text-xs">/</span>
-            <Link href={`/${news.category?.slug || 'news'}`} className="hover:text-red-600 text-gray-800 font-bold">
-              {news.category?.name || 'সংবাদ'}
-            </Link>
-            {news.subCategory && (
-              <>
-                <span className="text-gray-400 font-bold text-xs">/</span>
-                <span className="text-gray-700 font-medium">{news.subCategory.name}</span>
-              </>
-            )}
+            <span className="text-[#111827] font-bold mx-0.5 leading-none">»</span>
+            <span className="inline-flex flex-wrap items-center font-normal">
+              {breadcrumbItems.map((crumb, idx) => (
+                <span key={`${crumb.name}-${idx}`} className="inline-flex items-center">
+                  {idx > 0 && <span className="mr-1.5 text-[#334155]">,</span>}
+                  <Link
+                    href={crumb.href}
+                    className="hover:text-[#0693FF] text-[#1e293b] transition"
+                    style={{ fontFamily: 'Bangla, sans-serif' }}
+                  >
+                    {crumb.name}
+                  </Link>
+                </span>
+              ))}
+            </span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
