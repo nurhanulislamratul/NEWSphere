@@ -688,7 +688,16 @@ export default function NewsForm({ initialData, newsId }: NewsFormProps) {
                           checked={isChecked}
                           onChange={(e) => {
                             if (e.target.checked) {
-                              if (!categoryId) setCategoryId(c.id);
+                              const currentPrimary = categories.find((cat) => cat.id === categoryId);
+                              const isCurrentPrimaryTop =
+                                currentPrimary &&
+                                (currentPrimary.slug === 'top-news' || currentPrimary.name.includes('টপ নিউজ'));
+                              const isThisTop = c.slug === 'top-news' || c.name.includes('টপ নিউজ');
+
+                              // Prefer real section category as primary if user checks both "টপ নিউজ" + e.g. "বাংলাদেশ"
+                              if (!categoryId || (isCurrentPrimaryTop && !isThisTop)) {
+                                setCategoryId(c.id);
+                              }
                               const currentTags = tagsInput.split(',').map((t: string) => t.trim()).filter(Boolean);
                               if (!currentTags.includes(c.name)) {
                                 setTagsInput([...currentTags, c.name].join(', '));
@@ -701,7 +710,14 @@ export default function NewsForm({ initialData, newsId }: NewsFormProps) {
                           }}
                           className="rounded border-gray-400 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5"
                         />
-                        <span className={isPrimaryChecked ? 'font-bold text-blue-700' : 'font-normal'}>{c.name}</span>
+                        <span className={isPrimaryChecked ? 'font-bold text-blue-700' : 'font-normal'}>
+                          {c.name}
+                          {(c.slug === 'top-news' || c.name.includes('টপ নিউজ')) && (
+                            <span className="ml-1.5 inline-block px-1.5 py-0.2 bg-amber-100 text-amber-800 text-[10px] font-bold rounded">
+                              ★ হোমপেজ টপ
+                            </span>
+                          )}
+                        </span>
                       </label>
 
                       {c.subCategories && c.subCategories.length > 0 && (

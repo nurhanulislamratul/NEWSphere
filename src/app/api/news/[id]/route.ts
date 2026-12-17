@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { toNewsImageUrl } from '@/lib/news-image';
+import { isTopNewsCategoryMeta, hasTopNewsTag, syncPostWithTopNews } from '@/lib/top-news-sync';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 
@@ -84,10 +85,13 @@ export async function PUT(
       select: {
         id: true,
         authorId: true,
+        categoryId: true,
+        subCategoryId: true,
         status: true,
         isBreaking: true,
         isFeatured: true,
         publishedAt: true,
+        tags: { include: { tag: { select: { name: true } } } },
       },
     });
 
@@ -262,23 +266,37 @@ export async function PUT(
       },
     });
 
-    // Revalidate paths on edit
+    // Auto-sync with Top News (Reorder) when "টপ নিউজ" category/checkbox is checked or unchecked
     try {
+      const [prevCat, newCat, newSub] = await Promise.all([
+        prisma.category.findUnique({ where: { id: existingNews.categoryId }, select: { id: true, slug: true, name: true } }),
+        prisma.category.findUnique({ where: { id: resolvedCategoryId }, select: { id: true, slug: true, name: true } }),
+        cleanSubCategoryId
+          ? prisma.category.findUnique({ where: { id: cleanSubCategoryId }, select: { id: true, slug: true, name: true } })
+          : Promise.resolve(null),
+      ]);
+
+      const prevTagNames = (existingNews.tags || []).map((t: any) => t?.tag?.name || '').filter(Boolean);
+      const wasTopByCategory = isTopNewsCategoryMeta(prevCat) || hasTopNewsTag(prevTagNames);
+      const isTopNow = isTopNewsCategoryMeta(newCat) || isTopNewsCategoryMeta(newSub) || hasTopNewsTag(uniqueTags);
+
+      if (finalStatus === 'PUBLISHED' && isTopNow) {
+        await syncPostWithTopNews(id, 'add');
+      } else if (finalStatus !== 'PUBLISHED' || (wasTopByCategory && !isTopNow)) {
+        await syncPostWithTopNews(id, 'remove');
+      }
+
       revalidatePath('/', 'layout');
-      const cat = await prisma.category.findUnique({ where: { id: resolvedCategoryId } });
       revalidatePath('/');
-      if (cat) {
-        revalidatePath(`/${cat.slug}`);
-        revalidatePath(`/${cat.slug}/${updated.slug}-${updated.id}`);
-        if (cleanSubCategoryId) {
-          const sub = await prisma.category.findUnique({ where: { id: cleanSubCategoryId } });
-          if (sub) {
-            revalidatePath(`/${cat.slug}/${sub.slug}`);
-          }
+      if (newCat) {
+        revalidatePath(`/${newCat.slug}`);
+        revalidatePath(`/${newCat.slug}/${updated.slug}-${updated.id}`);
+        if (newSub) {
+          revalidatePath(`/${newCat.slug}/${newSub.slug}`);
         }
       }
     } catch (err) {
-      console.error('Revalidation error on update:', err);
+      console.error('Revalidation / Top News sync error on update:', err);
     }
 
     return NextResponse.json({

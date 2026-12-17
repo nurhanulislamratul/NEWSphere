@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { findNewsLight, toNewsImageUrl } from '@/lib/news-image';
+import { isTopNewsCategoryMeta, hasTopNewsTag, syncPostWithTopNews } from '@/lib/top-news-sync';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 
@@ -299,25 +300,37 @@ export async function POST(req: Request) {
       },
     });
 
-    // Revalidate on-demand if published
+    // Auto-sync with Top News (Reorder) if "টপ নিউজ" category/checkbox was selected
     if (finalStatus === 'PUBLISHED') {
       try {
+        const [cat, sub] = await Promise.all([
+          prisma.category.findUnique({ where: { id: resolvedCategoryId }, select: { id: true, slug: true, name: true } }),
+          cleanSubCategoryId
+            ? prisma.category.findUnique({ where: { id: cleanSubCategoryId }, select: { id: true, slug: true, name: true } })
+            : Promise.resolve(null),
+        ]);
+
+        const isTopSelected =
+          isTopNewsCategoryMeta(cat) ||
+          isTopNewsCategoryMeta(sub) ||
+          hasTopNewsTag(uniqueTags);
+
+        if (isTopSelected) {
+          await syncPostWithTopNews(news.id, 'add');
+        }
+
         revalidatePath('/', 'layout');
-        const cat = await prisma.category.findUnique({ where: { id: resolvedCategoryId } });
         revalidatePath('/');
         if (cat && cat.slug) {
           const catPath = cat.slug.startsWith('/') ? cat.slug : `/${cat.slug}`;
           revalidatePath(catPath);
-          if (cleanSubCategoryId) {
-            const sub = await prisma.category.findUnique({ where: { id: cleanSubCategoryId } });
-            if (sub && sub.slug) {
-              const subSlugClean = sub.slug.startsWith('/') ? sub.slug.slice(1) : sub.slug;
-              revalidatePath(`${catPath}/${subSlugClean}`);
-            }
+          if (sub && sub.slug) {
+            const subSlugClean = sub.slug.startsWith('/') ? sub.slug.slice(1) : sub.slug;
+            revalidatePath(`${catPath}/${subSlugClean}`);
           }
         }
       } catch (err) {
-        console.error('Revalidation error:', err);
+        console.error('Revalidation / Top News sync error:', err);
       }
     }
 
